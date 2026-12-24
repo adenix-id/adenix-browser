@@ -1,11 +1,11 @@
 # Build output directories
-build/
-build-linux/
-build_verify_debug/
-build_verify_release/
-bin/
-out/
-dist/
+/build/
+/build-linux/
+/build_verify_debug/
+/build_verify_release/
+/bin/
+/out/
+/dist/
 .vs/
 *.user
 
@@ -43,7 +43,7 @@ __pycache__/
 *.VC.db
 *.VC.opendb
 *.nativecodeanalysis.xml
-profiles/
+/profiles/
 *.log
 *.tmp
 .env
