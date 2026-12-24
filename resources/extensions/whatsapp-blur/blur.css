@@ -1,0 +1,122 @@
+/* WA Privacy Blur - Adenix Browser Built-in Extension (CSP-Safe Declarative CSS) */
+
+html[data-wablur-enabled="true"] {
+  --adenix-wa-blur: 8px;
+}
+html[data-wablur-enabled="true"][data-wablur-level="4"] {
+  --adenix-wa-blur: 4px;
+}
+html[data-wablur-enabled="true"][data-wablur-level="6"] {
+  --adenix-wa-blur: 6px;
+}
+html[data-wablur-enabled="true"][data-wablur-level="8"] {
+  --adenix-wa-blur: 8px;
+}
+html[data-wablur-enabled="true"][data-wablur-level="12"] {
+  --adenix-wa-blur: 12px;
+}
+html[data-wablur-enabled="true"][data-wablur-level="16"] {
+  --adenix-wa-blur: 16px;
+}
+
+/* Smooth transitions for all blurrable elements */
+html[data-wablur-enabled="true"] #pane-side [role="listitem"] span,
+html[data-wablur-enabled="true"] #pane-side [role="row"] span,
+html[data-wablur-enabled="true"] #pane-side img,
+html[data-wablur-enabled="true"] #main header img,
+html[data-wablur-enabled="true"] #main header span,
+html[data-wablur-enabled="true"] #main .selectable-text,
+html[data-wablur-enabled="true"] #main .copyable-text,
+html[data-wablur-enabled="true"] #main [data-testid="msg-container"],
+html[data-wablur-enabled="true"] #main img,
+html[data-wablur-enabled="true"] #main video,
+html[data-wablur-enabled="true"] img[src*="pps.whatsapp.net"] {
+  transition: filter 0.16s ease !important;
+}
+
+/* 1. Blur Chat Messages inside active conversation (#main) */
+html[data-wablur-enabled="true"][data-wablur-messages="true"] #main .message-in .selectable-text,
+html[data-wablur-enabled="true"][data-wablur-messages="true"] #main .message-out .selectable-text,
+html[data-wablur-enabled="true"][data-wablur-messages="true"] #main .message-in .copyable-text,
+html[data-wablur-enabled="true"][data-wablur-messages="true"] #main .message-out .copyable-text,
+html[data-wablur-enabled="true"][data-wablur-messages="true"] #main [data-testid="quoted-message"],
+html[data-wablur-enabled="true"][data-wablur-messages="true"] #main [data-testid="link-preview"],
+html[data-wablur-enabled="true"][data-wablur-messages="true"] #main [data-testid="audio-player"],
+html[data-wablur-enabled="true"][data-wablur-messages="true"] #main [data-testid="ptt-player"],
+html[data-wablur-enabled="true"][data-wablur-messages="true"] #main footer [contenteditable="true"],
+html[data-wablur-enabled="true"][data-wablur-messages="true"] #main div[role="row"] .selectable-text {
+  filter: blur(var(--adenix-wa-blur)) !important;
+}
+
+/* 2. Blur Last Message Previews in Left Chat List (#pane-side) */
+html[data-wablur-enabled="true"][data-wablur-previews="true"] #pane-side [data-testid="cell-frame-secondary"],
+html[data-wablur-enabled="true"][data-wablur-previews="true"] #pane-side [data-testid="last-msg-status"] ~ span,
+html[data-wablur-enabled="true"][data-wablur-previews="true"] #pane-side [role="listitem"] [role="gridcell"] ~ div span,
+html[data-wablur-enabled="true"][data-wablur-previews="true"] #pane-side [role="row"] [role="gridcell"] ~ div span,
+html[data-wablur-enabled="true"][data-wablur-previews="true"] #pane-side .selectable-text {
+  filter: blur(var(--adenix-wa-blur)) !important;
+}
+
+/* 3. Blur Contact & Group Names */
+html[data-wablur-enabled="true"][data-wablur-names="true"] #pane-side [data-testid="cell-frame-title"] span,
+html[data-wablur-enabled="true"][data-wablur-names="true"] #pane-side [role="gridcell"][aria-colindex="2"] span[dir="auto"],
+html[data-wablur-enabled="true"][data-wablur-names="true"] #pane-side [role="listitem"] span[title],
+html[data-wablur-enabled="true"][data-wablur-names="true"] #pane-side [role="row"] span[title],
+html[data-wablur-enabled="true"][data-wablur-names="true"] #main header [data-testid="conversation-info-header-chat-title"],
+html[data-wablur-enabled="true"][data-wablur-names="true"] #main header span[dir="auto"],
+html[data-wablur-enabled="true"][data-wablur-names="true"] [data-testid="contact-info-drawer"] span[dir="auto"] {
+  filter: blur(var(--adenix-wa-blur)) !important;
+}
+
+/* 4. Blur Profile Photos & Avatars */
+html[data-wablur-enabled="true"][data-wablur-photos="true"] img[src*="pps.whatsapp.net"],
+html[data-wablur-enabled="true"][data-wablur-photos="true"] #pane-side img,
+html[data-wablur-enabled="true"][data-wablur-photos="true"] #main header img,
+html[data-wablur-enabled="true"][data-wablur-photos="true"] #pane-side [data-icon*="default-user"],
+html[data-wablur-enabled="true"][data-wablur-photos="true"] #pane-side [data-icon*="default-group"],
+html[data-wablur-enabled="true"][data-wablur-photos="true"] #pane-side [data-icon*="default-community"],
+html[data-wablur-enabled="true"][data-wablur-photos="true"] #main header [data-icon*="default-user"],
+html[data-wablur-enabled="true"][data-wablur-photos="true"] #main header [data-icon*="default-group"] {
+  filter: blur(var(--adenix-wa-blur)) !important;
+}
+
+/* 5. Blur Media, Photos, Videos & Stickers */
+html[data-wablur-enabled="true"][data-wablur-media="true"] #main img[src^="blob:"],
+html[data-wablur-enabled="true"][data-wablur-media="true"] #main video,
+html[data-wablur-enabled="true"][data-wablur-media="true"] #main [data-testid="image-thumb"],
+html[data-wablur-enabled="true"][data-wablur-media="true"] #main [data-testid="video-pip"],
+html[data-wablur-enabled="true"][data-wablur-media="true"] #main [data-testid="sticker"],
+html[data-wablur-enabled="true"][data-wablur-media="true"] #main [data-testid="document-thumb"],
+html[data-wablur-enabled="true"][data-wablur-media="true"] #main [data-testid="media-url-provider"] {
+  filter: blur(calc(var(--adenix-wa-blur) * 1.4)) !important;
+}
+
+/* 6. Reveal on Hover (when enabled) */
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #pane-side [role="listitem"]:hover span,
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #pane-side [role="listitem"]:hover [data-testid="cell-frame-secondary"],
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #pane-side [role="listitem"]:hover img,
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #pane-side [role="listitem"]:hover [data-icon*="default-"],
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #pane-side [role="row"]:hover span,
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #pane-side [role="row"]:hover [data-testid="cell-frame-secondary"],
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #pane-side [role="row"]:hover img,
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #pane-side [role="row"]:hover [data-icon*="default-"],
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #main header:hover img,
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #main header:hover span,
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #main header:hover [data-icon*="default-"],
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #main [data-testid="msg-container"]:hover .selectable-text,
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #main [data-testid="msg-container"]:hover .copyable-text,
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #main [data-testid="msg-container"]:hover [data-testid="quoted-message"],
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #main [data-testid="msg-container"]:hover [data-testid="link-preview"],
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #main [data-testid="msg-container"]:hover [data-testid="audio-player"],
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #main [data-testid="msg-container"]:hover [data-testid="ptt-player"],
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #main [data-testid="msg-container"]:hover img,
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #main [data-testid="msg-container"]:hover video,
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #main div[role="row"]:hover .selectable-text,
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #main div[role="row"]:hover .copyable-text,
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #main div[role="row"]:hover img,
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #main div[role="row"]:hover video,
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #main footer [contenteditable="true"]:focus,
+html[data-wablur-enabled="true"][data-wablur-hover="true"] #main footer [contenteditable="true"]:hover,
+html[data-wablur-enabled="true"][data-wablur-hover="true"] img[src*="pps.whatsapp.net"]:hover {
+  filter: blur(0px) !important;
+}

@@ -1,0 +1,8 @@
+{
+  "version": "1.3.55",
+  "name": "Adenix Browser Official 64-bit",
+  "releaseDate": "2026-12-23",
+  "downloadUrl": "https://adenix.biz.id/update/AdenixBrowser-Setup-latest.exe",
+  "website": "https://adenix.biz.id",
+  "notes": "[Bahasa Indonesia] Adenix Browser v1.3.55 (PC):\n1. Peningkatan Pengemasan Installer & Pengurangan False Positive Antivirus\n- Mengubah metode kompresi installer Inno Setup dari lzma2/normal ke zip/5 untuk menurunkan entropi overlay dan beban dekompresi CPU pada perangkat berspesifikasi rendah.\n- Menghapus penyematan installer bootstrapper MicrosoftEdgeWebview2Setup.exe (deleteafterinstall) dari direktori sementara; sistem kini memeriksa ketersediaan WebView2 Runtime secara otomatis dan menawarkan tautan unduh resmi Microsoft hanya jika runtime belum terpasang.\n- Mempertahankan static CRT (/MT) agar tetap berjalan tanpa kebutuhan instalasi terpisah VC++ Redistributable, serta menjaga bundel komponen Tor tetap utuh.\n\n[English] Adenix Browser v1.3.55 (PC):\n1. Installer Packaging Optimization & Reduced Antivirus False Positives\n- Switched Inno Setup installer compression from lzma2/normal to zip/5 to reduce overlay entropy heuristics and CPU decompression overhead on low-spec devices.\n- Removed embedded MicrosoftEdgeWebview2Setup.exe temporary bootstrapper (deleteafterinstall); the installer now detects existing WebView2 Runtime installations and prompts to open the official Microsoft download page only when missing.\n- Preserved static CRT linking (/MT) for zero-dependency execution without requiring a separate VC++ Redistributable, while keeping bundled Tor components intact."
+}

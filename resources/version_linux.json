@@ -1,0 +1,19 @@
+{
+  "version": "1.3.39",
+  "name": "Adenix Browser for Linux 64-bit (.deb)",
+  "releaseDate": "2026-12-20",
+  "downloadUrl": "https://adenix.biz.id/update/AdenixBrowser-Linux-latest-amd64.deb",
+  "assetName": "AdenixBrowser-Linux-v1.3.39-amd64.deb",
+  "size": 6120872,
+  "sha256": "31293ca382c0460dd257666933983eb71134027e25e95f21b304504c7cc0becd",
+  "website": "https://adenix.biz.id/blog/adenix-browser-linux-v1-3-39-auto-discard-ram-adaptif-halaman-bantuan-f1",
+  "notes": "[Bahasa Indonesia] Adenix Browser untuk Linux v1.3.39:\n- Manajemen Memori Adaptif & Auto-Discard: auto_discard aktif default dengan cooldown 15 detik, timeout tidur seimbang adaptif RAM (120s/240s/360s), proteksi situs realtime, dan refcount cache WebKitGTK aman per-view/context.\n- Halaman Bantuan F1 7 Bahasa (adenix://help): akses instan F1 & menu utama, dukungan penuh 7 bahasa global, serta tampilan select dark mode bersih.\n- Optimasi proses tree Linux (/proc/*/task/*/children) & pembatasan query favicon SQLite terparameter.\n\n[English] Adenix Browser for Linux v1.3.39:\n- Adaptive Memory Policy & Auto-Discard: auto_discard enabled by default with 15s cooldown, RAM-adaptive Balanced sleep timeout (120s/240s/360s), realtime site protection, and safe per-view/shared-context WebKitGTK cache refcounting.\n- 7-Language F1 Help Page (adenix://help): instant F1 shortcut & menu entry with crisp dark-mode dropdowns.\n- Optimized Linux descendant PID traversal & parameterized SQLite favicon queries.",
+  "assets": {
+    "deb_x86_64": {
+      "name": "AdenixBrowser-Linux-v1.3.39-amd64.deb",
+      "url": "https://adenix.biz.id/update/AdenixBrowser-Linux-latest-amd64.deb",
+      "size": 6120872,
+      "sha256": "31293ca382c0460dd257666933983eb71134027e25e95f21b304504c7cc0becd"
+    }
+  }
+}

@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Downloads - Adenix Browser</title>
+  <link rel="icon" type="image/x-icon" href="../icons/adenix.ico">
+  <link rel="stylesheet" href="adenix-shell.css">
+  <style>
+    :root {
+      --bg: #1e222d;
+      --card-bg: #252a37;
+      --card-hover: #2b3140;
+      --card-border: #323848;
+      --text-main: #e2e6ee;
+      --text-sub: #949eb2;
+      --accent: #7ca5f0;
+      --accent-blue: #3d6bc5;
+      --danger: #df7676;
+      --success: #72c299;
+      --warning: #ddb468;
+      --item-meta: #7d879b;
+      --link-hover: #9abaf5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+    header {
+      background: #1b1f29;
+      border-bottom: 1px solid var(--card-border);
+      padding: 1rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .header-left { display: flex; align-items: center; gap: 1rem; }
+    .logo-img { width: 32px; height: 32px; }
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    main { padding: 2rem 2.5rem; max-width: 1000px; margin: 0 auto; width: 100%; flex: 1; }
+    .banner {
+      background: rgba(108, 154, 239, 0.08);
+      border: 1px solid rgba(108, 154, 239, 0.24);
+      border-radius: 16px;
+      padding: 1.3rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.75rem;
+      gap: 1rem;
+    }
+    .banner-text h3 { font-size: 1.05rem; margin-bottom: 0.25rem; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem; }
+    .banner-text p { font-size: 0.88rem; color: var(--text-sub); }
+    .btn {
+      padding: 0.55rem 1.2rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 9999px;
+      cursor: pointer;
+      border: none;
+      background: var(--accent-blue);
+      color: #f5f7fb;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      white-space: nowrap;
+    }
+    .btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.11);
+      color: var(--text-main);
+    }
+
+    /* Filter & Controls Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .search-box {
+      flex: 1;
+      max-width: 450px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--text-sub);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      padding: 0.65rem 1rem 0.65rem 2.4rem;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 242, 254, 0.15);
+    }
+    .search-input::placeholder { color: #64748b; }
+
+    .btn-clear {
+      background: transparent;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #f87171;
+      padding: 0.55rem 1.1rem;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-clear:hover {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: #ef4444;
+      color: #ef4444;
+    }
+
+    /* Download List */
+    .download-list { display: flex; flex-direction: column; gap: 0.85rem; }
+    .download-item {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 1.1rem 1.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      transition: background 0.2s, border-color 0.2s, transform 0.2s;
+    }
+    .download-item:hover {
+      background: var(--card-hover);
+      border-color: rgba(0, 242, 254, 0.35);
+      transform: translateY(-1px);
+    }
+    .dl-left { display: flex; align-items: center; gap: 1.1rem; flex: 1; min-width: 0; }
+    .dl-icon {
+      width: 44px;
+      height: 44px;
+      background: #202538;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .dl-details {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .dl-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .dl-meta {
+      font-size: 0.82rem;
+      color: var(--item-meta);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .dl-links {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.15rem;
+      font-size: 0.82rem;
+    }
+    .dl-link {
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+    .dl-link:hover {
+      color: var(--link-hover);
+      text-decoration: underline;
+    }
+    .dl-link-muted {
+      color: #64748b;
+      font-style: italic;
+    }
+
+    .dl-badge {
+      font-size: 0.75rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 6px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      white-space: nowrap;
+    }
+    .dl-badge.completed { background: rgba(114, 194, 153, 0.15); color: #72c299; }
+    .dl-badge.cancelled { background: rgba(221, 180, 104, 0.15); color: #ddb468; }
+    .dl-badge.failed { background: rgba(223, 118, 118, 0.15); color: #df7676; }
+    .dl-badge.in_progress { background: rgba(124, 165, 240, 0.15); color: #7ca5f0; }
+    .dl-badge.paused { background: rgba(221, 180, 104, 0.15); color: #ddb468; }
+
+    .dl-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 1rem;
+    }
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border-color: var(--card-border);
+    }
+    .icon-btn.danger:hover {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    /* Progress bar */
+    .dl-progress-bar {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 0.4rem;
+    }
+    .dl-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 4.5rem 1rem;
+      background: var(--card-bg);
+      border: 1px dashed var(--card-border);
+      border-radius: 16px;
+      margin-top: 1rem;
+    }
+    .empty-icon { font-size: 3.5rem; margin-bottom: 1rem; opacity: 0.6; }
+    .empty-title { font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 0.4rem; }
+    .empty-sub { font-size: 0.88rem; color: #64748b; max-width: 400px; margin: 0 auto; }
+
+    /* Modal Confirmation Dialog */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+      visibility: hidden;
+    }
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+    }
+    .modal-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1.75rem 2rem;
+      max-width: 440px;
+      width: 90%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      transform: scale(0.95);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-overlay.active .modal-card {
+      transform: scale(1);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    .modal-icon {
+      font-size: 1.5rem;
+    }
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .modal-desc {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--text-sub);
+      margin-bottom: 1.5rem;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+    .modal-btn {
+      padding: 0.6rem 1.25rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+    }
+    .modal-btn-cancel {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--card-border);
+      color: var(--text-main);
+    }
+    .modal-btn-cancel:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+    .modal-btn-danger {
+      background: #dc2626;
+      color: #fff;
+    }
+    .modal-btn-danger:hover {
+      background: #b91c1c;
+      transform: translateY(-1px);
+    }
+
+    /* Light Theme Adaptation */
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg: #f3f5f8;
+        --card-bg: #fafbfc;
+        --card-hover: #ffffff;
+        --card-border: #dce2ea;
+        --text-main: #232936;
+        --text-sub: #5c677a;
+        --accent: #3d6bc5;
+        --accent-blue: #3d6bc5;
+        --item-meta: #6f7a8d;
+        --link-hover: #2f5ab0;
+      }
+      :root:not([data-theme="dark"]) body {
+        background: #f3f5f8;
+        color: #232936;
+      }
+      :root:not([data-theme="dark"]) header {
+        background: #f3f5f8;
+        border-bottom-color: #dce2ea;
+      }
+      :root:not([data-theme="dark"]) .banner {
+        background: rgba(61, 107, 197, 0.06);
+        border-color: rgba(61, 107, 197, 0.20);
+      }
+      :root:not([data-theme="dark"]) .banner-text h3 { color: #232936; }
+      :root:not([data-theme="dark"]) .banner-text p { color: #5c677a; }
+      :root:not([data-theme="dark"]) .btn-secondary {
+        background: #eceff4;
+        border-color: #cfd6e2;
+        color: #232936;
+      }
+      :root:not([data-theme="dark"]) .btn-secondary:hover { background: #e1e6ef; color: #232936; }
+      :root:not([data-theme="dark"]) .search-input {
+        background: #fafbfc;
+        border-color: #cfd6e2;
+        color: #232936;
+      }
+      :root:not([data-theme="dark"]) .download-item {
+        background: #fafbfc;
+        border-color: #dce2ea;
+        box-shadow: 0 1px 4px rgba(35, 41, 54, 0.05);
+      }
+      :root:not([data-theme="dark"]) .download-item:hover {
+        background: #ffffff;
+        border-color: #9bb5e6;
+        box-shadow: 0 6px 16px rgba(35, 41, 54, 0.07);
+      }
+      :root:not([data-theme="dark"]) .dl-icon { background: #eceff4; }
+      :root:not([data-theme="dark"]) .dl-name { color: #232936; }
+      :root:not([data-theme="dark"]) .dl-meta { color: #6f7a8d; }
+      :root:not([data-theme="dark"]) .dl-progress-bar { background: #dce2ea; }
+      :root:not([data-theme="dark"]) .empty-state { background: #fafbfc; border-color: #dce2ea; }
+      :root:not([data-theme="dark"]) .empty-title { color: #232936; }
+      :root:not([data-theme="dark"]) .modal-card { background: #fafbfc; border-color: #cfd6e2; }
+      :root:not([data-theme="dark"]) .modal-btn-cancel { background: #eceff4; border-color: #cfd6e2; color: #232936; }
+    }
+    [data-theme="light"] {
+      --bg: #f3f5f8;
+      --card-bg: #fafbfc;
+      --card-hover: #ffffff;
+      --card-border: #dce2ea;
+      --text-main: #232936;
+      --text-sub: #5c677a;
+      --accent: #3d6bc5;
+      --accent-blue: #3d6bc5;
+      --item-meta: #6f7a8d;
+      --link-hover: #2f5ab0;
+    }
+    [data-theme="light"] body { background: #f3f5f8; color: #232936; }
+    [data-theme="light"] header { background: #f3f5f8; border-bottom-color: #dce2ea; }
+    [data-theme="light"] .banner {
+      background: rgba(61, 107, 197, 0.06);
+      border-color: rgba(61, 107, 197, 0.20);
+    }
+    [data-theme="light"] .banner-text h3 { color: #232936; }
+    [data-theme="light"] .banner-text p { color: #5c677a; }
+    [data-theme="light"] .btn-secondary { background: #eceff4; border-color: #cfd6e2; color: #232936; }
+    [data-theme="light"] .btn-secondary:hover { background: #e1e6ef; }
+    [data-theme="light"] .search-input { background: #fafbfc; border-color: #cfd6e2; color: #232936; }
+    [data-theme="light"] .download-item {
+      background: #fafbfc;
+      border-color: #dce2ea;
+      box-shadow: 0 1px 4px rgba(35, 41, 54, 0.05);
+    }
+    [data-theme="light"] .download-item:hover { background: #ffffff; border-color: #9bb5e6; }
+    [data-theme="light"] .dl-icon { background: #eceff4; }
+    [data-theme="light"] .dl-name { color: #232936; }
+    [data-theme="light"] .dl-meta { color: #6f7a8d; }
+    [data-theme="light"] .dl-progress-bar { background: #dce2ea; }
+    [data-theme="light"] .empty-state { background: #fafbfc; border-color: #dce2ea; }
+    [data-theme="light"] .empty-title { color: #232936; }
+    [data-theme="light"] .modal-card { background: #fafbfc; border-color: #cfd6e2; }
+    [data-theme="light"] .modal-btn-cancel { background: #eceff4; border-color: #cfd6e2; color: #232936; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <picture style="display:inline-block; line-height:0;">
+        <source srcset="../icons/adenix_logo_light.png" media="(prefers-color-scheme: light)">
+        <img src="../icons/adenix_logo_dark.png" alt="Adenix" class="logo-img" />
+      </picture>
+      <h1 data-i18n="downloads.title">Downloads</h1>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="openDownloadFolder('')" data-i18n="downloads.openFolder" data-i18n-title="downloads.openFolderTitle" title="Open downloads folder in File Explorer">
+        📁 Open Downloads Folder
+      </button>
+      <button class="btn" onclick="launchNexaFetch()" data-i18n="downloads.launchNexa">
+        🚀 Open NexaFetch Desktop
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="banner" id="modeBanner">
+      <div class="banner-text">
+        <h3 id="bannerTitle" data-i18n="downloads.bannerActiveTitle">📥 Built-in Browser Downloader Active</h3>
+        <p id="bannerDesc" data-i18n="downloads.bannerActiveDesc">All downloads run directly in Adenix Browser with real-time progress, pause/resume controls, and file protection.</p>
+      </div>
+      <button class="btn" id="bannerBtn" onclick="openDownloadFolder('')" data-i18n="downloads.openFolder">📁 Open Downloads Folder</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" class="search-input" data-i18n-ph="downloads.search" placeholder="Search downloaded files..." oninput="filterDownloads()" />
+      </div>
+      <button class="btn-clear" onclick="clearAllDownloads()" data-i18n="downloads.clearBtn">
+        🗑️ Clear History
+      </button>
+    </div>
+
+    <div class="download-list" id="downloadList">
+      <!-- Dynamic download items rendered by JS -->
+    </div>
+  </main>
+
+  <!-- Modal Konfirmasi Hapus Semua Riwayat -->
+  <div class="modal-overlay" id="confirmClearModal" onclick="handleModalOverlayClick(event)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-icon">🗑️</span>
+        <div class="modal-title" data-i18n="downloads.modalTitle">Clear Download History?</div>
+      </div>
+      <p class="modal-desc" data-i18n="downloads.modalDesc">
+        All download history entries will be cleared from this list. Downloaded files on your computer remain safe and will not be deleted.
+      </p>
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-cancel" onclick="closeClearModal()" data-i18n="downloads.cancelBtn">Cancel</button>
+        <button class="modal-btn modal-btn-danger" onclick="confirmClearDownloads()" data-i18n="downloads.confirmBtn">Yes, Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let rawDownloads = [];
+    let lastBannerPayload = null;
+
+    function tDl(key, fallback) {
+      return (window.AdenixShell && window.AdenixShell.t)
+        ? window.AdenixShell.t('downloads.' + key, fallback)
+        : fallback;
+    }
+
+    function activeLocaleCode() {
+      return (window.AdenixShell && window.AdenixShell.getLang)
+        ? window.AdenixShell.getLang()
+        : (localStorage.getItem('adenix_lang') || 'en-US');
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+      const i = Math.min(sizes.length - 1, Math.floor(Math.log(bytes) / Math.log(k)));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 1)) + ' ' + sizes[i];
+    }
+
+    function formatSpeed(bps) {
+      if (!bps || bps <= 0) return '';
+      return formatBytes(bps) + tDl('speedUnit', '/s');
+    }
+
+    function formatEta(sec) {
+      if (sec === undefined || sec === null || sec < 0) return '';
+      if (sec < 60) return tDl('secLeftTpl', '{s}s left').replace('{s}', sec);
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      if (m < 60) return tDl('minLeftTpl', '{m}m {s}s left').replace('{m}', m).replace('{s}', s);
+      const h = Math.floor(m / 60);
+      return tDl('hrLeftTpl', '{h}h {m}m left').replace('{h}', h).replace('{m}', m % 60);
+    }
+
+    function formatTime(timestamp) {
+      if (!timestamp || timestamp <= 0) return '';
+      const d = new Date(timestamp * 1000);
+      const now = new Date();
+      const isToday = d.toDateString() === now.toDateString();
+      const timeStr = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      if (isToday) return `${tDl('today', 'Today')}, ${timeStr}`;
+      
+      const yesterday = new Date(now);
+      yesterday.setDate(now.getDate() - 1);
+      if (d.toDateString() === yesterday.toDateString()) return `${tDl('yesterday', 'Yesterday')}, ${timeStr}`;
+
+      const options = { day: 'numeric', month: 'short', year: 'numeric' };
+      try {
+        return `${d.toLocaleDateString(activeLocaleCode(), options)}, ${timeStr}`;
+      } catch (_) {
+        return `${d.toLocaleDateString('en-US', options)}, ${timeStr}`;
+      }
+    }
+
+    function getFileIcon(filename) {
+      if (!filename) return '📁';
+      const ext = filename.split('.').pop().toLowerCase();
+      if (['mkv', 'mp4', 'avi', 'mov', 'webm', 'flv', 'wmv'].includes(ext)) return '🎬';
+      if (['zip', 'rar', '7z', 'tar', 'gz', 'bz2'].includes(ext)) return '📦';
+      if (['exe', 'msi', 'bat', 'cmd', 'ps1'].includes(ext)) return '⚙️';
+      if (['mp3', 'wav', 'flac', 'aac', 'ogg', 'opus', 'm4a'].includes(ext)) return '🎵';
+      if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'].includes(ext)) return '🖼️';
+      if (['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt'].includes(ext)) return '📄';
+      if (['iso', 'img'].includes(ext)) return '💿';
+      return '📁';
+    }
+
+    function updateModeBanner(payload) {
+      if (payload) lastBannerPayload = payload;
+      const p = payload || lastBannerPayload || {};
+      const nexaOn = !!p.nexadownEnabled;
+      const builtInAcc = !!p.builtInAccelerator;
+      const titleEl = document.getElementById('bannerTitle');
+      const descEl = document.getElementById('bannerDesc');
+      const btnEl = document.getElementById('bannerBtn');
+      if (!titleEl || !descEl || !btnEl) return;
+      if (nexaOn) {
+        titleEl.textContent = tDl('nexaTitle', '⚡ NexaFetch Download Manager Connected');
+        descEl.textContent = tDl('nexaDesc', 'General web downloads are accelerated up to 16 parallel threads via NexaFetch, while WhatsApp & authenticated sessions stay inside the browser.');
+        btnEl.textContent = tDl('nexaManage', 'Manage Active Downloads');
+        btnEl.onclick = launchNexaFetch;
+      } else if (builtInAcc) {
+        titleEl.textContent = tDl('accTitle', '⚡ Adenix Accelerator Lite Active (Up to 8x Parallel)');
+        descEl.textContent = tDl('accDesc', 'Web downloads are accelerated with multi-segment parallel streams (4–8 connections), real Pause & Resume, auto-retry, and Secure DNS support.');
+        btnEl.textContent = tDl('openFolder', '📁 Open Downloads Folder');
+        btnEl.onclick = () => openDownloadFolder('');
+      } else {
+        titleEl.textContent = tDl('builtInTitle', '📥 Built-in Browser Downloader Active');
+        descEl.textContent = tDl('builtInDesc', 'All downloads run directly in Adenix Browser with real-time progress, pause/resume controls, and automatic history.');
+        btnEl.textContent = tDl('openFolder', '📁 Open Downloads Folder');
+        btnEl.onclick = () => openDownloadFolder('');
+      }
+    }
+
+    let lastDlPayloadKey = '';
+    function renderDownloads(items, payload) {
+      const key = JSON.stringify({ items: items || [], isDark: !!(payload && payload.isDark), lang: activeLocaleCode(), nx: !!(payload && payload.nexadownEnabled) });
+      if (key === lastDlPayloadKey) return;
+      lastDlPayloadKey = key;
+      updateModeBanner(payload);
+      rawDownloads = items || [];
+      filterDownloads();
+    }
+    window.setDownloadsData = function(data) {
+      if (typeof data === 'string') { try { data = JSON.parse(data); } catch(_) {} }
+      if (data && data.type === 'downloadsList') {
+        renderDownloads(data.items, data);
+      }
+    };
+
+    function dlStructKey(item) {
+      return `${item.id}|${item.state}|${!!item.canResume}|${!!item.fileExists}|${item.path || ''}|${item.filename || ''}|${item.url || ''}|${activeLocaleCode()}`;
+    }
+
+    function filterDownloads() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const list = document.getElementById('downloadList');
+
+      const filtered = rawDownloads.filter(item => {
+        if (!q) return true;
+        const name = (item.filename || '').toLowerCase();
+        const path = (item.path || '').toLowerCase();
+        return name.includes(q) || path.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">📥</div>
+            <div class="empty-title">${escapeHtml(q ? tDl('noMatchTitle', 'No matching files') : tDl('emptyTitle', 'No Download History Yet'))}</div>
+            <div class="empty-sub">${escapeHtml(q ? tDl('noMatchDesc', 'Try a different search keyword.') : tDl('emptyDesc', 'Files you download from the web will appear here automatically.'))}</div>
+          </div>
+        `;
+        return;
+      }
+
+      const emptyNode = list.querySelector('.empty-state');
+      if (emptyNode) emptyNode.remove();
+
+      const existingMap = new Map();
+      Array.from(list.children).forEach(el => {
+        if (el.dataset && el.dataset.dlId) {
+          existingMap.set(el.dataset.dlId, el);
+        } else {
+          el.remove();
+        }
+      });
+
+      const desiredIds = new Set(filtered.map(it => String(it.id)));
+      existingMap.forEach((el, id) => {
+        if (!desiredIds.has(id)) {
+          el.remove();
+          existingMap.delete(id);
+        }
+      });
+
+      // Reconcile items in-place so Pause/Resume/Cancel controls are never destroyed mid-click
+      filtered.forEach((item, idx) => {
+        const dlId = String(item.id);
+        const structKey = dlStructKey(item);
+        const icon = getFileIcon(item.filename);
+        const knownTotal = item.totalBytes > 0;
+        const sizeStr = formatBytes(knownTotal ? item.totalBytes : item.receivedBytes);
+        const timeStr = formatTime(item.time);
+
+        let badgeHtml = '';
+        let linksHtml = '';
+        let progressHtml = '';
+        let progressText = '';
+        let fillPct = 0;
+        let fillBg = '';
+        let extraBtns = '';
+
+        if (item.state === 1) {
+          badgeHtml = `<span class="dl-badge completed">✓ ${escapeHtml(tDl('completed', 'Completed'))}</span>`;
+          if (item.path) {
+            linksHtml = `
+              <div class="dl-links">
+                ${item.fileExists ? `<a class="dl-link" data-act="openFile" data-val="${escapeHtml(item.path)}">${escapeHtml(tDl('openFile', 'Open file'))}</a>` : ''}
+                <a class="dl-link" data-act="openFolder" data-val="${escapeHtml(item.path)}">${escapeHtml(tDl('showInFolder', 'Show in folder'))}</a>
+                ${!item.fileExists ? `<span class="dl-link-muted">(${escapeHtml(tDl('fileMoved', 'File moved or deleted'))})</span>` : ''}
+              </div>
+            `;
+          }
+        } else if (item.state === 2) {
+          badgeHtml = `<span class="dl-badge cancelled">✕ ${escapeHtml(tDl('cancelled', 'Cancelled'))}</span>`;
+          const canRetry = item.url && (item.url.startsWith('http://') || item.url.startsWith('https://'));
+          linksHtml = `
+            <div class="dl-links">
+              <span class="dl-link-muted">${escapeHtml(tDl('cancelledMsg', 'Download cancelled'))}</span>
+              ${canRetry ? `<a class="dl-link" data-act="retry" data-val="${escapeHtml(item.url)}">↻ ${escapeHtml(tDl('retryDownload', 'Retry'))}</a>` : ''}
+            </div>
+          `;
+        } else if (item.state === 3) {
+          badgeHtml = `<span class="dl-badge failed">⚠️ ${escapeHtml(tDl('failed', 'Failed'))}</span>`;
+          const canRetry = item.url && (item.url.startsWith('http://') || item.url.startsWith('https://'));
+          if (item.canResume && item.receivedBytes > 0) {
+            fillPct = knownTotal ? Math.min(100, Math.round((item.receivedBytes / item.totalBytes) * 100)) : 0;
+            progressText = knownTotal ? `${formatBytes(item.receivedBytes)} / ${sizeStr} (${fillPct}%)` : formatBytes(item.receivedBytes);
+            progressHtml = `
+              <div class="dl-progress-bar">
+                <div class="dl-progress-fill" style="width: ${fillPct}%; background: #ef4444;"></div>
+              </div>
+            `;
+          }
+          linksHtml = `
+            <div class="dl-links">
+              <span class="dl-link-muted">${progressText || escapeHtml(tDl('interrupted', 'Download interrupted or failed'))}</span>
+              ${item.canResume ? `<a class="dl-link" data-act="resume" data-val="${item.id}">▶ ${escapeHtml(tDl('resume', 'Resume'))}</a>` : ''}
+              ${canRetry ? `<a class="dl-link" data-act="retry" data-val="${escapeHtml(item.url)}">↻ ${escapeHtml(tDl('retry', 'Retry'))}</a>` : ''}
+            </div>
+          `;
+          if (item.canResume) {
+            extraBtns += `<button class="icon-btn" title="${escapeHtml(tDl('resume', 'Resume'))}" data-act="resume" data-val="${item.id}">▶</button>`;
+          }
+        } else if (item.state === 4) {
+          badgeHtml = `<span class="dl-badge paused">⏸ ${escapeHtml(tDl('paused', 'Paused'))}</span>`;
+          fillPct = knownTotal ? Math.min(100, Math.round((item.receivedBytes / item.totalBytes) * 100)) : 0;
+          fillBg = '#f59e0b';
+          progressText = knownTotal ? `${formatBytes(item.receivedBytes)} / ${sizeStr} (${fillPct}%)` : formatBytes(item.receivedBytes);
+          progressHtml = `
+            <div class="dl-progress-bar">
+              <div class="dl-progress-fill" style="width: ${fillPct}%; background: #f59e0b;"></div>
+            </div>
+          `;
+          linksHtml = `
+            <div class="dl-links">
+              <span class="dl-progress-text">${progressText}</span>
+              ${item.canResume ? `<a class="dl-link" data-act="resume" data-val="${item.id}">▶ ${escapeHtml(tDl('resume', 'Resume'))}</a>` : ''}
+              <a class="dl-link" style="color:#ef4444;" data-act="cancel" data-val="${item.id}">✕ ${escapeHtml(tDl('cancel', 'Cancel'))}</a>
+            </div>
+          `;
+          if (item.canResume) {
+            extraBtns += `<button class="icon-btn" title="${escapeHtml(tDl('resume', 'Resume'))}" data-act="resume" data-val="${item.id}">▶</button>`;
+          }
+          extraBtns += `<button class="icon-btn danger" title="${escapeHtml(tDl('cancel', 'Cancel'))}" data-act="cancel" data-val="${item.id}">✕</button>`;
+        } else {
+          const segBadge = (item.segments && item.segments > 1) ? ` (${item.segments}x)` : '';
+          badgeHtml = `<span class="dl-badge in_progress">⚡ ${escapeHtml(tDl('downloading', 'Downloading'))}${segBadge}</span>`;
+          const pct = knownTotal ? Math.min(100, Math.round((item.receivedBytes / item.totalBytes) * 100)) : 0;
+          fillPct = knownTotal ? pct : 35;
+          const speedStr = formatSpeed(item.speedBytesPerSec);
+          const etaStr = formatEta(item.estimatedSecondsRemaining);
+          progressText = `${knownTotal ? `${formatBytes(item.receivedBytes)} / ${sizeStr} (${pct}%)` : formatBytes(item.receivedBytes)}${speedStr ? ' • ' + speedStr : ''}${etaStr ? ' • ' + etaStr : ''}`;
+          progressHtml = `
+            <div class="dl-progress-bar">
+              <div class="dl-progress-fill" style="width: ${fillPct}%"></div>
+            </div>
+          `;
+          linksHtml = `
+            <div class="dl-links">
+              <span class="dl-progress-text">${progressText}</span>
+              <a class="dl-link" data-act="pause" data-val="${item.id}">⏸ ${escapeHtml(tDl('pause', 'Pause'))}</a>
+              <a class="dl-link" style="color:#ef4444;" data-act="cancel" data-val="${item.id}">✕ ${escapeHtml(tDl('cancel', 'Cancel'))}</a>
+            </div>
+          `;
+          extraBtns = `
+            <button class="icon-btn" title="${escapeHtml(tDl('pause', 'Pause'))}" data-act="pause" data-val="${item.id}">⏸</button>
+            <button class="icon-btn danger" title="${escapeHtml(tDl('cancel', 'Cancel'))}" data-act="cancel" data-val="${item.id}">✕</button>
+          `;
+        }
+
+        let itemEl = existingMap.get(dlId);
+        if (!itemEl || itemEl.dataset.structKey !== structKey) {
+          if (!itemEl) {
+            itemEl = document.createElement('div');
+            itemEl.className = 'download-item';
+            itemEl.dataset.dlId = dlId;
+          }
+          itemEl.dataset.structKey = structKey;
+          itemEl.innerHTML = `
+            <div class="dl-left">
+              <div class="dl-icon">${icon}</div>
+              <div class="dl-details">
+                <div class="dl-name" title="${escapeHtml(item.filename)}">${escapeHtml(item.filename)}</div>
+                <div class="dl-meta">
+                  <span class="dl-meta-size">${sizeStr}</span>
+                  ${timeStr ? `<span>• ${timeStr}</span>` : ''}
+                  ${badgeHtml}
+                </div>
+                ${progressHtml}
+                ${linksHtml}
+              </div>
+            </div>
+            <div class="dl-actions">
+              ${extraBtns}
+              ${item.path ? `<button class="icon-btn" title="${escapeHtml(tDl('showInFolder', 'Show in folder'))}" data-act="openFolder" data-val="${escapeHtml(item.path)}">📂</button>` : ''}
+              ${item.state !== 0 && item.state !== 4 ? `<button class="icon-btn danger" title="${escapeHtml(tDl('deleteHist', 'Delete from history'))}" data-act="delete" data-val="${item.id}">🗑️</button>` : ''}
+            </div>
+          `;
+        } else {
+          const metaSizeEl = itemEl.querySelector('.dl-meta-size');
+          if (metaSizeEl && metaSizeEl.textContent !== sizeStr) {
+            metaSizeEl.textContent = sizeStr;
+          }
+          const progTextEl = itemEl.querySelector('.dl-progress-text');
+          if (progTextEl && progTextEl.textContent !== progressText) {
+            progTextEl.textContent = progressText;
+          }
+          const fillEl = itemEl.querySelector('.dl-progress-fill');
+          if (fillEl) {
+            const targetW = `${fillPct}%`;
+            if (fillEl.style.width !== targetW) fillEl.style.width = targetW;
+            if (fillEl.style.background !== fillBg) fillEl.style.background = fillBg;
+          }
+        }
+
+        const currentAtIdx = list.children[idx];
+        if (currentAtIdx !== itemEl) {
+          list.insertBefore(itemEl, currentAtIdx || null);
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    document.getElementById('downloadList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const act = btn.dataset.act;
+      const val = btn.dataset.val || '';
+      if (act === 'openFile') openDownloadFile(val);
+      else if (act === 'openFolder') openDownloadFolder(val);
+      else if (act === 'retry') retryDownload(val);
+      else if (act === 'pause') pauseDownload(val);
+      else if (act === 'resume') resumeDownload(val);
+      else if (act === 'cancel') cancelDownload(val);
+      else if (act === 'delete') deleteDownload(val);
+    });
+
+    function openDownloadFile(path) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'openDownloadFile', path: path }));
+      }
+    }
+
+    function openDownloadFolder(path) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'openDownloadFolder', path: path || '' }));
+      }
+    }
+
+    function pauseDownload(id) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'pauseDownload', id: String(id) }));
+      }
+    }
+
+    function resumeDownload(id) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'resumeDownload', id: String(id) }));
+      }
+    }
+
+    function cancelDownload(id) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'cancelDownload', id: String(id) }));
+      }
+    }
+
+    function retryDownload(url) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'retryDownload', url: url }));
+      }
+    }
+
+    function deleteDownload(id) {
+      rawDownloads = rawDownloads.filter(item => String(item.id) !== String(id));
+      filterDownloads();
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'deleteDownload', id: String(id) }));
+      }
+    }
+
+    function clearAllDownloads() {
+      const modal = document.getElementById('confirmClearModal');
+      if (modal) modal.classList.add('active');
+    }
+
+    function closeClearModal() {
+      const modal = document.getElementById('confirmClearModal');
+      if (modal) modal.classList.remove('active');
+    }
+
+    function handleModalOverlayClick(event) {
+      if (event.target === document.getElementById('confirmClearModal')) {
+        closeClearModal();
+      }
+    }
+
+    function confirmClearDownloads() {
+      closeClearModal();
+      rawDownloads = [];
+      filterDownloads();
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'clearDownloads' }));
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeClearModal();
+    });
+
+    function launchNexaFetch() {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'launchNexaFetch' }));
+      }
+    }
+
+    function requestDownloads() {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'getDownloads' }));
+      }
+    }
+
+    // Listen for WebMessage from Adenix C++ backend
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.addEventListener('message', (event) => {
+        let data = event.data;
+        if (typeof data === 'string') {
+          try { data = JSON.parse(data); } catch(e) {}
+        }
+        if (data && data.type === 'downloadsList') {
+          renderDownloads(data.items, data);
+        }
+      });
+    }
+
+    // Initial load
+    requestDownloads();
+    // Gentle fallback poll when idle; live active updates are pushed immediately from C++
+    setInterval(requestDownloads, 3500);
+    window.addEventListener('adenix_locale_loaded', () => {
+      updateModeBanner();
+      filterDownloads();
+    });
+  </script>
+  <script src="adenix-shell.js"></script>
+</body>
+</html>

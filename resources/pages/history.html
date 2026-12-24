@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>History - Adenix Browser</title>
+  <link rel="icon" type="image/x-icon" href="../icons/adenix.ico">
+  <link rel="stylesheet" href="adenix-shell.css">
+  <style>
+    :root {
+      --bg-dark: #1e222d;
+      --card-bg: #252a37;
+      --card-hover: #2b3140;
+      --card-border: #323848;
+      --search-bg: #1b1f29;
+      --text-main: #e2e6ee;
+      --text-sub: #949eb2;
+      --adenix-cyan: #7ca5f0;
+      --adenix-cyan-hover: #9abaf5;
+      --adenix-blue: #3d6bc5;
+      --adenix-purple: #a594eb;
+      --danger: #df7676;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 2.5rem 4rem;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 1.5rem;
+    }
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .header-logo {
+      width: 36px;
+      height: 36px;
+    }
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .header-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: var(--search-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 9999px;
+      padding: 0.5rem 1.2rem;
+      width: 320px;
+      gap: 0.6rem;
+    }
+    .search-box:focus-within {
+      border-color: var(--adenix-cyan);
+    }
+    .search-box input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-main);
+      width: 100%;
+      font-size: 0.95rem;
+    }
+    button.btn {
+      padding: 0.6rem 1.2rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      border: none;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-secondary {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+    }
+    .btn-secondary:hover {
+      background: var(--card-hover);
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 1rem 1.4rem;
+      border-radius: 12px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .history-item:hover {
+      background: var(--card-hover);
+      transform: translateY(-1px);
+    }
+    .history-main {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      overflow: hidden;
+      flex: 1;
+    }
+    .history-icon {
+      font-size: 1.2rem;
+      opacity: 0.8;
+      color: var(--adenix-cyan);
+    }
+    .history-details {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      overflow: hidden;
+    }
+    .history-title {
+      font-weight: 600;
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .history-title:hover {
+      color: var(--adenix-cyan);
+      text-decoration: underline;
+    }
+    .history-url {
+      color: var(--text-sub);
+      font-size: 0.85rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .history-meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-left: 1rem;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 5rem 2rem;
+      color: var(--text-sub);
+    }
+    .empty-icon {
+      font-size: 3.5rem;
+      margin-bottom: 1rem;
+      opacity: 0.6;
+    }
+    .history-tabs {
+      display: flex;
+      gap: 0.6rem;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto 1.25rem auto;
+    }
+    .tab-pill {
+      padding: 0.55rem 1.15rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-sub);
+      transition: all 0.15s ease;
+    }
+    .tab-pill:hover {
+      background: var(--card-hover);
+      color: var(--text-main);
+    }
+    .tab-pill.active {
+      background: var(--adenix-blue);
+      border-color: var(--adenix-cyan);
+      color: #fff;
+    }
+    .watch-progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .watch-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3d6bc5, #38bdf8);
+      border-radius: 999px;
+    }
+    .watch-badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--adenix-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg-dark: #f3f5f8;
+        --card-bg: #fafbfc;
+        --card-hover: #ffffff;
+        --card-border: #dce2ea;
+        --search-bg: #fafbfc;
+        --text-main: #232936;
+        --text-sub: #5c677a;
+        --adenix-cyan: #3d6bc5;
+        --danger: #b84545;
+      }
+      :root:not([data-theme="dark"]) .search-box {
+        border-color: #cfd6e2;
+      }
+      :root:not([data-theme="dark"]) .btn-secondary {
+        background: #eceff4;
+        border-color: #cfd6e2;
+        color: #232936;
+      }
+      :root:not([data-theme="dark"]) .btn-secondary:hover {
+        background: #e1e6ef;
+      }
+      :root:not([data-theme="dark"]) .history-item {
+        box-shadow: 0 1px 4px rgba(35, 41, 54, 0.05);
+      }
+      :root:not([data-theme="dark"]) .history-item:hover {
+        border-color: #9bb5e6;
+      }
+      :root:not([data-theme="dark"]) .history-url,
+      :root:not([data-theme="dark"]) .history-time,
+      :root:not([data-theme="dark"]) .item-delete-btn {
+        color: #6f7a8d;
+      }
+      :root:not([data-theme="dark"]) .item-delete-btn:hover {
+        color: #b84545;
+      }
+    }
+
+    [data-theme="light"] {
+      --bg-dark: #f3f5f8;
+      --card-bg: #fafbfc;
+      --card-hover: #ffffff;
+      --card-border: #dce2ea;
+      --search-bg: #fafbfc;
+      --text-main: #232936;
+      --text-sub: #5c677a;
+      --adenix-cyan: #3d6bc5;
+      --danger: #b84545;
+    }
+    [data-theme="light"] .search-box {
+      border-color: #cfd6e2;
+    }
+    [data-theme="light"] .btn-secondary {
+      background: #eceff4;
+      border-color: #cfd6e2;
+      color: #232936;
+    }
+    [data-theme="light"] .btn-secondary:hover {
+      background: #e1e6ef;
+    }
+    [data-theme="light"] .history-item {
+      box-shadow: 0 1px 4px rgba(35, 41, 54, 0.05);
+    }
+    [data-theme="light"] .history-item:hover {
+      border-color: #9bb5e6;
+    }
+    [data-theme="light"] .history-url,
+    [data-theme="light"] .history-time {
+      color: #6f7a8d;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-title">
+      <picture style="display:inline-block; line-height:0;">
+        <source srcset="../icons/adenix_logo_light.png" media="(prefers-color-scheme: light)">
+        <img src="../icons/adenix_logo_dark.png" alt="Adenix Logo" class="header-logo" />
+      </picture>
+      <h1 data-i18n="history.title">Browsing History</h1>
+    </div>
+    <div class="header-actions">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Search history..." data-i18n-ph="history.search" autocomplete="off" />
+      </div>
+      <button class="btn btn-danger" id="btnClearHistory" data-i18n="history.clearBtn">Clear Browsing Data...</button>
+      <a href="adenix://newtab" class="btn btn-secondary" data-i18n="history.newTab">New Tab</a>
+    </div>
+  </header>
+
+  <div class="history-tabs" id="historyTabs">
+    <button class="tab-pill active" id="tabWebHistory" onclick="switchHistoryTab('web')">🌐 Riwayat Web</button>
+    <button class="tab-pill" id="tabWatchHistory" onclick="switchHistoryTab('watch')">▶️ History Tontonan</button>
+  </div>
+
+  <main class="history-list" id="historyContainer">
+    <div class="empty-state">
+      <div class="empty-icon">📂</div>
+      <h3 data-i18n="history.loading">Loading history...</h3>
+    </div>
+  </main>
+
+  <div id="clearDataModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:999; align-items:center; justify-content:center; backdrop-filter:blur(4px);">
+    <div style="background:var(--card-bg, #161822); border:1px solid var(--card-border, #282d40); border-radius:16px; width:92%; max-width:440px; padding:1.5rem; box-shadow:0 20px 50px rgba(0,0,0,0.5); color:var(--text-main, #fff);">
+      <h3 style="font-size:1.15rem; margin-bottom:1rem; display:flex; align-items:center; gap:8px;" data-i18n="history.modalTitle">🧹 Clear Browsing Data</h3>
+      <div style="margin-bottom:1rem;">
+        <label for="clearRange" style="display:block; font-size:0.85rem; color:var(--text-sub, #9ca3af); margin-bottom:6px;" data-i18n="history.rangeLabel">Time range</label>
+        <select id="clearRange" style="width:100%; padding:8px 10px; border-radius:8px; background:var(--bg, #0f1117); color:var(--text-main, #fff); border:1px solid var(--card-border, #282d40);">
+          <option value="hour" data-i18n="history.rangeHour">Last hour</option>
+          <option value="24h" data-i18n="history.range24h">Last 24 hours</option>
+          <option value="7d" data-i18n="history.range7d">Last 7 days</option>
+          <option value="4w" data-i18n="history.range4w">Last 4 weeks</option>
+          <option value="all" selected data-i18n="history.rangeAll">All time</option>
+        </select>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:1.25rem; font-size:0.9rem;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+          <input type="checkbox" id="chkClearHistory" checked /> <span data-i18n="history.chkHist">Browsing history</span>
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+          <input type="checkbox" id="chkClearWatchHistory" checked /> <span id="lblChkWatchHistory">Video watch history</span>
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+          <input type="checkbox" id="chkClearDownloads" /> <span data-i18n="history.chkDl">Download history</span>
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+          <input type="checkbox" id="chkClearCookies" /> <span data-i18n="history.chkCookies">Cookies and other site data</span>
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+          <input type="checkbox" id="chkClearCache" checked /> <span data-i18n="history.chkCache">Cached images and files</span>
+        </label>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-secondary" id="btnCancelClear" data-i18n="history.cancelBtn">Cancel</button>
+        <button class="btn btn-danger" id="btnConfirmClear" data-i18n="history.confirmBtn">Clear Data</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const container = document.getElementById('historyContainer');
+    const searchInput = document.getElementById('searchInput');
+    const btnClear = document.getElementById('btnClearHistory');
+    const clearModal = document.getElementById('clearDataModal');
+
+    let historyData = [];
+    let watchData = [];
+    let activeTab = 'web';
+
+    function isIndoLang() {
+      const lang = (document.documentElement.lang || navigator.language || 'id').toLowerCase();
+      if (window.AdenixShell && window.AdenixShell.getLocale) {
+        return String(window.AdenixShell.getLocale()).toLowerCase().startsWith('id');
+      }
+      return lang.startsWith('id');
+    }
+
+    function fmtWatchTime(sec) {
+      sec = Math.max(0, Math.floor(Number(sec) || 0));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const pad = (n) => (n < 10 ? '0' + n : '' + n);
+      return h > 0 ? (h + ':' + pad(m) + ':' + pad(s)) : (m + ':' + pad(s));
+    }
+
+    function buildResumeUrl(rawUrl, posSec) {
+      const s = safeUrl(rawUrl);
+      if (!s) return '';
+      const sec = Math.max(0, Math.floor(Number(posSec) || 0));
+      if (sec < 5) return s;
+      try {
+        const u = new URL(s);
+        const h = u.hostname.toLowerCase();
+        if (h.includes('youtube.com') || h === 'youtu.be') {
+          u.searchParams.set('t', sec + 's');
+          return u.toString();
+        }
+      } catch (_) {}
+      return s;
+    }
+
+    function updateTabLabels() {
+      const indo = isIndoLang();
+      const tWeb = document.getElementById('tabWebHistory');
+      const tWatch = document.getElementById('tabWatchHistory');
+      const lChk = document.getElementById('lblChkWatchHistory');
+      if (tWeb) tWeb.textContent = indo ? '🌐 Riwayat Web' : '🌐 Web History';
+      if (tWatch) {
+        const base = indo ? '▶️ History Tontonan' : '▶️ Watch History';
+        tWatch.textContent = watchData.length > 0 ? `${base} (${watchData.length})` : base;
+      }
+      if (lChk) lChk.textContent = indo ? 'History tontonan video' : 'Video watch history';
+    }
+
+    function switchHistoryTab(tab) {
+      activeTab = (tab === 'watch') ? 'watch' : 'web';
+      const tWeb = document.getElementById('tabWebHistory');
+      const tWatch = document.getElementById('tabWatchHistory');
+      if (tWeb) tWeb.classList.toggle('active', activeTab === 'web');
+      if (tWatch) tWatch.classList.toggle('active', activeTab === 'watch');
+      if (activeTab === 'watch') {
+        requestWatchHistory(searchInput.value.trim());
+      } else {
+        requestHistory(searchInput.value.trim());
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function safeUrl(url) {
+      if (!url) return '';
+      const s = String(url).trim();
+      if (/^(https?|adenix|file):\/\//i.test(s)) return s;
+      return '';
+    }
+
+    function tHist(k, fb) {
+      return (window.AdenixShell && window.AdenixShell.t)
+        ? window.AdenixShell.t('history.' + k, fb) : fb;
+    }
+
+    function renderHistory(items) {
+      if (!items || items.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">🕒</div>
+            <h3>${escapeHtml(tHist('emptyTitle', 'No browsing history found'))}</h3>
+            <p style="margin-top: 0.5rem;">${escapeHtml(tHist('emptyDesc', 'Pages you visit will show up here.'))}</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(item => {
+        const timeStr = item.time ? new Date(item.time * 1000).toLocaleString() : tHist('recent', 'Recent');
+        const url = safeUrl(item.url);
+        const title = item.title || item.url || tHist('untitled', '(Untitled)');
+        return `
+          <div class="history-item" data-url="${escapeHtml(url)}" style="cursor: pointer;">
+            <div class="history-main">
+              <span class="history-icon">◈</span>
+              <div class="history-details">
+                <a href="${escapeHtml(url || '#')}" class="history-title" title="${escapeHtml(title)}">${escapeHtml(title)}</a>
+                <span class="history-url">${escapeHtml(item.url || '')}</span>
+              </div>
+            </div>
+            <div class="history-meta" style="display:flex; align-items:center; gap:12px;">
+              <span>${escapeHtml(timeStr)}</span>
+              <button class="btn-del-item" data-del-id="${Number(item.id) || 0}" title="${escapeHtml(tHist('delTitle', 'Delete from history'))}" style="background:transparent; border:1px solid rgba(255,255,255,0.12); color:var(--text-sub, #9ca3af); border-radius:6px; padding:3px 8px; cursor:pointer;">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    function renderWatchHistory(items) {
+      updateTabLabels();
+      const indo = isIndoLang();
+      if (!items || items.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">🎬</div>
+            <h3>${escapeHtml(indo ? 'Belum ada history tontonan video' : 'No video watch history yet')}</h3>
+            <p style="margin-top: 0.5rem;">${escapeHtml(indo ? 'Video yang Anda tonton (YouTube & HTML5) akan tersimpan menit terakhirnya agar bisa dilanjutkan saat browser dibuka kembali.' : 'Videos you watch (YouTube & HTML5) save their last timestamp so you can resume right where you left off.')}</p>
+          </div>
+        `;
+        return;
+      }
+      container.innerHTML = items.map(item => {
+        const pos = Number(item.pos) || 0;
+        const dur = Number(item.dur) || 0;
+        const pct = (dur > 0) ? Math.min(100, Math.max(2, Math.round((pos / dur) * 100))) : 0;
+        const badgeText = dur > 0 ? `${fmtWatchTime(pos)} / ${fmtWatchTime(dur)}` : fmtWatchTime(pos);
+        const timeStr = item.time ? new Date(item.time * 1000).toLocaleString() : tHist('recent', 'Recent');
+        const url = buildResumeUrl(item.url, pos);
+        const title = item.title || item.url || tHist('untitled', '(Untitled)');
+        return `
+          <div class="history-item" data-url="${escapeHtml(url)}" style="cursor: pointer;">
+            <div class="history-main">
+              <span class="history-icon">▶️</span>
+              <div class="history-details" style="flex:1;">
+                <a href="${escapeHtml(url || '#')}" class="history-title" title="${escapeHtml(title)}">${escapeHtml(title)}</a>
+                <span class="history-url">${escapeHtml(item.url || '')}</span>
+                ${dur > 0 ? `<div class="watch-progress-track"><div class="watch-progress-fill" style="width:${pct}%"></div></div>` : ''}
+              </div>
+            </div>
+            <div class="history-meta" style="display:flex; align-items:center; gap:10px;">
+              <span class="watch-badge" title="${escapeHtml(indo ? 'Lanjutkan dari menit terakhir' : 'Resume from last position')}">${escapeHtml(badgeText)}</span>
+              <span style="font-size:0.78rem;">${escapeHtml(timeStr)}</span>
+              <button class="btn-del-watch" data-del-watch-key="${escapeHtml(item.key || '')}" title="${escapeHtml(indo ? 'Hapus dari history tontonan' : 'Delete from watch history')}" style="background:transparent; border:1px solid rgba(255,255,255,0.12); color:var(--text-sub, #9ca3af); border-radius:6px; padding:3px 8px; cursor:pointer;">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    window.addEventListener('adenix_locale_loaded', () => {
+      updateTabLabels();
+      if (activeTab === 'watch') renderWatchHistory(watchData);
+      else renderHistory(historyData);
+    });
+
+    container.addEventListener('click', (e) => {
+      const delWatchBtn = e.target.closest('[data-del-watch-key]');
+      if (delWatchBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const key = delWatchBtn.dataset.delWatchKey;
+        if (window.chrome && window.chrome.webview) {
+          window.chrome.webview.postMessage(JSON.stringify({
+            action: 'deleteVideoWatchItem',
+            key: key,
+            query: searchInput.value.trim()
+          }));
+        } else {
+          watchData = watchData.filter(x => x.key !== key);
+          renderWatchHistory(watchData);
+        }
+        return;
+      }
+      const delBtn = e.target.closest('[data-del-id]');
+      if (delBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = delBtn.dataset.delId;
+        if (window.chrome && window.chrome.webview) {
+          window.chrome.webview.postMessage(JSON.stringify({
+            action: 'deleteHistoryItem',
+            id: id,
+            query: searchInput.value.trim()
+          }));
+        } else {
+          historyData = historyData.filter(x => String(x.id) !== String(id));
+          renderHistory(historyData);
+        }
+        return;
+      }
+      const row = e.target.closest('.history-item');
+      if (row) {
+        e.preventDefault();
+        const url = row.dataset.url;
+        if (url) openUrl(url, false);
+      }
+    });
+
+    container.addEventListener('auxclick', (e) => {
+      if (e.button !== 1) return;
+      const row = e.target.closest('.history-item');
+      if (row && !e.target.closest('[data-del-id]')) {
+        e.preventDefault();
+        const url = row.dataset.url;
+        if (url) openUrl(url, true);
+      }
+    });
+
+    function openUrl(url, inNewTab = false) {
+      if (!url) return;
+      if (window.chrome && window.chrome.webview) {
+        if (inNewTab) {
+          window.chrome.webview.postMessage(JSON.stringify({ action: 'openNewBackgroundTab', url: url, title: '' }));
+        } else {
+          window.chrome.webview.postMessage(JSON.stringify({ action: 'navigate', url: url }));
+        }
+      } else {
+        if (inNewTab) {
+          window.open(url, '_blank');
+        } else {
+          window.location.href = url;
+        }
+      }
+    }
+
+    // WebView2 Communication
+    function requestHistory(query = '') {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'getHistory', query: query }));
+      } else {
+        renderHistory([]);
+      }
+    }
+
+    function requestWatchHistory(query = '') {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'getVideoWatchHistory', query: query }));
+      } else {
+        renderWatchHistory([]);
+      }
+    }
+
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.addEventListener('message', (event) => {
+        try {
+          const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+          if (data.type === 'videoWatchHistoryList') {
+            if (data.isPrivate) {
+              watchData = [];
+              if (activeTab === 'watch') renderWatchHistory([]);
+              return;
+            }
+            watchData = data.items || [];
+            updateTabLabels();
+            if (activeTab === 'watch') {
+              renderWatchHistory(watchData);
+            }
+            return;
+          }
+          if (data.type === 'historyList') {
+            if (data.isPrivate) {
+              container.innerHTML = `
+                <div class="empty-state">
+                  <div class="empty-icon" style="font-size: 4rem; filter: drop-shadow(0 0 16px rgba(168, 85, 247, 0.4));">🎭</div>
+                  <h3 style="font-size: 1.4rem; margin-top: 0.8rem; color: #a855f7;" data-i18n="history.privateTitle">${escapeHtml(tHist('privateTitle', 'History Disabled in Private Mode'))}</h3>
+                  <p style="margin-top: 0.6rem; max-width: 520px; margin-left: auto; margin-right: auto; line-height: 1.6; color: var(--text-sub);" data-i18n="history.privateDesc">
+                    ${escapeHtml(tHist('privateDesc', 'Adenix Browser does not save browsing history, cookies, or form data in Private (Incognito) Mode. Pages you visit in this window are not recorded.'))}
+                  </p>
+                </div>
+              `;
+              const searchBox = document.querySelector('.search-box');
+              if (searchBox) searchBox.style.display = 'none';
+              if (btnClear) btnClear.style.display = 'none';
+              return;
+            }
+            historyData = data.items || [];
+            renderHistory(historyData);
+            if (data.cleared) {
+              const btn = document.getElementById('btnClearHistory');
+              if (btn) {
+                const orig = btn.textContent;
+                btn.textContent = '✅ Data Dibersihkan!';
+                setTimeout(() => { btn.textContent = orig; }, 2200);
+              }
+            }
+          }
+        } catch (e) {
+          console.error('Error parsing history data:', e);
+        }
+      });
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.trim();
+      if (activeTab === 'watch') requestWatchHistory(q);
+      else requestHistory(q);
+    });
+
+    function openClearModal() {
+      if (clearModal) clearModal.style.display = 'flex';
+    }
+    function closeClearModal() {
+      if (clearModal) clearModal.style.display = 'none';
+    }
+
+    btnClear.addEventListener('click', openClearModal);
+    document.getElementById('btnCancelClear').addEventListener('click', closeClearModal);
+    clearModal.addEventListener('click', (e) => {
+      if (e.target === clearModal) closeClearModal();
+    });
+    document.getElementById('btnConfirmClear').addEventListener('click', () => {
+      const range = document.getElementById('clearRange').value;
+      const clearHistory = document.getElementById('chkClearHistory').checked;
+      const clearWatchHistory = document.getElementById('chkClearWatchHistory') ? document.getElementById('chkClearWatchHistory').checked : false;
+      const clearDownloads = document.getElementById('chkClearDownloads').checked;
+      const clearCookies = document.getElementById('chkClearCookies').checked;
+      const clearCache = document.getElementById('chkClearCache').checked;
+      closeClearModal();
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'clearHistoryRange',
+          range: range,
+          clearHistory: clearHistory ? 'true' : 'false',
+          clearWatchHistory: clearWatchHistory ? 'true' : 'false',
+          clearCookies: clearCookies ? 'true' : 'false',
+          clearCache: clearCache ? 'true' : 'false',
+          clearDownloads: clearDownloads ? 'true' : 'false'
+        }));
+      } else if (clearHistory) {
+        renderHistory([]);
+      }
+    });
+
+    if (new URLSearchParams(window.location.search).get('clear') === '1') {
+      openClearModal();
+    }
+
+    // Initial fetch
+    updateTabLabels();
+    if (new URLSearchParams(window.location.search).get('tab') === 'watch') {
+      switchHistoryTab('watch');
+      requestHistory();
+    } else {
+      requestHistory();
+      requestWatchHistory();
+    }
+  </script>
+  <script src="adenix-shell.js"></script>
+</body>
+</html>

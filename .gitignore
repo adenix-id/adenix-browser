@@ -1,0 +1,52 @@
+# Build output directories
+build/
+build-linux/
+build_verify_debug/
+build_verify_release/
+bin/
+out/
+dist/
+.vs/
+*.user
+
+# Downloaded third-party binaries (restored during CI / local build)
+third_party/webview2/
+resources/tor/tor.exe
+resources/tor/data/geoip
+resources/tor/data/geoip6
+
+# Object and binary files
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.a
+*.exe
+*.dll
+*.apk
+*.nupkg
+*.jks
+*.keystore
+*.pfx
+*.p12
+*.pem
+*.key
+
+# IDE, logs, caches, and runtime data
+.vscode/
+.gradle/
+.kotlin/
+__pycache__/
+*.pyc
+*.VC.db
+*.VC.opendb
+*.nativecodeanalysis.xml
+profiles/
+*.log
+*.tmp
+.env
+.env.*
+android/local.properties
+TestResults/

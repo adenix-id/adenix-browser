@@ -1,0 +1,142 @@
+name: Windows Release (SignPath Ready)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g. 1.3.56)'
+        required: true
+        type: string
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+env:
+  WEBVIEW2_NUGET_VERSION: "1.0.2903.40"
+
+jobs:
+  build-and-package:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up MSVC environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Resolve version
+        id: ver
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $v = "${{ inputs.version }}"
+          } else {
+            $v = "${{ github.ref_name }}" -replace '^v', ''
+          }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          Write-Host "Building Adenix Browser v$v"
+
+      - name: Restore Microsoft.Web.WebView2 NuGet SDK
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path "third_party\webview2" -Force | Out-Null
+          $url = "https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/$env:WEBVIEW2_NUGET_VERSION"
+          Invoke-WebRequest -Uri $url -OutFile "webview2.zip"
+          Expand-Archive -Path "webview2.zip" -DestinationPath "third_party\webview2" -Force
+          Remove-Item "webview2.zip"
+
+      - name: Configure and build (Release x64)
+        shell: pwsh
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release
+
+      - name: Upload unsigned AdenixBrowser.exe artifact (for SignPath step 1)
+        id: upload-bin
+        uses: actions/upload-artifact@v4
+        with:
+          name: adenix-browser-unsigned-bin
+          path: build/bin/AdenixBrowser.exe
+          if-no-files-found: error
+
+      # ── Uncomment after SignPath Foundation approves your project ──────────
+      # - name: Sign AdenixBrowser.exe with SignPath Foundation
+      #   uses: signpath/github-action-submit-signing-request@v1
+      #   with:
+      #     api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+      #     organization-id: ${{ secrets.SIGNPATH_ORG_ID }}
+      #     project-slug: adenix-browser
+      #     signing-policy-slug: release-signing
+      #     github-artifact-id: ${{ steps.upload-bin.outputs.artifact-id }}
+      #     wait-for-completion: true
+      #     output-artifact-directory: signed-bin
+      #
+      # - name: Replace unsigned exe with signed exe before packaging
+      #   shell: pwsh
+      #   run: |
+      #     Copy-Item "signed-bin\AdenixBrowser.exe" "build\bin\AdenixBrowser.exe" -Force
+
+      - name: Fetch official Tor Expert Bundle (pinned + checksum verified)
+        shell: pwsh
+        run: |
+          # IMPORTANT: Before enabling installer signing with SignPath, pin the
+          # official Tor Project release URL and its verified SHA-256 checksum.
+          # Source: https://www.torproject.org/download/tor/
+          $torDir = "build\bin\resources\tor"
+          New-Item -ItemType Directory -Path "$torDir\data" -Force | Out-Null
+          if ($env:TOR_BUNDLE_URL -and $env:TOR_BUNDLE_SHA256) {
+            Invoke-WebRequest -Uri $env:TOR_BUNDLE_URL -OutFile "tor.tar.gz"
+            $actual = (Get-FileHash "tor.tar.gz" -Algorithm SHA256).Hash.ToLower()
+            if ($actual -ne $env:TOR_BUNDLE_SHA256.ToLower()) {
+              throw "Tor bundle SHA-256 mismatch! Expected $env:TOR_BUNDLE_SHA256, got $actual"
+            }
+            New-Item -ItemType Directory -Path "tor_tmp" -Force | Out-Null
+            tar -xzf "tor.tar.gz" -C "tor_tmp"
+            Copy-Item "tor_tmp\tor\tor.exe" "$torDir\tor.exe" -Force
+            Copy-Item "tor_tmp\data\*" "$torDir\data\" -Force
+            Remove-Item "tor.tar.gz", "tor_tmp" -Recurse -Force
+          } else {
+            Write-Host "TOR_BUNDLE_URL/TOR_BUNDLE_SHA256 not set; building installer without bundled Tor."
+          }
+
+      - name: Install Inno Setup 6
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+
+      - name: Build Windows Installer (.exe)
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          & $iscc "/DMyAppVersion=${{ steps.ver.outputs.version }}" "scripts\installer\AdenixBrowser.iss"
+          $setup = "dist\AdenixBrowser-Setup-v${{ steps.ver.outputs.version }}.exe"
+          $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
+          "$hash  AdenixBrowser-Setup-v${{ steps.ver.outputs.version }}.exe" | Out-File -FilePath "$setup.sha256" -Encoding ascii
+          Write-Host "Setup SHA-256: $hash"
+
+      - name: Upload installer artifact
+        id: upload-setup
+        uses: actions/upload-artifact@v4
+        with:
+          name: adenix-browser-installer
+          path: |
+            dist/AdenixBrowser-Setup-v*.exe
+            dist/AdenixBrowser-Setup-v*.exe.sha256
+          if-no-files-found: error
+
+      # ── Uncomment after SignPath Foundation approves your project ──────────
+      # - name: Sign AdenixBrowser-Setup.exe with SignPath Foundation
+      #   uses: signpath/github-action-submit-signing-request@v1
+      #   with:
+      #     api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+      #     organization-id: ${{ secrets.SIGNPATH_ORG_ID }}
+      #     project-slug: adenix-browser
+      #     signing-policy-slug: release-signing
+      #     github-artifact-id: ${{ steps.upload-setup.outputs.artifact-id }}
+      #     wait-for-completion: true
+      #     output-artifact-directory: signed-installer

@@ -1,0 +1,200 @@
+<resources>
+    <string name="app_name">Adenix Browser</string>
+
+    <!-- Navigation & Omnibox -->
+    <string name="search_hint">Type URL or search with Google…</string>
+    <string name="search_tabs_hint">Search your tabs…</string>
+    <string name="tab_normal">Normal Tabs</string>
+    <string name="tab_private">Private Tabs 🎭</string>
+    <string name="tab_close_label">Close</string>
+    <string name="new_tab">New Tab</string>
+    <string name="new_private_tab">New Private Tab</string>
+    <string name="clean_incognito_tab">Clean Incognito</string>
+    <string name="menu_profiles">Browser Profiles</string>
+    <string name="profiles_title">Browser Profiles</string>
+    <string name="search_bookmarks_hint">Search bookmarks…</string>
+    <string name="tabs">Tabs</string>
+    <string name="close_tab">Close Tab</string>
+    <string name="close_all_tabs">Close All Tabs</string>
+    <string name="close_other_tabs">Close Other Tabs</string>
+    <string name="empty_tabs_hint">No tabs open</string>
+    <string name="swipe_to_close_hint">Swipe card left or right to close</string>
+    <string name="destroy_site_data">Destroy Site Data</string>
+
+    <!-- Browser Menu Items -->
+    <string name="menu_back">Back</string>
+    <string name="menu_forward">Forward</string>
+    <string name="menu_bookmark">Bookmark Page</string>
+    <string name="menu_downloads">Downloads</string>
+    <string name="menu_refresh">Reload</string>
+    <string name="menu_history">History</string>
+    <string name="menu_video_history">Watch History</string>
+    <string name="menu_clear_data">Clear Browsing Data</string>
+    <string name="menu_clean_player">Play Ad-Free Video</string>
+    <string name="menu_share">Share…</string>
+    <string name="menu_find_in_page">Find in Page</string>
+    <string name="menu_bg_playback">Background Playback</string>
+    <string name="menu_open_new_tab">Open in New Tab</string>
+    <string name="menu_desktop_site">Desktop Site</string>
+    <string name="menu_settings">Settings</string>
+    <string name="menu_help_feedback">Help &amp; Feedback</string>
+
+    <!-- Dialogs -->
+    <string name="history">History</string>
+    <string name="downloads">Downloads</string>
+    <string name="bookmarks">Bookmarks</string>
+    <string name="history_title">Browsing History</string>
+    <string name="video_history_title">Video Watch History</string>
+    <string name="bookmarks_title">Bookmarks</string>
+    <string name="downloads_title">Downloads</string>
+    <string name="clear_all">Clear All</string>
+    <string name="search_history_hint">Search history…</string>
+    <string name="search_downloads_hint">Search downloaded files…</string>
+    <string name="search_video_history_hint">Search video title or website…</string>
+    <string name="empty_history">No browsing history yet</string>
+    <string name="empty_video_history">No watched videos recorded yet</string>
+    <string name="empty_bookmarks">No bookmarks saved yet</string>
+    <string name="empty_downloads">No downloads yet</string>
+
+    <!-- Shields & Anti-Block -->
+    <string name="anti_block_title">Anti-Block (Bypass)</string>
+    <string name="anti_block_desc">Bypass ISP restrictions with encrypted DNS-over-HTTPS (DoH)</string>
+    <string name="anti_block_status_on">Anti-Block: ACTIVE</string>
+    <string name="anti_block_status_off">Anti-Block: INACTIVE</string>
+    <string name="shields_title">Adenix Shields</string>
+    <string name="shields_desc">Block pop-ups, ads, and trackers for privacy protection</string>
+    <string name="shields_blocked_count">%d Ads &amp; Trackers Blocked</string>
+    <string name="doh_provider">DoH Provider</string>
+    <string name="desktop_site">Desktop Site Mode</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_language_title">🌐 Language / Bahasa</string>
+    <string name="settings_language_desc">Choose display language (English or Bahasa Indonesia)</string>
+    <string name="lang_en">English (Default)</string>
+    <string name="lang_id">Bahasa Indonesia</string>
+    <string name="bg_playback_title">🎵 Background Playback</string>
+    <string name="bg_playback_desc">Allow video &amp; audio (e.g. YouTube) to continue playing when app is minimized or screen is locked.</string>
+    <string name="bg_playback_switch">Play Media in Background</string>
+    <string name="open_new_tab_title">🗂️ Open Links in New Tab</string>
+    <string name="open_new_tab_desc">Automatically open web links in a new tab when clicked.</string>
+    <string name="open_new_tab_switch">Always Open Links in New Tab</string>
+    <string name="floating_video_title">🎬 Floating Video Buttons (Play &amp; Download)</string>
+    <string name="floating_video_desc">Display draggable action buttons on pages containing video streams. Configure switches below to show play or download button.</string>
+    <string name="floating_play_switch">Show Clean Player Button</string>
+    <string name="floating_play_desc">Open videos from any website directly in Adenix Clean Player.</string>
+    <string name="floating_dl_switch">Show Video Download Button</string>
+    <string name="floating_dl_desc">Display a quick download button on pages containing video streams.</string>
+    <string name="download_folder_title">📁 Download Storage Folder</string>
+    <string name="download_folder_desc">Select a custom storage folder on your device for downloaded files.</string>
+    <string name="choose_folder_btn">Choose Storage Folder</string>
+    <string name="reset_folder_btn">Reset to Default</string>
+    <string name="privacy_dns_title">🛡️ Privacy &amp; DNS Manager</string>
+    <string name="privacy_dns_desc">Manage encrypted DoH and Custom DNS for network speed and privacy.</string>
+    <string name="save_custom_dns">Save Custom DNS</string>
+    <string name="check_update_title">🔄 Application Updates (Auto-Update)</string>
+    <string name="check_update_desc">Check for the latest Adenix Browser releases and improvements directly.</string>
+    <string name="check_update_btn">Check for Updates Now</string>
+    <string name="clear_data">Clear Browsing Data</string>
+    <string name="clear_data_desc">Clear cache, cookies, history, and form data to boost performance and protect privacy.</string>
+    <string name="clear_data_btn">Clear Cache &amp; Cookies Now</string>
+    <string name="btn_play_player">Play Player</string>
+    <string name="btn_download">Download</string>
+    <string name="about_title">About Adenix Browser</string>
+    <string name="about_desc">Adenix Browser Mobile v1.3.5 (Official Release)\n\nDeveloper: Adenix\nOfficial Website: https://adenix.biz.id\n\nFast, Low-RAM, Ad-Free &amp; Privacy Browser for Android with Background Playback and Auto-Update features.\n\n© 2026 Adenix (https://adenix.biz.id)</string>
+
+    <!-- NewTab & Stats -->
+    <string name="privacy_status">Privacy Status</string>
+    <string name="trackers_blocked">Trackers &amp; Ads Blocked</string>
+    <string name="bandwidth_saved">Est. Data Saved</string>
+    <string name="time_saved">Est. Time Saved</string>
+
+    <!-- Settings Additional Localization -->
+    <string name="folder_default_desc">Default Folder: Downloads</string>
+    <string name="folder_custom_desc">Custom Folder: %s</string>
+    <string name="shields_setting_title">🛡️ Adenix Shields (Ad &amp; Tracker Blocker)</string>
+    <string name="shields_setting_desc">Block video ads, popups, redirects, and trackers for clean and fast browsing.</string>
+    <string name="shields_switch_text">Enable Adenix Shields (Adblocker)</string>
+    <string name="anti_block_title_setting">🛡️ Anti-Block (Bypass)</string>
+    <string name="anti_block_switch">Enable Anti-Block</string>
+    <string name="dns_provider_label">DNS Provider (DoH &amp; IP Resolver):</string>
+    <string name="custom_dns_primary_hint">e.g. 8.8.8.8</string>
+    <string name="custom_dns_secondary_hint">e.g. 8.8.4.4</string>
+    <string name="custom_dns_doh_hint">e.g. https://dns.google/dns-query</string>
+    <string name="save_custom_dns_btn">💾 Apply Custom DNS</string>
+    <string name="btn_check_update_now">Check for Updates Now</string>
+    <string name="clear_cache_cookies_btn">Clear Cache &amp; Cookies</string>
+    <string name="developer_about_title">ℹ️ Developer &amp; App Information</string>
+    <string name="developer_name_text">Developer: Adenix</string>
+    <string name="official_website_label">Official Website: </string>
+
+    <!-- Bookmarks Localization -->
+    <string name="empty_bookmarks_detail">No bookmarks saved yet.\nTap the star icon in the address bar to bookmark a page.</string>
+    <string name="empty_bookmarks_no_match">No bookmarks matching \"%s\".</string>
+    <string name="bookmark_deleted">Bookmark removed</string>
+    <string name="bookmarks_clear_title">Clear All Bookmarks?</string>
+    <string name="bookmarks_clear_msg">Are you sure you want to delete all saved bookmarks?</string>
+    <string name="bookmarks_clear_confirm">Delete</string>
+    <string name="bookmarks_cleared">All bookmarks cleared</string>
+
+    <!-- Privacy & Clean Incognito Localization -->
+    <string name="clean_incognito_hint">Clean Incognito • Cookies &amp; cache isolated…</string>
+    <string name="private_mode_hint">Private Mode • Search Google or type URL…</string>
+    <string name="clean_incognito_activated">🧼 Clean Incognito Active (Cookies &amp; cache isolated)</string>
+    <string name="clean_incognito_new_tab_toast">Opened new Clean Incognito tab</string>
+    <string name="clean_incognito_cleared_toast">Clean Incognito cookies &amp; cache cleared!</string>
+    <string name="ctx_open_clean_incognito">🧼 Open in Clean Incognito</string>
+
+    <!-- Browser Profiles & Password Lock -->
+    <string name="default_profile_name">Default</string>
+    <string name="profiles_desc">Each profile keeps separate cookies, cache, bookmarks, history, downloads, tabs &amp; settings, and can be locked with a password.</string>
+    <string name="create_profile_btn">+ New Profile</string>
+    <string name="lock_active_profile_now">🔒 Lock Active Profile Now</string>
+    <string name="profile_status_active_locked">Active profile • Password protected</string>
+    <string name="profile_status_active">Current active profile</string>
+    <string name="profile_status_locked">Locked • Tap to unlock with password</string>
+    <string name="profile_status_switch">Tap to switch to this profile</string>
+    <string name="profile_create_title">Create New Profile</string>
+    <string name="profile_name_hint">Profile name (e.g. Work, Personal)</string>
+    <string name="profile_password_optional_hint">Lock password (optional)</string>
+    <string name="profile_name_required">Profile name is required</string>
+    <string name="profile_created_title">Profile Created</string>
+    <string name="profile_created_msg">Profile \"%s\" is ready. Switch now?</string>
+    <string name="profile_switch_now">Switch Now</string>
+    <string name="profile_later">Later</string>
+    <string name="profile_save">Save</string>
+    <string name="profile_cancel">Cancel</string>
+    <string name="profile_close">Close</string>
+    <string name="profile_unlock_btn">Unlock</string>
+    <string name="profile_switch_btn">Switch Profile</string>
+    <string name="profile_unlock_msg">This profile is password protected. Enter your password to open.</string>
+    <string name="profile_verify_btn">Verify</string>
+    <string name="profile_enter_password_hint">Enter password</string>
+    <string name="profile_wrong_password">Incorrect password</string>
+    <string name="profile_switch_unlock_title">🔒 Open %s</string>
+    <string name="profile_switch_unlock_msg">Enter password to switch to this profile.</string>
+    <string name="profile_opt_switch">🔄 Switch to This Profile</string>
+    <string name="profile_opt_change_pwd">🔑 Change / Remove Password</string>
+    <string name="profile_opt_set_pwd">🔒 Set Lock Password</string>
+    <string name="profile_opt_rename">✏️ Rename Profile</string>
+    <string name="profile_opt_delete">🗑️ Delete Profile</string>
+    <string name="profile_verify_old_pwd_title">Verify Current Password</string>
+    <string name="profile_verify_old_pwd_msg">Enter current password to change or remove lock.</string>
+    <string name="profile_delete_title">Delete Profile?</string>
+    <string name="profile_delete_msg">All cookies, cache, bookmarks, history &amp; tabs in profile \"%s\" will be permanently deleted.</string>
+    <string name="profile_deleted_toast">Profile \"%s\" deleted</string>
+    <string name="profile_delete_verify_title">Verify Profile Deletion</string>
+    <string name="profile_delete_verify_msg">Enter profile password before deleting.</string>
+    <string name="profile_pwd_change_title">Change Profile Password</string>
+    <string name="profile_pwd_set_title">Set Profile Password</string>
+    <string name="profile_pwd_new_hint">New password</string>
+    <string name="profile_pwd_confirm_hint">Confirm new password</string>
+    <string name="profile_pwd_remove_btn">Remove Lock</string>
+    <string name="profile_pwd_removed_toast">Profile password lock removed</string>
+    <string name="profile_pwd_min_len">Minimum 3 characters</string>
+    <string name="profile_pwd_mismatch">Passwords do not match</string>
+    <string name="profile_pwd_saved_toast">🔒 Profile password saved</string>
+    <string name="profile_rename_title">Rename Profile</string>
+    <string name="menu_reader_mode">Reader Mode (Distraction-Free)</string>
+    <string name="menu_translate_page">Translate Page</string>
+</resources>

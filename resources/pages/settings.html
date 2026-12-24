@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - Adenix Browser</title>
+  <link rel="icon" type="image/x-icon" href="../icons/adenix.ico">
+  <link rel="stylesheet" href="adenix-shell.css">
+  <style>
+    :root {
+      --bg: #1e222d;
+      --card-bg: #252a37;
+      --card-border: #323848;
+      --text-main: #e2e6ee;
+      --text-sub: #949eb2;
+      --border-row: #2d3343;
+      --aside-bg: #1b1f29;
+      --aside-border: #2a303f;
+      --input-bg: #1b1f29;
+      --input-color: #e2e6ee;
+      --input-border: #353c4e;
+      --btn-bg: #2a303f;
+      --btn-hover: #343b4d;
+      --btn-color: #e2e6ee;
+      --accent: #7ca5f0;
+      --accent-hover: #9abaf5;
+      --accent-blue: #3d6bc5;
+      --accent-purple: #8b78e0;
+      --code-bg: rgba(108, 154, 239, 0.13);
+      --code-color: #8cb4f5;
+      --nav-hover: #272d3b;
+      --nav-active-bg: rgba(108, 154, 239, 0.13);
+      --nav-active-color: #8cb4f5;
+      --about-badge-bg: rgba(108, 154, 239, 0.12);
+      --about-badge-border: rgba(108, 154, 239, 0.28);
+      --about-badge-color: #8cb4f5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text-main); min-height: 100vh; display: flex; transition: background 0.15s ease, color 0.15s ease; }
+    
+    /* Sidebar */
+    aside {
+      width: 260px;
+      background: var(--aside-bg);
+      border-right: 1px solid var(--aside-border);
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0 0.5rem 1.2rem;
+      border-bottom: 1px solid var(--aside-border);
+      margin-bottom: 0.5rem;
+    }
+    .brand img { width: 32px; height: 32px; }
+    .brand span { font-size: 1.15rem; font-weight: 700; color: var(--text-main); }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      color: var(--text-sub);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-item:hover {
+      background: var(--nav-hover);
+      color: var(--text-main);
+    }
+    .nav-item.active {
+      background: var(--nav-active-bg);
+      color: var(--nav-active-color);
+      border-left: 3px solid var(--accent);
+      font-weight: 600;
+    }
+    
+    /* Content */
+    main {
+      flex: 1;
+      padding: 2.5rem 3.5rem;
+      max-width: 980px;
+      overflow-y: auto;
+    }
+    h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 1.8rem; color: var(--text-main); }
+    
+    .setting-group {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.8rem;
+      transition: all 0.2s;
+    }
+    .group-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 0;
+      border-bottom: 1px solid var(--border-row);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.2rem;
+    }
+    .setting-desc {
+      font-size: 0.84rem;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+    code {
+      background: var(--code-bg);
+      color: var(--code-color);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.82rem;
+      font-family: 'Consolas', 'Courier New', monospace;
+    }
+    
+    select, input[type="text"] {
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      padding: 0.45rem 0.9rem;
+      color: var(--input-color);
+      font-size: 0.88rem;
+      outline: none;
+    }
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      color-scheme: dark;
+      background-color: var(--input-bg);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239aa5bc' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.7rem center;
+      background-size: 14px;
+      padding-right: 2.2rem;
+    }
+    [data-theme="light"] select {
+      color-scheme: light;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235c677a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    }
+    select option {
+      background: var(--input-bg);
+      color: var(--input-color);
+    }
+    .btn {
+      padding: 0.5rem 1.1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 9999px;
+      cursor: pointer;
+      border: 1px solid var(--input-border);
+      background: var(--btn-bg);
+      color: var(--btn-color);
+      transition: all 0.2s;
+    }
+    .btn:hover { background: var(--btn-hover); }
+    .toggle {
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+      background: #334155;
+      border-radius: 9999px;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.2s;
+    }
+    .toggle.active { background: var(--accent-blue); }
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s;
+    }
+    .toggle.active::after { transform: translateX(20px); }
+
+    /* Visual UI Style & Palette Picker */
+    .ui-style-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+      width: 100%;
+    }
+    @media (max-width: 760px) {
+      .ui-style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .ui-style-card {
+      background: var(--input-bg);
+      border: 1.5px solid var(--input-border);
+      border-radius: 12px;
+      padding: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+    .ui-style-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .ui-style-card.active {
+      border-color: var(--accent);
+      background: var(--nav-active-bg);
+      box-shadow: 0 0 0 2px rgba(124, 165, 240, 0.22);
+    }
+    .ui-mini-chrome {
+      height: 52px;
+      border-radius: 7px;
+      background: #111317;
+      border: 1px solid rgba(255,255,255,0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .ui-mini-tabs {
+      height: 18px;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      padding: 3px 6px 0;
+      background: #111317;
+    }
+    .ui-mini-tab {
+      width: 38px;
+      height: 12px;
+      border-radius: 4px;
+      background: #252932;
+    }
+    .ui-mini-tab.inactive {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .ui-mini-chrome.chrome .ui-mini-tabs { padding-bottom: 0; }
+    .ui-mini-chrome.chrome .ui-mini-tab.active {
+      height: 15px;
+      border-radius: 5px 5px 0 0;
+      background: #1f2430;
+    }
+    .ui-mini-chrome.firefox .ui-mini-tab.active {
+      margin-bottom: 2px;
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+    }
+    .ui-mini-chrome.edge .ui-mini-tab.active {
+      margin-bottom: 2px;
+      border-bottom: 2px solid #60cdff;
+    }
+    .ui-mini-chrome.adenix .ui-mini-tab.active {
+      margin-bottom: 2px;
+      border-top: 2px solid #60a5fa;
+    }
+    .ui-mini-chrome.aqua .ui-mini-tabs {
+      padding: 3px 6px 2px;
+      gap: 4px;
+      background: #1b1d22;
+    }
+    .ui-mini-chrome.aqua .ui-mini-tab {
+      flex: 1;
+      width: auto;
+      height: 12px;
+      border-radius: 5px;
+    }
+    .ui-mini-chrome.aqua .ui-mini-tab.active {
+      background: #3a3e47;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .ui-mini-chrome.aqua .ui-mini-toolbar {
+      justify-content: center;
+      background: #24262c;
+    }
+    .ui-mini-chrome.aqua .ui-mini-omni {
+      flex: 0 0 64%;
+      background: #32363f;
+    }
+    .ui-mini-toolbar {
+      flex: 1;
+      background: #1b1e24;
+      display: flex;
+      align-items: center;
+      padding: 0 6px;
+      gap: 5px;
+    }
+    .ui-mini-chrome.chrome .ui-mini-toolbar { background: #1f2430; }
+    .ui-mini-omni {
+      flex: 1;
+      height: 12px;
+      border-radius: 999px;
+      background: #12151a;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .ui-mini-chrome.firefox .ui-mini-omni,
+    .ui-mini-chrome.edge .ui-mini-omni { border-radius: 4px; }
+    .ui-mini-chrome.edge .ui-mini-omni { border-bottom: 1.5px solid #60cdff; }
+    .ui-mini-chrome.helium .ui-mini-omni { border-radius: 5px; }
+    .ui-mini-pills { display: flex; gap: 3px; }
+    .ui-mini-pills span { width: 10px; height: 8px; border-radius: 4px; background: rgba(124,165,240,0.45); }
+    .ui-style-name { font-size: 0.86rem; font-weight: 700; color: var(--text-main); }
+    .ui-style-sub { font-size: 0.74rem; color: var(--text-sub); line-height: 1.3; }
+
+    .palette-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .palette-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .palette-chip:hover { border-color: var(--accent); }
+    .palette-chip.active {
+      border-color: var(--accent);
+      background: var(--nav-active-bg);
+      color: var(--accent);
+    }
+    .palette-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.28);
+      flex-shrink: 0;
+    }
+
+    /* Light Theme Adaptation (Both System prefers-color-scheme AND [data-theme="light"]) */
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg: #f3f5f8;
+        --card-bg: #fafbfc;
+        --card-border: #dce2ea;
+        --text-main: #232936;
+        --text-sub: #5c677a;
+        --border-row: #eaeff5;
+        --aside-bg: #eceff4;
+        --aside-border: #dce2ea;
+        --input-bg: #fafbfc;
+        --input-color: #232936;
+        --input-border: #cfd6e2;
+        --btn-bg: #eceff4;
+        --btn-hover: #e1e6ef;
+        --btn-color: #232936;
+        --accent: #3d6bc5;
+        --accent-hover: #3159a8;
+        --code-bg: #eaf0fa;
+        --code-color: #2f5ab0;
+        --nav-hover: #e2e7f0;
+        --nav-active-bg: rgba(61, 107, 197, 0.11);
+        --nav-active-color: #2f5ab0;
+        --about-badge-bg: rgba(61, 107, 197, 0.09);
+        --about-badge-border: rgba(61, 107, 197, 0.24);
+        --about-badge-color: #2f5ab0;
+      }
+      :root:not([data-theme="dark"]) .setting-group {
+        box-shadow: 0 2px 8px rgba(35, 41, 54, 0.04);
+      }
+    }
+
+    [data-theme="light"] {
+      --bg: #f3f5f8;
+      --card-bg: #fafbfc;
+      --card-border: #dce2ea;
+      --text-main: #232936;
+      --text-sub: #5c677a;
+      --border-row: #eaeff5;
+      --aside-bg: #eceff4;
+      --aside-border: #dce2ea;
+      --input-bg: #fafbfc;
+      --input-color: #232936;
+      --input-border: #cfd6e2;
+      --btn-bg: #eceff4;
+      --btn-hover: #e1e6ef;
+      --btn-color: #232936;
+      --accent: #3d6bc5;
+      --accent-hover: #3159a8;
+      --code-bg: #eaf0fa;
+      --code-color: #2f5ab0;
+      --nav-hover: #e2e7f0;
+      --nav-active-bg: rgba(61, 107, 197, 0.11);
+      --nav-active-color: #2f5ab0;
+      --about-badge-bg: rgba(61, 107, 197, 0.09);
+      --about-badge-border: rgba(61, 107, 197, 0.24);
+      --about-badge-color: #2f5ab0;
+    }
+    [data-theme="light"] .setting-group {
+      box-shadow: 0 2px 8px rgba(35, 41, 54, 0.04);
+    }
+
+    [data-theme="dark"] {
+      --bg: #1e222d;
+      --card-bg: #252a37;
+      --card-border: #323848;
+      --text-main: #e2e6ee;
+      --text-sub: #949eb2;
+      --border-row: #2d3343;
+      --aside-bg: #1b1f29;
+      --aside-border: #2a303f;
+      --input-bg: #1b1f29;
+      --input-color: #e2e6ee;
+      --input-border: #353c4e;
+      --btn-bg: #2a303f;
+      --btn-hover: #343b4d;
+      --btn-color: #e2e6ee;
+      --accent: #7ca5f0;
+      --accent-hover: #9abaf5;
+      --accent-blue: #3d6bc5;
+      --code-bg: rgba(108, 154, 239, 0.13);
+      --code-color: #8cb4f5;
+      --nav-hover: #272d3b;
+      --nav-active-bg: rgba(108, 154, 239, 0.13);
+      --nav-active-color: #8cb4f5;
+      --about-badge-bg: rgba(108, 154, 239, 0.12);
+      --about-badge-border: rgba(108, 154, 239, 0.28);
+      --about-badge-color: #8cb4f5;
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <picture style="display:inline-block; line-height:0;">
+        <source srcset="../icons/adenix_logo_light.png" media="(prefers-color-scheme: light)">
+        <img src="../icons/adenix_logo_dark.png" alt="Adenix" style="width: 28px; height: 28px; object-fit: contain;" />
+      </picture>
+      <span id="brandTitle">Settings</span>
+    </div>
+    <div class="nav-item active" id="navGeneral" onclick="navigateInternal('adenix://settings')">⚙️ General & Startup</div>
+    <div class="nav-item" id="navShields" onclick="scrollToSettingSection('shieldsSection')">🛡️ Shields & Keamanan</div>
+    <div class="nav-item" id="navTor" onclick="scrollToSettingSection('shieldsSection')">🧅 Jaringan Privasi Tor</div>
+    <div class="nav-item" id="navExtensions" onclick="navigateInternal('adenix://extensions')">🧩 Extensions</div>
+    <div class="nav-item" id="navPasswords" onclick="navigateInternal('adenix://passwords')">🔑 Passwords & Autofill</div>
+    <div class="nav-item" id="navDownloads" onclick="navigateInternal('adenix://downloads')">⬇️ Downloads (NexaFetch)</div>
+    <div class="nav-item" id="navHistory" onclick="navigateInternal('adenix://history')">🕒 History</div>
+    <div class="nav-item" id="navBookmarks" onclick="navigateInternal('adenix://bookmarks')">🔖 Bookmarks</div>
+    <div class="nav-item" id="navAbout" onclick="scrollToSettingSection('about')">ℹ️ About Adenix</div>
+  </aside>
+
+  <main>
+    <h2 id="pageTitle">Browser Settings</h2>
+
+    <!-- Appearance / Theme & Language -->
+    <div class="setting-group">
+      <div class="group-title" id="groupAppearance">🎨 Tampilan & Tema (Appearance)</div>
+      <div class="setting-row" style="flex-direction: column; align-items: stretch; gap: 6px;">
+        <div>
+          <div class="setting-label" id="lblUiStyle">Gaya Tampilan Browser (UI Layout Style)</div>
+          <div class="setting-desc" id="descUiStyle">Ganti desain bilah tab, omnibox, dan kepadatan toolbar langsung tanpa restart (Minimal, Modern, Proton, Fluent, Aqua, atau Adenix Power).</div>
+        </div>
+        <div class="ui-style-grid" id="uiStyleGrid">
+          <button type="button" class="ui-style-card" data-style="helium" onclick="selectUiStyle('helium')">
+            <div class="ui-mini-chrome helium">
+              <div class="ui-mini-tabs"><div class="ui-mini-tab active"></div><div class="ui-mini-tab inactive"></div></div>
+              <div class="ui-mini-toolbar"><div class="ui-mini-omni"></div></div>
+            </div>
+            <div class="ui-style-name">Minimal</div>
+            <div class="ui-style-sub" id="subStyleHelium">Bersih, minimalis, bebas badge berlebih</div>
+          </button>
+          <button type="button" class="ui-style-card" data-style="chrome" onclick="selectUiStyle('chrome')">
+            <div class="ui-mini-chrome chrome">
+              <div class="ui-mini-tabs"><div class="ui-mini-tab active"></div><div class="ui-mini-tab inactive"></div></div>
+              <div class="ui-mini-toolbar"><div class="ui-mini-omni"></div></div>
+            </div>
+            <div class="ui-style-name">Modern</div>
+            <div class="ui-style-sub" id="subStyleChrome">Tab menyatu ke toolbar &amp; pill omnibox</div>
+          </button>
+          <button type="button" class="ui-style-card" data-style="firefox" onclick="selectUiStyle('firefox')">
+            <div class="ui-mini-chrome firefox">
+              <div class="ui-mini-tabs"><div class="ui-mini-tab active"></div><div class="ui-mini-tab inactive"></div></div>
+              <div class="ui-mini-toolbar"><div class="ui-mini-omni"></div></div>
+            </div>
+            <div class="ui-style-name">Proton</div>
+            <div class="ui-style-sub" id="subStyleFirefox">Kapsul tab mengambang &amp; squircle bar</div>
+          </button>
+          <button type="button" class="ui-style-card" data-style="edge" onclick="selectUiStyle('edge')">
+            <div class="ui-mini-chrome edge">
+              <div class="ui-mini-tabs"><div class="ui-mini-tab active"></div><div class="ui-mini-tab inactive"></div></div>
+              <div class="ui-mini-toolbar"><div class="ui-mini-omni"></div></div>
+            </div>
+            <div class="ui-style-name">Fluent</div>
+            <div class="ui-style-sub" id="subStyleEdge">Aksen bawah lembut &amp; garis fokus bersih</div>
+          </button>
+          <button type="button" class="ui-style-card" data-style="aqua" onclick="selectUiStyle('aqua')">
+            <div class="ui-mini-chrome aqua">
+              <div class="ui-mini-tabs"><div class="ui-mini-tab active"></div><div class="ui-mini-tab inactive"></div></div>
+              <div class="ui-mini-toolbar"><div class="ui-mini-omni"></div></div>
+            </div>
+            <div class="ui-style-name">Aqua</div>
+            <div class="ui-style-sub" id="subStyleAqua">Tab penuh simetris &amp; omnibox pil terpusat</div>
+          </button>
+          <button type="button" class="ui-style-card" data-style="adenix" onclick="selectUiStyle('adenix')">
+            <div class="ui-mini-chrome adenix">
+              <div class="ui-mini-tabs"><div class="ui-mini-tab active"></div><div class="ui-mini-tab inactive"></div></div>
+              <div class="ui-mini-toolbar"><div class="ui-mini-omni"></div><div class="ui-mini-pills"><span></span><span></span></div></div>
+            </div>
+            <div class="ui-style-name">Adenix Power</div>
+            <div class="ui-style-sub" id="subStyleAdenix">Semua lencana cepat (Geo/DNS/Nexa) tampil</div>
+          </button>
+        </div>
+      </div>
+      <div class="setting-row" style="flex-direction: column; align-items: stretch; gap: 6px;">
+        <div>
+          <div class="setting-label" id="lblColorPreset">Palet Warna Browser (Color Palette)</div>
+          <div class="setting-desc" id="descColorPreset">Pilih nuansa warna bingkai, tab, dan aksen yang nyaman di mata.</div>
+        </div>
+        <div class="palette-grid" id="paletteGrid">
+          <button type="button" class="palette-chip" data-palette="midnight" onclick="selectColorPreset('midnight')"><span class="palette-dot" style="background:linear-gradient(135deg,#111317,#7aa2f7)"></span>Midnight Graphite</button>
+          <button type="button" class="palette-chip" data-palette="slate" onclick="selectColorPreset('slate')"><span class="palette-dot" style="background:linear-gradient(135deg,#181b23,#6c9aef)"></span>Adenix Slate</button>
+          <button type="button" class="palette-chip" data-palette="ocean" onclick="selectColorPreset('ocean')"><span class="palette-dot" style="background:linear-gradient(135deg,#0f172a,#38bdf8)"></span>Oceanic Cobalt</button>
+          <button type="button" class="palette-chip" data-palette="emerald" onclick="selectColorPreset('emerald')"><span class="palette-dot" style="background:linear-gradient(135deg,#0f1915,#34d399)"></span>Forest Emerald</button>
+          <button type="button" class="palette-chip" data-palette="rose" onclick="selectColorPreset('rose')"><span class="palette-dot" style="background:linear-gradient(135deg,#191317,#f472b6)"></span>Velvet Rose</button>
+          <button type="button" class="palette-chip" data-palette="amber" onclick="selectColorPreset('amber')"><span class="palette-dot" style="background:linear-gradient(135deg,#181411,#f59e0b)"></span>Warm Amber</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblToolbarBadges">Lencana Cepat Toolbar (Geo / DNS / UA / Mobile / NexaFetch)</div>
+          <div class="setting-desc" id="descToolbarBadges">Mode Otomatis menjaga toolbar tetap bersih di gaya Minimal/Modern/Proton/Fluent/Aqua dan menampilkannya di Adenix Power.</div>
+        </div>
+        <select id="toolbarBadgesSelect" onchange="saveStringSetting('show_toolbar_badges', this.value)">
+          <option id="optBadgeAuto" value="auto">✨ Otomatis sesuai Gaya UI</option>
+          <option id="optBadgeHide" value="false">🧹 Sembunyikan (Minimalis)</option>
+          <option id="optBadgeShow" value="true">⚡ Selalu Tampilkan</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblUiScale">Skala Antarmuka &amp; Menubar (FHD / 2K / 4K / 6K / 8K)</div>
+          <div class="setting-desc" id="descUiScale">Sesuaikan skala bilah tab, menubar, toolbar, ikon, dan font secara otomatis maupun manual agar tetap tajam di layar Full HD, 2K/QHD, 4K UHD, 6K, hingga 8K.</div>
+        </div>
+        <select id="uiScaleSelect" onchange="saveStringSetting('ui_scale', this.value)">
+          <option id="optScaleAuto" value="auto">🖥️ Otomatis (Ikuti DPI Layar / Display - Direkomendasikan)</option>
+          <option id="optScale85" value="85">85% (Lebih Ramping)</option>
+          <option id="optScale90" value="90">90% (Ramping)</option>
+          <option id="optScale100" value="100">100% (FHD / Standar 1x)</option>
+          <option id="optScale110" value="110">110% (Sedikit Lebih Besar)</option>
+          <option id="optScale125" value="125">125% (Nyaman untuk 2K / QHD)</option>
+          <option id="optScale140" value="140">140% (2K Lapang)</option>
+          <option id="optScale150" value="150">150% (2K / 4K)</option>
+          <option id="optScale175" value="175">175% (4K UHD)</option>
+          <option id="optScale200" value="200">200% (4K / 5K - 2x)</option>
+          <option id="optScale250" value="250">250% (4K / 6K)</option>
+          <option id="optScale300" value="300">300% (6K / 8K - 3x)</option>
+          <option id="optScale350" value="350">350% (8K Besar)</option>
+          <option id="optScale400" value="400">400% (8K Ultra HiDPI - 4x)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblVerticalTabsSide">Posisi Panel Tab Vertikal</div>
+          <div class="setting-desc" id="descVerticalTabsSide">Tampilkan panel tab vertikal di sisi kiri atau kanan layar.</div>
+        </div>
+        <select id="verticalTabsSideSelect" onchange="saveStringSetting('vertical_tabs_side', this.value)">
+          <option id="optVtLeft" value="left">◀️ Sisi Kiri (Left - Direkomendasikan)</option>
+          <option id="optVtRight" value="right">▶️ Sisi Kanan (Right)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblTheme">Tema Browser (Dark / Light Mode)</div>
+          <div class="setting-desc" id="descTheme">Pilih mode tampilan untuk browser, bilah tab, dan halaman web. Pintasan keyboard: <code>Ctrl+Shift+L</code> atau klik tombol 🌙/☀️ di bilah toolbar kanan atas.</div>
+        </div>
+        <select id="themeSelect" onchange="applyTheme(this.value)">
+          <option id="optThemeSystem" value="system">🖥️ Ikuti Tema Windows (System)</option>
+          <option id="optThemeDark" value="dark">🌙 Mode Gelap (Dark Mode)</option>
+          <option id="optThemeLight" value="light">☀️ Mode Terang (Light Mode)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblCompactMode">Mode Kompak (Compact UI)</div>
+          <div class="setting-desc" id="descCompactMode">Perkecil tinggi bilah tab dan toolbar agar ruang konten halaman web lebih luas.</div>
+        </div>
+        <div class="toggle" id="settingsCompactToggle" onclick="toggleBooleanSetting(this, 'compact_mode')"></div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblTabSizingMode">Ukuran Lebar Tab Otomatis (Auto Compact Tab)</div>
+          <div class="setting-desc" id="descTabSizingMode">Pilih apakah tab otomatis menyusut rapi saat dibuka banyak (muat puluhan tab tanpa scroll), atau tetap lebar 128px dengan tombol scroll.</div>
+        </div>
+        <select id="tabSizingModeSelect" onchange="saveStringSetting('tab_sizing_mode', this.value)">
+          <option id="optTabAutoCompact" value="auto_compact" selected>✨ Auto-Kompak (Seperti Chrome/Edge - Direkomendasikan)</option>
+          <option id="optTabFixedScroll" value="fixed_scroll">↔️ Lebar Tetap 128px + Scroll (Seperti Firefox)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblVerticalTabs">Tab Vertikal di Bilah Samping</div>
+          <div class="setting-desc" id="descVerticalTabs">Tampilkan daftar tab secara vertikal pada bilah sisi kanan.</div>
+        </div>
+        <div class="toggle" id="settingsVerticalTabsToggle" onclick="toggleBooleanSetting(this, 'vertical_tabs')"></div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblFontSize">Ukuran Font Halaman Web Default</div>
+          <div class="setting-desc" id="descFontSize">Sesuaikan ukuran teks bawaan pada situs web yang tidak menentukan ukuran khusus.</div>
+        </div>
+        <select id="fontSizeSelect" onchange="setFontSizeSetting(this.value)">
+          <option id="optFont12" value="12">12 px (Kecil)</option>
+          <option value="14">14 px</option>
+          <option id="optFont16" value="16" selected>16 px (Standar)</option>
+          <option value="18">18 px</option>
+          <option id="optFont20" value="20">20 px (Besar)</option>
+          <option id="optFont24" value="24">24 px (Ekstra Besar)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblDefaultZoom">Zoom Halaman Default</div>
+          <div class="setting-desc" id="descDefaultZoom">Atur tingkat pembesaran bawaan untuk semua tab baru dan pintasan Ctrl+0.</div>
+        </div>
+        <select id="defaultZoomSelect" onchange="setDefaultZoomSetting(this.value)">
+          <option value="67">67%</option>
+          <option value="75">75%</option>
+          <option value="80">80%</option>
+          <option value="90">90%</option>
+          <option value="100" selected>100% (Default)</option>
+          <option value="110">110%</option>
+          <option value="125">125%</option>
+          <option value="150">150%</option>
+          <option value="175">175%</option>
+          <option value="200">200%</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblLanguage">Bahasa Antarmuka (Interface Language)</div>
+          <div class="setting-desc" id="descLanguage">Pilih bahasa untuk bilah menu, tombol, dialog, dan halaman internal Adenix Browser.</div>
+        </div>
+        <select id="languageSelect" onchange="applyLanguage(this.value)">
+          <option value="id-ID">🇮🇩 Bahasa Indonesia</option>
+          <option value="en-US">🇬🇧 English</option>
+          <option value="ms-MY">🇲🇾 Bahasa Melayu</option>
+          <option value="es-ES">🇪🇸 Español</option>
+          <option value="pt-BR">🇧🇷 Português (Brasil)</option>
+          <option value="zh-CN">🇨🇳 简体中文</option>
+          <option value="ja-JP">🇯🇵 日本語</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblShowBookmarksBar">Tampilkan Bilah Markah</div>
+          <div class="setting-desc" id="descShowBookmarksBar">Tampilkan bilah akses cepat markah di bawah bilah alamat. Pintasan: <code>Ctrl+Shift+B</code>.</div>
+        </div>
+        <div class="toggle active" id="settingsBookmarksBarToggle" onclick="toggleBookmarksBarSettings(this)"></div>
+      </div>
+      <div class="setting-row" style="flex-direction: column; align-items: stretch; gap: 8px;">
+        <div>
+          <div class="setting-label" id="lblHomepageUrl">Halaman Beranda (Home Button URL)</div>
+          <div class="setting-desc" id="descHomepageUrl">URL yang dibuka saat tombol Beranda (🏠 / Alt+Home) diklik. Kosongkan untuk Tab Baru default.</div>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <input id="homepageUrlInput" type="text" placeholder="adenix://newtab atau https://..." style="flex:1; padding:8px 12px; border-radius:8px; border:1px solid var(--input-border); background:var(--input-bg); color:var(--text-main);" />
+          <button class="btn" id="btnSaveHomepage" onclick="saveStringSetting('homepage_url', document.getElementById('homepageUrlInput').value.trim())">Simpan</button>
+        </div>
+      </div>
+      <div class="setting-row" style="flex-direction: column; align-items: stretch; gap: 8px;">
+        <div>
+          <div class="setting-label" id="lblWallpaperUrl">Wallpaper Tab Baru Kustom (URL HTTPS / Data Image)</div>
+          <div class="setting-desc" id="descWallpaperUrl">URL gambar latar belakang khusus pada halaman Tab Baru (<code>adenix://newtab</code>).</div>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <input id="wallpaperUrlInput" type="text" placeholder="https://example.com/wallpaper.jpg" style="flex:1; padding:8px 12px; border-radius:8px; border:1px solid var(--input-border); background:var(--input-bg); color:var(--text-main);" />
+          <button class="btn" id="btnSaveWallpaper" onclick="saveStringSetting('wallpaper_url', document.getElementById('wallpaperUrlInput').value.trim())">Simpan</button>
+          <button class="btn" id="btnResetWallpaper" style="background:transparent;" onclick="document.getElementById('wallpaperUrlInput').value=''; saveStringSetting('wallpaper_url', '')">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shields & Privacy & Tor (Prominent Top Section) -->
+    <div class="setting-group" id="shieldsSection" style="border-color: rgba(0, 242, 254, 0.35);">
+      <div class="group-title" id="groupShields">🛡️ Adenix Shields & Keamanan</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblBlockTrackers">Blokir Pelacak & Iklan (Adblock)</div>
+          <div class="setting-desc" id="descBlockTrackers">Blokir kuki pelacak lintas situs, iklan invasif, dan popunder secara otomatis.</div>
+        </div>
+        <div class="toggle active" id="settingsShieldsToggle" onclick="toggleShieldsSettings(this)"></div>
+      </div>
+      <div class="setting-row" style="background: rgba(147, 51, 234, 0.08); border: 1px solid rgba(147, 51, 234, 0.25); border-radius: 12px; margin-top: 8px; padding: 12px 14px;">
+        <div>
+          <div class="setting-label" id="lblTorEnabled" style="color: #c084fc; font-weight: 700;">🧅 Mode Jaringan Tor (Onion)</div>
+          <div class="setting-desc" id="descTorEnabled">Aktifkan integrasi jaringan Tor untuk membuka situs .onion dan opsi jendela Tor di menu browser. (Default: Nonaktif untuk kestabilan)</div>
+        </div>
+        <div class="toggle" id="toggleTorEnabled" onclick="toggleTorEnabled()"></div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblTrackingPrevention">Pencegahan Pelacakan Kuki (Tracking Prevention)</div>
+          <div class="setting-desc" id="descTrackingPrevention">Mode Basic menjaga login Google/SSO tetap stabil sambil memblokir pelacak berbahaya.</div>
+        </div>
+        <select id="trackingPreventionSelect" onchange="setTrackingPrevention(this.value)">
+          <option id="optTpOff" value="0">Nonaktif (Off)</option>
+          <option id="optTpBasic" value="1" selected>Dasar (Basic - Direkomendasikan)</option>
+          <option id="optTpBalanced" value="2">Seimbang (Balanced)</option>
+          <option id="optTpStrict" value="3">Ketat (Strict)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblHttpsOnly">Mode HTTPS-Only (Upgrade Otomatis)</div>
+          <div class="setting-desc" id="descHttpsOnly">Otomatis tingkatkan permintaan HTTP publik menjadi HTTPS sebelum memuat halaman.</div>
+        </div>
+        <div class="toggle" id="settingsHttpsOnlyToggle" onclick="toggleBooleanSetting(this, 'https_only')"></div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblClearOnExit">Hapus Kuki & Cache Saat Keluar</div>
+          <div class="setting-desc" id="descClearOnExit">Bersihkan kuki situs dan disk cache profil ini secara otomatis saat jendela ditutup.</div>
+        </div>
+        <div class="toggle" id="settingsClearOnExitToggle" onclick="toggleClearOnExit(this)"></div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblDohProvider">DNS Anti-Blokir (DNS-over-HTTPS)</div>
+          <div class="setting-desc" id="descDohProvider">Aktifkan DNS terenkripsi untuk menembus blokir ISP secara cepat & aman.</div>
+        </div>
+        <select id="dohProviderSelect" onchange="setDnsProviderSetting(this.value)">
+          <option id="optDohOff" value="-1">Nonaktif (System DNS)</option>
+          <option value="0" selected>Cloudflare (1.1.1.1)</option>
+          <option value="1">Google Public DNS (8.8.8.8)</option>
+          <option id="optDohAdguard" value="2">AdGuard DNS (Blokir Iklan)</option>
+          <option value="3">Quad9 Security DNS</option>
+        </select>
+      </div>
+      <div class="setting-row" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <div>
+          <div class="setting-label" id="lblImportData">Impor & Ekspor Data Browser</div>
+          <div class="setting-desc" id="descImportData">Impor markah dan riwayat dari profil browser lain secara lokal, atau ekspor data profil ke JSON.</div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn" id="btnImportChrome" onclick="importFromBrowser('chrome')">🌐 Impor dari Chrome</button>
+          <button class="btn" id="btnImportEdge" onclick="importFromBrowser('edge')">🌊 Impor dari Edge</button>
+          <button class="btn" id="btnImportFirefox" onclick="importFromBrowser('firefox')">🦊 Impor dari Firefox</button>
+          <button class="btn" id="btnExportJson" onclick="exportProfileJson()" style="background: transparent; border-color: var(--card-border);">📤 Ekspor Data Profil (JSON)</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblQuickCleanData">Pembersihan Cepat Kuki & Cache Profil</div>
+          <div class="setting-desc" id="descQuickCleanData">Segera hapus seluruh cache HTTP/gambar atau kuki sesi untuk profil aktif saat ini.</div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn" id="btnQuickClearCache" onclick="quickClearData('quickClearCache')">🧹 Hapus Cache</button>
+          <button class="btn" id="btnQuickClearCookies" onclick="quickClearData('quickClearCookies')">🍪 Hapus Kuki</button>
+          <button class="btn" id="btnManageProfiles" onclick="navigateInternal('adenix://profiles')">👥 Kelola Profil</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- On Startup -->
+    <div class="setting-group">
+      <div class="group-title" id="groupStartup">🚀 Saat Memulai (On Startup)</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblContinue">Lanjutkan dari sesi terakhir</div>
+          <div class="setting-desc" id="descContinue">Pulihkan sesi sebelumnya dan tab yang terbuka secara otomatis saat dibuka.</div>
+        </div>
+        <input type="radio" id="startupContinue" name="startup" value="continue" checked onchange="setStartupMode('continue')" />
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblOpenNewTab">Buka halaman Tab Baru</div>
+          <div class="setting-desc" id="descOpenNewTab">Selalu mulai dengan halaman Tab Baru Adenix yang bersih.</div>
+        </div>
+        <input type="radio" id="startupNewTab" name="startup" value="newtab" onchange="setStartupMode('newtab')" />
+      </div>
+    </div>
+
+    <!-- Search Engine -->
+    <div class="setting-group">
+      <div class="group-title" id="groupSearch">🔍 Mesin Pencari (Search Engine)</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblDefaultSearch">Mesin pencari utama di bilah alamat</div>
+          <div class="setting-desc" id="descDefaultSearch">Digunakan saat kueri diketik langsung ke bilah alamat (Omnibox).</div>
+        </div>
+        <select id="searchEngineSelect" onchange="setSearchEngine(this.value)">
+          <option value="google" selected>Google (https://www.google.com)</option>
+          <option value="duckduckgo">DuckDuckGo (Privacy Focused)</option>
+          <option value="bing">Bing</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Translate Settings -->
+    <div class="setting-group" id="translate">
+      <div class="group-title" id="groupTranslate">🌐 Penerjemahan Halaman (Google Translate)</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblAutoTranslate">Terjemahkan Halaman Asing Otomatis</div>
+          <div class="setting-desc" id="descAutoTranslate">Otomatis terjemahkan halaman web berbahasa asing ke bahasa pilihan saat halaman selesai dimuat. Pintasan tombol di bilah alamat: <code>文A</code> atau <code>Alt+T</code>.</div>
+        </div>
+        <div class="toggle active" id="settingsAutoTranslateToggle" onclick="toggleAutoTranslateSettings(this)"></div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblTranslateTarget">Bahasa Target Terjemahan</div>
+          <div class="setting-desc" id="descTranslateTarget">Pilih bahasa tujuan untuk penerjemahan konten halaman web.</div>
+        </div>
+        <select id="translateTargetSelect" onchange="changeTranslateTarget(this.value)">
+          <option value="id" selected>🇮🇩 Bahasa Indonesia (Indonesian)</option>
+          <option value="en">🇬🇧 English (Inggris)</option>
+          <option value="ja">🇯🇵 日本語 (Japanese)</option>
+          <option value="zh-CN">🇨🇳 简体中文 (Chinese)</option>
+          <option value="ar">🇸🇦 العربية (Arabic)</option>
+          <option value="es">🇪🇸 Español (Spanish)</option>
+          <option value="ko">🇰🇷 한국어 (Korean)</option>
+          <option value="fr">🇫🇷 Français (French)</option>
+          <option value="de">🇩🇪 Deutsch (German)</option>
+          <option value="ru">🇷🇺 Русский (Russian)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Downloads & NexaFetch -->
+    <div class="setting-group">
+      <div class="group-title" id="groupNexa">⚡ NexaFetch & Unduhan (Download Accelerator)</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblNexaIntercept">Intersepsi Unduhan NexaFetch Otomatis</div>
+          <div class="setting-desc" id="descNexaIntercept">Handoff unduhan ke NexaFetch berkecepatan tinggi. Jika dinonaktifkan, file diunduh langsung lewat browser.</div>
+        </div>
+        <div class="toggle active" id="settingsNexaToggle" onclick="toggleNexaSettings(this)"></div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblDlPopupAutoClose">Auto-Tutup Pop-up Download (Auto-Collapse)</div>
+          <div class="setting-desc" id="descDlPopupAutoClose">Otomatis menutup pop-up download setelah beberapa detik saat tidak disorot kursor agar tidak perlu ditutup manual.</div>
+        </div>
+        <select id="dlAutoCloseSelect" onchange="saveStringSetting('download_popup_auto_close_sec', this.value)">
+          <option id="optDlClose0" value="0">📌 Nonaktif (Tutup Manual)</option>
+          <option id="optDlClose3" value="3">⏱️ 3 detik</option>
+          <option id="optDlClose5" value="5" selected>⏱️ 5 detik (Standar)</option>
+          <option id="optDlClose10" value="10">⏱️ 10 detik</option>
+          <option id="optDlClose15" value="15">⏱️ 15 detik</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblNexaApp">Aplikasi Desktop NexaFetch</div>
+          <div class="setting-desc" id="descNexaApp">Aplikasi akselerator unduhan eksternal multi-koneksi paralel (opsional).</div>
+        </div>
+        <button class="btn" id="btnLaunchNexa" onclick="launchNexaFetch()">🚀 Buka NexaFetch</button>
+      </div>
+      <div class="setting-row" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <div>
+            <div class="setting-label" id="lblNexaPath">Lokasi Executable NexaFetch (Portabel / Kustom)</div>
+            <div class="setting-desc" id="descNexaPath">Arahkan langsung ke file <code>NexaFetch.exe</code> jika Anda menggunakan versi portabel atau menyimpannya di folder khusus.</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn" id="btnBrowseNexa" onclick="browseNexaFetchPath()">📁 Pilih File...</button>
+            <button class="btn" id="btnResetNexa" onclick="resetNexaFetchPath()" style="background: transparent; border-color: var(--card-border);">↺ Reset</button>
+          </div>
+        </div>
+        <div id="nexaPathBox" style="display: flex; align-items: center; gap: 10px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 8px; padding: 8px 12px; transition: border-color 0.3s ease;">
+          <span style="font-size: 1rem;">📍</span>
+          <span id="nexaPathDisplay" style="font-family: monospace; font-size: 0.88rem; color: var(--accent); word-break: break-all;">Memeriksa lokasi...</span>
+        </div>
+      </div>
+      <div class="setting-row" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <div>
+            <div class="setting-label" id="lblDownloadFolder">Lokasi Penyimpanan Unduhan (Browser Download Folder)</div>
+            <div class="setting-desc" id="descDownloadFolder">Folder tujuan saat file diunduh langsung lewat browser (ketika NexaFetch dinonaktifkan atau dilewati).</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn" id="btnBrowseDownloadFolder" onclick="browseDownloadFolderPath()">📁 Ubah Folder...</button>
+            <button class="btn" id="btnResetDownloadFolder" onclick="resetDownloadFolderPath()" style="background: transparent; border-color: var(--card-border);">↺ Reset Default</button>
+          </div>
+        </div>
+        <div id="downloadFolderBox" style="display: flex; align-items: center; gap: 10px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 8px; padding: 8px 12px; transition: border-color 0.3s ease;">
+          <span style="font-size: 1.1rem;">📂</span>
+          <span id="downloadFolderDisplay" style="font-family: monospace; font-size: 0.88rem; color: var(--accent); word-break: break-all;">Memuat lokasi folder unduhan...</span>
+        </div>
+      </div>
+      <div class="setting-row" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+          <div>
+            <div class="setting-label" id="lblSortByCategory">Simpan Unduhan Berdasarkan Kategori Folder</div>
+            <div class="setting-desc" id="descSortByCategory">Otomatis arahkan file Video, Audio, Dokumen, Gambar, Arsip, dan Program ke folder masing-masing.</div>
+          </div>
+          <label class="toggle" id="toggleSortByCategory" onclick="toggleDownloadSortByCategory()"></label>
+        </div>
+        <div id="downloadCategoryList" style="display: none; flex-direction: column; gap: 8px; margin-top: 4px;">
+          <div style="font-size: 0.8rem; color: var(--text-sub);" id="hintSortByCategory">Kosongkan / reset untuk memakai subfolder otomatis di dalam folder unduhan utama.</div>
+          <div id="downloadCategoryRows" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+      </div>
+      <div class="setting-row" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <div>
+            <div class="setting-label" id="lblScreenshotFolder">Lokasi Penyimpanan Screenshot Halaman Penuh</div>
+            <div class="setting-desc" id="descScreenshotFolder">Folder tujuan saat menyimpan gambar dari fitur 📸 Ambil Screenshot Halaman Penuh.</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn" id="btnBrowseScreenshotFolder" onclick="browseScreenshotFolderPath()">📁 Ubah Folder...</button>
+            <button class="btn" id="btnResetScreenshotFolder" onclick="resetScreenshotFolderPath()" style="background: transparent; border-color: var(--card-border);">↺ Reset Default</button>
+          </div>
+        </div>
+        <div id="screenshotFolderBox" style="display: flex; align-items: center; gap: 10px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 8px; padding: 8px 12px; transition: border-color 0.3s ease;">
+          <span style="font-size: 1.1rem;">📸</span>
+          <span id="screenshotFolderDisplay" style="font-family: monospace; font-size: 0.88rem; color: var(--accent); word-break: break-all;">Memuat lokasi folder screenshot...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Memory Manager -->
+    <div class="setting-group">
+      <div class="group-title" id="groupMemory">⚡ Penghemat RAM & Performa</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblMemoryTarget">Target Penggunaan Memori</div>
+          <div class="setting-desc" id="descMemoryTarget">Menjaga jejak memori RAM tetap sangat rendah (Ultra-Low Working Set).</div>
+        </div>
+        <select id="memoryTargetSelect" onchange="setMemoryTarget(this.value)">
+          <option id="optMemUltra" value="ultra">Hemat Maksimal (Ultra-Lean Working Set)</option>
+          <option id="optMemBalanced" value="balanced" selected>Seimbang (Balanced Low Memory)</option>
+          <option id="optMemPerf" value="performance">Performa (Performance)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblMemoryLimit">Batas Maksimal RAM (Memory Ceiling)</div>
+          <div class="setting-desc" id="descMemoryLimit">Tidurkan tab latar belakang secara instan begitu total RAM browser (Task Manager) melewati batas ini.</div>
+        </div>
+        <select id="memoryLimitSelect" onchange="setMemoryLimitMb(this.value)">
+          <option id="optMemLimOff" value="0" selected>Otomatis (Tanpa Batas)</option>
+          <option id="optMemLim256" value="256">256 MB (Ultra Ketat)</option>
+          <option id="optMemLim512" value="512">512 MB (Hemat)</option>
+          <option id="optMemLim768" value="768">768 MB (Seimbang)</option>
+          <option value="1024">1024 MB (1 GB)</option>
+          <option value="1536">1536 MB (1.5 GB)</option>
+          <option value="2048">2048 MB (2 GB)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblLazyNewTab">Tab Baru Native Ringan (Lazy Engine)</div>
+          <div class="setting-desc" id="descLazyNewTab">Setiap Tab Baru kosong (+ / Ctrl+T) dan layar awal dirender langsung secara native (GDI+) tanpa membuat proses renderer WebView2 tambahan hingga situs dibuka.</div>
+        </div>
+        <div class="toggle active" id="settingsLazyNewTabToggle" onclick="toggleLazyNewTabSettings(this)"></div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblVideoWatchHistory">History Tontonan Video (Lanjutkan Menit Terakhir)</div>
+          <div class="setting-desc" id="descVideoWatchHistory">Simpan menit terakhir video YouTube &amp; HTML5 secara lokal agar bisa dilanjutkan saat browser dibuka kembali (nonaktif di mode Privat/Tor/Burn Tab).</div>
+        </div>
+        <div class="toggle active" id="settingsVideoWatchHistoryToggle" onclick="toggleVideoWatchHistorySettings(this)"></div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblTabHibernate">Hibernasi Tab Otomatis</div>
+          <div class="setting-desc" id="descTabHibernate">Tidurkan tab di latar belakang otomatis (2–6 menit sesuai RAM pada mode Seimbang) untuk menghemat memori.</div>
+        </div>
+        <div class="toggle active" id="settingsSmartSleepToggle" onclick="toggleSmartSleepSettings(this)"></div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblAutoDiscard">Buang Tab Otomatis (Auto-Discard)</div>
+          <div class="setting-desc" id="descAutoDiscard">Lepas memori tab latar belakang terlama saat tekanan RAM Tinggi/Kritis (tab di-reload otomatis saat dibuka lagi; tab pinned, audio, download & realtime dilindungi).</div>
+        </div>
+        <div class="toggle active" id="settingsAutoDiscardToggle" onclick="toggleAutoDiscardSettings(this)"></div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblHardwareAccel">Akselerasi Perangkat Keras (GPU Intel/AMD/NVIDIA)</div>
+          <div class="setting-desc" id="descHardwareAccel">Gunakan GPU jika didukung; nonaktifkan jika mengalami layar kosong/glitch pada driver grafis lama (butuh restart).</div>
+        </div>
+        <div class="toggle active" id="settingsHardwareAccelToggle" onclick="toggleHardwareAccel(this)"></div>
+      </div>
+      <div class="setting-row" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <div>
+          <div class="setting-label" id="lblRealtimeSites">⚡ Situs Mode Realtime (Tetap Aktif Permanen)</div>
+          <div class="setting-desc" id="descRealtimeSites">Daftar situs web yang dijaga tetap aktif terus di latar belakang tanpa refresh ulang saat berpindah tab.</div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <input type="text" id="realtimeHostInput" placeholder="contoh: chatgpt.com atau localhost:3000"
+                 style="flex: 1; min-width: 220px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text); font-size: 0.88rem;" />
+          <button class="btn" id="btnAddRealtimeSite" onclick="addRealtimeSite()">+ Tambah Situs</button>
+        </div>
+        <div id="realtimeSitesListContainer" style="display: flex; flex-direction: column; gap: 6px; margin-top: 2px;"></div>
+      </div>
+    </div>
+
+    <!-- About Adenix Browser -->
+    <div class="setting-group" id="about">
+      <div class="group-title" id="groupAbout">ℹ️ Tentang Adenix Browser</div>
+      <div class="setting-row" style="align-items: center;">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <picture style="display:inline-block; line-height:0;">
+            <source srcset="../icons/adenix_logo_light.png" media="(prefers-color-scheme: light)">
+            <img src="../icons/adenix_logo_dark.png" alt="Adenix Logo" style="width: 48px; height: 48px; object-fit: contain;" />
+          </picture>
+          <div>
+            <div class="setting-label" id="aboutVersionTitle" style="font-size: 1.15rem; font-weight: 700; color: var(--accent);">Adenix Browser v1.3.55</div>
+            <div class="setting-desc" id="aboutDesc">Browser Privasi & Hemat RAM Generasi Baru untuk Windows</div>
+          </div>
+        </div>
+      </div>
+      <div class="setting-row" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <div>
+            <div class="setting-label" id="lblCheckUpdate">Pembaruan Browser</div>
+            <div class="setting-desc" id="descCheckUpdate">Periksa ketersediaan versi rilis terbaru dari server pembaruan Adenix.</div>
+          </div>
+          <button class="btn" id="btnCheckUpdate" onclick="checkForUpdates()">🔄 Periksa Pembaruan</button>
+        </div>
+        <div id="updateStatusBox" style="display: flex; align-items: center; gap: 10px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; color: var(--text-sub);">
+          <span id="updateStatusIcon">ℹ️</span>
+          <span id="updateStatusText">Versi saat ini: v1.3.55 (Official 64-bit)</span>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblDev">Pengembang</div>
+          <div class="setting-desc">Adenix</div>
+        </div>
+        <div style="font-weight: 600; color: var(--text-main);">Adenix</div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblWebsite">Situs Web Resmi</div>
+          <div class="setting-desc" id="descWebsite">Kunjungi portal resmi dan unduh pembaruan terbaru.</div>
+        </div>
+        <div>
+          <a href="https://adenix.biz.id" target="_blank" style="color: var(--about-badge-color); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; background: var(--about-badge-bg); border: 1px solid var(--about-badge-border); border-radius: 8px;">
+            🌐 adenix.biz.id ↗
+          </a>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="lblLegal">Hak Cipta & Hukum</div>
+          <div class="setting-desc">© 2026 Adenix. All rights reserved.</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function navigateInternal(dest) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'navigate', url: dest }));
+      } else {
+        const fileMap = {
+          'adenix://settings': 'settings.html',
+          'adenix://extensions': 'extensions.html',
+          'adenix://passwords': 'passwords.html',
+          'adenix://downloads': 'downloads.html',
+          'adenix://history': 'history.html',
+          'adenix://bookmarks': 'bookmarks.html',
+          'adenix://profiles': 'profiles.html',
+          'adenix://newtab': 'newtab.html'
+        };
+        window.location.href = fileMap[dest] || dest;
+      }
+    }
+
+    function scrollToSettingSection(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.style.transition = 'box-shadow 0.3s ease, border-color 0.3s ease';
+        el.style.borderColor = 'var(--accent)';
+        el.style.boxShadow = '0 0 20px rgba(0, 242, 254, 0.4)';
+        setTimeout(() => {
+          el.style.borderColor = '';
+          el.style.boxShadow = '';
+        }, 2000);
+      }
+    }
+
+    function launchNexaFetch() {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({action: 'launchNexaFetch'}));
+      }
+    }
+
+    let currentSettingLang = 'id-ID';
+    let lastNexaPathData = null;
+
+    function renderNexaPath() {
+      const disp = document.getElementById('nexaPathDisplay');
+      if (!disp) return;
+      const data = lastNexaPathData;
+      const isIndo = (currentSettingLang !== 'en-US');
+      if (!data) {
+        disp.textContent = isIndo ? 'Memeriksa lokasi...' : 'Checking location...';
+        disp.style.color = 'var(--text-sub)';
+        return;
+      }
+      if (data.customPath && data.customPath.trim() !== '') {
+        disp.textContent = data.customPath + (isIndo ? ' (Kustom / Portabel)' : ' (Custom / Portable)');
+        disp.style.color = 'var(--accent)';
+      } else if (data.resolvedPath && data.resolvedPath.trim() !== '') {
+        disp.textContent = data.resolvedPath + (isIndo ? ' (Terdeteksi Otomatis)' : ' (Auto-detected)');
+        disp.style.color = 'var(--text-main)';
+      } else {
+        disp.textContent = isIndo
+          ? 'Belum diatur / Tidak ditemukan (Klik "Pilih File..." untuk mengarahkan ke NexaFetch.exe)'
+          : 'Not configured / Not found (Click "Browse..." to locate NexaFetch.exe)';
+        disp.style.color = 'var(--text-sub)';
+      }
+    }
+
+    function browseNexaFetchPath() {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'browseNexaFetchPath' }));
+      }
+    }
+
+    function resetNexaFetchPath() {
+      const disp = document.getElementById('nexaPathDisplay');
+      const isIndo = (currentSettingLang !== 'en-US');
+      if (disp) {
+        disp.textContent = isIndo ? 'Mereset lokasi...' : 'Resetting location...';
+        disp.style.color = 'var(--text-sub)';
+      }
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'resetNexaFetchPath' }));
+      }
+    }
+
+    window.onNexaFetchPathLoaded = function(data) {
+      if (!data) return;
+      lastNexaPathData = data;
+      renderNexaPath();
+      if (data.wasReset) {
+        const box = document.getElementById('nexaPathBox');
+        if (box) {
+          box.style.borderColor = 'var(--accent)';
+          setTimeout(() => { box.style.borderColor = 'var(--input-border)'; }, 900);
+        }
+      }
+    };
+
+    let lastDownloadFolderData = null;
+
+    function renderDownloadFolder() {
+      const disp = document.getElementById('downloadFolderDisplay');
+      if (!disp) return;
+      const isIndo = (currentSettingLang !== 'en-US');
+      if (!lastDownloadFolderData) {
+        disp.textContent = isIndo ? 'Memuat lokasi folder unduhan...' : 'Loading download folder...';
+        disp.style.color = 'var(--text-sub)';
+        return;
+      }
+      if (lastDownloadFolderData.customPath && lastDownloadFolderData.customPath.trim() !== '') {
+        disp.textContent = lastDownloadFolderData.customPath + (isIndo ? ' (Folder Kustom)' : ' (Custom Folder)');
+        disp.style.color = 'var(--accent)';
+      } else if (lastDownloadFolderData.resolvedPath && lastDownloadFolderData.resolvedPath.trim() !== '') {
+        disp.textContent = lastDownloadFolderData.resolvedPath + (isIndo ? ' (Folder Bawaan Sistem)' : ' (System Default)');
+        disp.style.color = 'var(--text-main)';
+      } else {
+        disp.textContent = isIndo ? 'Folder Unduhan Windows' : 'Windows Downloads Folder';
+        disp.style.color = 'var(--text-sub)';
+      }
+    }
+
+    function browseDownloadFolderPath() {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'browseDownloadFolderPath' }));
+      }
+    }
+
+    function resetDownloadFolderPath() {
+      const disp = document.getElementById('downloadFolderDisplay');
+      const isIndo = (currentSettingLang !== 'en-US');
+      if (disp) {
+        disp.textContent = isIndo ? 'Mereset ke folder bawaan...' : 'Resetting to default folder...';
+        disp.style.color = 'var(--text-sub)';
+      }
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'resetDownloadFolderPath' }));
+      }
+    }
+
+    window.onDownloadFolderPathLoaded = function(data) {
+      if (!data) return;
+      lastDownloadFolderData = data;
+      renderDownloadFolder();
+      renderDownloadCategorySettings();
+      if (data.wasReset) {
+        const box = document.getElementById('downloadFolderBox');
+        if (box) {
+          box.style.borderColor = 'var(--accent)';
+          setTimeout(() => { box.style.borderColor = 'var(--input-border)'; }, 900);
+        }
+      }
+    };
+
+    let lastDownloadCategorySettings = null;
+    const DOWNLOAD_CATEGORY_META = [
+      { key: 'video',    icon: '🎬', id: 'Video (.mp4, .mkv, .webm, dll.)',      en: 'Videos (.mp4, .mkv, .webm, etc.)' },
+      { key: 'audio',    icon: '🎵', id: 'Audio / Musik (.mp3, .flac, .wav)',    en: 'Audio / Music (.mp3, .flac, .wav)' },
+      { key: 'document', icon: '📄', id: 'Dokumen (.pdf, .docx, .xlsx, .txt)',   en: 'Documents (.pdf, .docx, .xlsx, .txt)' },
+      { key: 'image',    icon: '🖼️', id: 'Gambar (.jpg, .png, .webp, .gif)',     en: 'Images (.jpg, .png, .webp, .gif)' },
+      { key: 'archive',  icon: '🗜️', id: 'Arsip (.zip, .rar, .7z, .tar)',        en: 'Archives (.zip, .rar, .7z, .tar)' },
+      { key: 'program',  icon: '📦', id: 'Program / Installer (.exe, .msi, .apk)', en: 'Programs / Installers (.exe, .msi, .apk)' },
+    ];
+
+    function renderDownloadCategorySettings() {
+      const toggle = document.getElementById('toggleSortByCategory');
+      const list = document.getElementById('downloadCategoryList');
+      const rows = document.getElementById('downloadCategoryRows');
+      if (!toggle || !list || !rows) return;
+      const isIndo = (currentSettingLang !== 'en-US');
+      const enabled = !!(lastDownloadCategorySettings && lastDownloadCategorySettings.enabled);
+      toggle.classList.toggle('active', enabled);
+      list.style.display = enabled ? 'flex' : 'none';
+      const cats = (lastDownloadCategorySettings && lastDownloadCategorySettings.categories) || {};
+      rows.innerHTML = '';
+      for (const meta of DOWNLOAD_CATEGORY_META) {
+        const entry = cats[meta.key] || {};
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--input-bg);border:1px solid var(--input-border);border-radius:8px;padding:8px 12px;flex-wrap:wrap;';
+        const left = document.createElement('div');
+        left.style.cssText = 'min-width:200px;flex:1;';
+        const title = document.createElement('div');
+        title.style.cssText = 'font-size:0.86rem;font-weight:600;color:var(--text-main);';
+        title.textContent = meta.icon + ' ' + (isIndo ? meta.id : meta.en);
+        const pathEl = document.createElement('div');
+        pathEl.style.cssText = 'font-family:monospace;font-size:0.78rem;color:var(--accent);word-break:break-all;margin-top:2px;';
+        pathEl.textContent = entry.resolvedPath || '-';
+        left.appendChild(title);
+        left.appendChild(pathEl);
+
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display:flex;gap:6px;';
+        const btnBrowse = document.createElement('button');
+        btnBrowse.className = 'btn';
+        btnBrowse.style.cssText = 'padding:5px 10px;font-size:0.78rem;';
+        btnBrowse.textContent = isIndo ? '📁 Pilih...' : '📁 Browse...';
+        btnBrowse.onclick = () => {
+          if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.postMessage(JSON.stringify({ action: 'browseDownloadCategoryFolder', category: meta.key }));
+          }
+        };
+        const btnReset = document.createElement('button');
+        btnReset.className = 'btn';
+        btnReset.style.cssText = 'padding:5px 10px;font-size:0.78rem;background:transparent;border-color:var(--card-border);';
+        btnReset.textContent = isIndo ? '↺ Reset' : '↺ Reset';
+        btnReset.onclick = () => {
+          if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.postMessage(JSON.stringify({ action: 'resetDownloadCategoryFolder', category: meta.key }));
+          }
+        };
+        actions.appendChild(btnBrowse);
+        actions.appendChild(btnReset);
+        row.appendChild(left);
+        row.appendChild(actions);
+        rows.appendChild(row);
+      }
+    }
+
+    function toggleDownloadSortByCategory() {
+      const next = !(lastDownloadCategorySettings && lastDownloadCategorySettings.enabled);
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'setDownloadSortByCategory', enabled: next }));
+      }
+    }
+
+    window.onDownloadCategorySettingsLoaded = function(data) {
+      if (!data) return;
+      lastDownloadCategorySettings = data;
+      renderDownloadCategorySettings();
+    };
+
+    let lastScreenshotFolderData = null;
+
+    function renderScreenshotFolder() {
+      const disp = document.getElementById('screenshotFolderDisplay');
+      if (!disp) return;
+      const isIndo = (currentSettingLang !== 'en-US');
+      if (!lastScreenshotFolderData) {
+        disp.textContent = isIndo ? 'Memuat lokasi folder screenshot...' : 'Loading screenshot folder...';
+        disp.style.color = 'var(--text-sub)';
+        return;
+      }
+      if (lastScreenshotFolderData.customPath && lastScreenshotFolderData.customPath.trim() !== '') {
+        disp.textContent = lastScreenshotFolderData.customPath + (isIndo ? ' (Folder Kustom)' : ' (Custom Folder)');
+        disp.style.color = 'var(--accent)';
+      } else if (lastScreenshotFolderData.resolvedPath && lastScreenshotFolderData.resolvedPath.trim() !== '') {
+        disp.textContent = lastScreenshotFolderData.resolvedPath + (isIndo ? ' (Folder Gambar Bawaan)' : ' (System Pictures Default)');
+        disp.style.color = 'var(--text-main)';
+      } else {
+        disp.textContent = isIndo ? 'Folder Pictures Windows' : 'Windows Pictures Folder';
+        disp.style.color = 'var(--text-sub)';
+      }
+    }
+
+    function browseScreenshotFolderPath() {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'browseScreenshotFolderPath' }));
+      }
+    }
+
+    function resetScreenshotFolderPath() {
+      const disp = document.getElementById('screenshotFolderDisplay');
+      const isIndo = (currentSettingLang !== 'en-US');
+      if (disp) {
+        disp.textContent = isIndo ? 'Mereset ke folder bawaan...' : 'Resetting to default folder...';
+        disp.style.color = 'var(--text-sub)';
+      }
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'resetScreenshotFolderPath' }));
+      }
+    }
+
+    window.onScreenshotFolderPathLoaded = function(data) {
+      if (!data) return;
+      lastScreenshotFolderData = data;
+      renderScreenshotFolder();
+      if (data.wasReset) {
+        const box = document.getElementById('screenshotFolderBox');
+        if (box) {
+          box.style.borderColor = 'var(--accent)';
+          setTimeout(() => { box.style.borderColor = 'var(--input-border)'; }, 900);
+        }
+      }
+    };
+
+    function toggleBookmarksBarSettings(el) {
+      el.classList.toggle('active');
+      const isEnabled = el.classList.contains('active');
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'toggleBookmarksBar',
+          enable: isEnabled ? 'true' : 'false'
+        }));
+      }
+    }
+
+    function checkForUpdates() {
+      const icon = document.getElementById('updateStatusIcon');
+      const text = document.getElementById('updateStatusText');
+      const isIndo = (currentSettingLang !== 'en-US');
+      if (icon) icon.textContent = '⏳';
+      if (text) {
+        text.textContent = isIndo ? 'Memeriksa ketersediaan pembaruan...' : 'Checking for updates...';
+        text.style.color = 'var(--accent)';
+      }
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'checkForUpdates' }));
+      }
+    }
+
+    window.onUpdateChecking = function() {
+      const icon = document.getElementById('updateStatusIcon');
+      const text = document.getElementById('updateStatusText');
+      const isIndo = (currentSettingLang !== 'en-US');
+      if (icon) icon.textContent = '⏳';
+      if (text) {
+        text.textContent = isIndo ? 'Memeriksa ketersediaan pembaruan...' : 'Checking for updates...';
+        text.style.color = 'var(--accent)';
+      }
+    };
+
+    window.onUpdateCheckResult = function(data) {
+      if (!data) return;
+      const icon = document.getElementById('updateStatusIcon');
+      const text = document.getElementById('updateStatusText');
+      const isIndo = (currentSettingLang !== 'en-US');
+      if (!text) return;
+      if (data.success) {
+        if (data.hasUpdate) {
+          if (icon) icon.textContent = '⚡';
+          text.textContent = (isIndo ? 'Versi baru tersedia: v' : 'New version available: v') +
+                             (data.latestVersion || '') +
+                             (isIndo ? ' (Buka menu Bantuan untuk mengunduh)' : ' (Open Help menu to download)');
+          text.style.color = '#38bdf8';
+        } else {
+          if (icon) icon.textContent = '✅';
+          text.textContent = (isIndo ? 'Adenix Browser sudah versi terbaru (v' : 'Adenix Browser is up to date (v') +
+                             (data.currentVersion || '1.3.21') + ')';
+          text.style.color = '#34d399';
+        }
+      } else {
+        if (icon) icon.textContent = '⚠️';
+        text.textContent = isIndo ? 'Tidak dapat terhubung ke server pembaruan (offline).' : 'Could not reach update server (offline).';
+        text.style.color = '#f87171';
+      }
+    };
+
+    window.onBookmarksBarStateChanged = function(enabled) {
+      const toggle = document.getElementById('settingsBookmarksBarToggle');
+      if (toggle) {
+        if (enabled) toggle.classList.add('active');
+        else toggle.classList.remove('active');
+      }
+    };
+
+    function toggleNexaSettings(el) {
+      el.classList.toggle('active');
+      const isEnabled = el.classList.contains('active');
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'toggleNexaDown',
+          enable: isEnabled
+        }));
+      }
+    }
+
+    function toggleTorEnabled() {
+      const toggle = document.getElementById('toggleTorEnabled');
+      if (!toggle) return;
+      const isNowActive = !toggle.classList.contains('active');
+      toggle.classList.toggle('active', isNowActive);
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setTorEnabled',
+          enabled: isNowActive ? 'true' : 'false'
+        }));
+      }
+    }
+
+    function toggleAutoTranslateSettings(el) {
+      el.classList.toggle('active');
+      const isEnabled = el.classList.contains('active');
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setAutoTranslate',
+          enabled: isEnabled ? 'true' : 'false'
+        }));
+      }
+    }
+
+    function changeTranslateTarget(val) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setTranslateTargetLang',
+          targetLang: val
+        }));
+      }
+    }
+
+    window.onTranslateSettingsLoaded = function(cfg) {
+      if (!cfg) return;
+      const t = document.getElementById('settingsAutoTranslateToggle');
+      if (t) {
+        if (cfg.autoTranslate) t.classList.add('active');
+        else t.classList.remove('active');
+      }
+      const s = document.getElementById('translateTargetSelect');
+      if (s && cfg.targetLang) {
+        s.value = cfg.targetLang;
+      }
+    };
+
+    function applyTheme(val) {
+      if (val === 'system') {
+        const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        document.documentElement.setAttribute('data-theme', prefersLight ? 'light' : 'dark');
+        if (window.chrome && window.chrome.webview) {
+          window.chrome.webview.postMessage(JSON.stringify({action: 'setSetting', key: 'theme_mode', value: 'system'}));
+        }
+        return;
+      }
+      document.documentElement.setAttribute('data-theme', val);
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({action: 'setTheme', theme: val}));
+      }
+    }
+
+    function toggleBooleanSetting(el, key) {
+      el.classList.toggle('active');
+      const isEnabled = el.classList.contains('active');
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setSetting',
+          key: key,
+          value: isEnabled ? 'true' : 'false'
+        }));
+      }
+    }
+
+    function setFontSizeSetting(val) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setSetting',
+          key: 'font_size',
+          value: String(val)
+        }));
+      }
+    }
+
+    function setDefaultZoomSetting(val) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setSetting',
+          key: 'default_zoom',
+          value: String(val)
+        }));
+      }
+    }
+
+    function saveStringSetting(key, val) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setSetting',
+          key: key,
+          value: String(val || '')
+        }));
+      }
+    }
+
+    function importFromBrowser(source) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'importBrowserData', source: source }));
+      }
+    }
+
+    function exportProfileJson() {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'exportProfileData' }));
+      }
+    }
+
+    function applyLanguage(val) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({action: 'setLanguage', language: val}));
+      }
+      updatePageLanguage(val);
+    }
+
+    const i18nSettings = {
+      'id-ID': {
+        brandTitle: 'Pengaturan',
+        pageTitle: 'Pengaturan Browser',
+        navGeneral: '⚙️ Umum & Mulai',
+        navShields: '🛡️ Shields & Keamanan',
+        navTor: '🧅 Jaringan Privasi Tor',
+        navExtensions: '🧩 Ekstensi',
+        navPasswords: '🔑 Sandi & Isi Otomatis',
+        navDownloads: '⬇️ Unduhan (NexaFetch)',
+        navHistory: '🕒 Riwayat',
+        navBookmarks: '🔖 Markah',
+        navAbout: 'ℹ️ Tentang Adenix',
+        groupAppearance: '🎨 Tampilan & Tema (Appearance)',
+        lblUiStyle: 'Gaya Tampilan Browser (UI Layout Style)',
+        descUiStyle: 'Ganti desain bilah tab, omnibox, dan kepadatan toolbar langsung tanpa restart (Minimal, Modern, Proton, Fluent, Aqua, atau Adenix Power).',
+        subStyleHelium: 'Bersih, minimalis, bebas badge berlebih',
+        subStyleChrome: 'Tab menyatu ke toolbar & pill omnibox',
+        subStyleFirefox: 'Kapsul tab mengambang & squircle bar',
+        subStyleEdge: 'Aksen bawah lembut & garis fokus bersih',
+        subStyleAqua: 'Tab penuh simetris & omnibox pil terpusat',
+        subStyleAdenix: 'Semua lencana cepat (Geo/DNS/Nexa) tampil',
+        lblColorPreset: 'Palet Warna Browser (Color Palette)',
+        descColorPreset: 'Pilih nuansa warna bingkai, tab, dan aksen yang nyaman di mata.',
+        lblToolbarBadges: 'Lencana Cepat Toolbar (Geo / DNS / UA / Mobile / NexaFetch)',
+        descToolbarBadges: 'Mode Otomatis menjaga toolbar tetap bersih di gaya Minimal/Modern/Proton/Fluent/Aqua dan menampilkannya di Adenix Power.',
+        optBadgeAuto: '✨ Otomatis sesuai Gaya UI',
+        optBadgeHide: '🧹 Sembunyikan (Minimalis)',
+        optBadgeShow: '⚡ Selalu Tampilkan',
+        lblUiScale: 'Skala Antarmuka & Menubar (FHD / 2K / 4K / 6K / 8K)',
+        descUiScale: 'Sesuaikan skala bilah tab, menubar, toolbar, ikon, dan font secara otomatis maupun manual agar tetap tajam di layar Full HD, 2K/QHD, 4K UHD, 6K, hingga 8K.',
+        optScaleAuto: '🖥️ Otomatis (Ikuti DPI Layar / Display - Direkomendasikan)',
+        optScale85: '85% (Lebih Ramping)',
+        optScale90: '90% (Ramping)',
+        optScale100: '100% (FHD / Standar 1x)',
+        optScale110: '110% (Sedikit Lebih Besar)',
+        optScale125: '125% (Nyaman untuk 2K / QHD)',
+        optScale140: '140% (2K Lapang)',
+        optScale150: '150% (2K / 4K)',
+        optScale175: '175% (4K UHD)',
+        optScale200: '200% (4K / 5K - 2x)',
+        optScale250: '250% (4K / 6K)',
+        optScale300: '300% (6K / 8K - 3x)',
+        optScale350: '350% (8K Besar)',
+        optScale400: '400% (8K Ultra HiDPI - 4x)',
+        lblVerticalTabsSide: 'Posisi Panel Tab Vertikal',
+        descVerticalTabsSide: 'Tampilkan panel tab vertikal di sisi kiri atau kanan layar.',
+        optVtLeft: '◀️ Sisi Kiri (Left - Direkomendasikan)',
+        optVtRight: '▶️ Sisi Kanan (Right)',
+        lblTheme: 'Tema Browser (Dark / Light Mode)',
+        descTheme: 'Pilih mode tampilan untuk browser, bilah tab, dan halaman web. Pintasan keyboard: <code>Ctrl+Shift+L</code> atau klik tombol 🌙/☀️ di bilah toolbar kanan atas.',
+        optThemeSystem: '🖥️ Ikuti Tema Windows (System)',
+        optThemeDark: '🌙 Mode Gelap (Dark Mode)',
+        optThemeLight: '☀️ Mode Terang (Light Mode)',
+        lblCompactMode: 'Mode Kompak (Compact UI)',
+        descCompactMode: 'Perkecil tinggi bilah tab dan toolbar agar ruang konten halaman web lebih luas.',
+        lblTabSizingMode: 'Ukuran Lebar Tab Otomatis (Auto Compact Tab)',
+        descTabSizingMode: 'Pilih apakah tab otomatis menyusut rapi saat dibuka banyak (muat puluhan tab tanpa scroll), atau tetap lebar 128px dengan tombol scroll.',
+        optTabAutoCompact: '✨ Auto-Kompak (Seperti Chrome/Edge - Direkomendasikan)',
+        optTabFixedScroll: '↔️ Lebar Tetap 128px + Scroll (Seperti Firefox)',
+        lblVerticalTabs: 'Tab Vertikal di Bilah Samping',
+        descVerticalTabs: 'Tampilkan daftar tab secara vertikal pada bilah sisi layar.',
+        lblFontSize: 'Ukuran Font Halaman Web Default',
+        descFontSize: 'Sesuaikan ukuran teks bawaan pada situs web yang tidak menentukan ukuran khusus.',
+        optFont12: '12 px (Kecil)',
+        optFont16: '16 px (Standar)',
+        optFont20: '20 px (Besar)',
+        optFont24: '24 px (Ekstra Besar)',
+        lblDefaultZoom: 'Zoom Halaman Default',
+        descDefaultZoom: 'Atur tingkat pembesaran bawaan untuk semua tab baru dan pintasan Ctrl+0.',
+        lblLanguage: 'Bahasa Antarmuka (Interface Language)',
+        descLanguage: 'Pilih bahasa untuk bilah menu, tombol, dialog, dan halaman internal Adenix Browser.',
+        lblShowBookmarksBar: 'Tampilkan Bilah Markah',
+        descShowBookmarksBar: 'Tampilkan bilah akses cepat markah di bawah bilah alamat. Pintasan: <code>Ctrl+Shift+B</code>.',
+        lblHomepageUrl: 'Halaman Beranda (Home Button URL)',
+        descHomepageUrl: 'URL yang dibuka saat tombol Beranda (🏠 / Alt+Home) diklik. Kosongkan untuk Tab Baru default.',
+        btnSaveHomepage: 'Simpan',
+        lblWallpaperUrl: 'Wallpaper Tab Baru Kustom (URL HTTPS / Data Image)',
+        descWallpaperUrl: 'URL gambar latar belakang khusus pada halaman Tab Baru (<code>adenix://newtab</code>).',
+        btnSaveWallpaper: 'Simpan',
+        btnResetWallpaper: 'Reset',
+        groupStartup: '🚀 Saat Memulai (On Startup)',
+        lblContinue: 'Lanjutkan dari sesi terakhir',
+        descContinue: 'Pulihkan sesi sebelumnya dan tab yang terbuka secara otomatis saat dibuka.',
+        lblOpenNewTab: 'Buka halaman Tab Baru',
+        descOpenNewTab: 'Selalu mulai dengan halaman Tab Baru Adenix yang bersih.',
+        groupSearch: '🔍 Mesin Pencari (Search Engine)',
+        lblDefaultSearch: 'Mesin pencari utama di bilah alamat',
+        descDefaultSearch: 'Digunakan saat kueri diketik langsung ke bilah alamat (Omnibox).',
+        groupTranslate: '🌐 Penerjemahan Halaman (Google Translate)',
+        lblAutoTranslate: 'Terjemahkan Halaman Asing Otomatis',
+        descAutoTranslate: 'Otomatis terjemahkan halaman web berbahasa asing ke bahasa pilihan saat halaman selesai dimuat. Pintasan tombol di bilah alamat: <code>文A</code> atau <code>Alt+T</code>.',
+        lblTranslateTarget: 'Bahasa Target Terjemahan',
+        descTranslateTarget: 'Pilih bahasa tujuan untuk penerjemahan konten halaman web.',
+        groupNexa: '⚡ NexaFetch & Unduhan (Download Accelerator)',
+        lblNexaIntercept: 'Intersepsi Unduhan NexaFetch Otomatis',
+        descNexaIntercept: 'Handoff unduhan ke NexaFetch berkecepatan tinggi. Jika dinonaktifkan, file diunduh langsung lewat browser.',
+        lblDlPopupAutoClose: 'Auto-Tutup Pop-up Download (Auto-Collapse)',
+        descDlPopupAutoClose: 'Otomatis menutup pop-up download setelah beberapa detik saat tidak disorot kursor agar tidak perlu ditutup manual.',
+        optDlClose0: '📌 Nonaktif (Tutup Manual)',
+        optDlClose3: '⏱️ 3 detik',
+        optDlClose5: '⏱️ 5 detik (Standar)',
+        optDlClose10: '⏱️ 10 detik',
+        optDlClose15: '⏱️ 15 detik',
+        lblNexaApp: 'Aplikasi Desktop NexaFetch',
+        descNexaApp: 'Aplikasi akselerator unduhan eksternal multi-koneksi paralel (opsional).',
+        btnLaunchNexa: '🚀 Buka NexaFetch',
+        lblNexaPath: 'Lokasi Executable NexaFetch (Portabel / Kustom)',
+        descNexaPath: 'Arahkan langsung ke file <code>NexaFetch.exe</code> jika Anda menggunakan versi portabel atau menyimpannya di folder khusus.',
+        btnBrowseNexa: '📁 Pilih File...',
+        btnResetNexa: '↺ Reset',
+        lblDownloadFolder: 'Lokasi Penyimpanan Unduhan (Browser Download Folder)',
+        descDownloadFolder: 'Folder tujuan saat file diunduh langsung lewat browser (ketika NexaFetch dinonaktifkan atau dilewati).',
+        btnBrowseDownloadFolder: '📁 Ubah Folder...',
+        btnResetDownloadFolder: '↺ Reset Default',
+        lblSortByCategory: 'Simpan Unduhan Berdasarkan Kategori Folder',
+        descSortByCategory: 'Otomatis arahkan file Video, Audio, Dokumen, Gambar, Arsip, dan Program ke folder masing-masing.',
+        hintSortByCategory: 'Kosongkan / reset untuk memakai subfolder otomatis di dalam folder unduhan utama.',
+        lblScreenshotFolder: 'Lokasi Penyimpanan Screenshot Halaman Penuh',
+        descScreenshotFolder: 'Folder tujuan saat menyimpan gambar dari fitur 📸 Ambil Screenshot Halaman Penuh.',
+        btnBrowseScreenshotFolder: '📁 Ubah Folder...',
+        btnResetScreenshotFolder: '↺ Reset Default',
+        groupShields: '🛡️ Adenix Shields & Keamanan',
+        lblBlockTrackers: 'Blokir Pelacak & Iklan',
+        descBlockTrackers: 'Blokir kuki pelacak lintas situs, iklan, dan skrip invasif.',
+        lblTorEnabled: '🧅 Mode Jaringan Tor (Onion)',
+        descTorEnabled: 'Aktifkan integrasi jaringan Tor untuk membuka situs .onion dan opsi jendela Tor di menu browser.',
+        lblTrackingPrevention: 'Pencegahan Pelacakan Kuki (Tracking Prevention)',
+        descTrackingPrevention: 'Mode Basic menjaga login Google/SSO tetap stabil sambil memblokir pelacak berbahaya.',
+        optTpOff: 'Nonaktif (Off)',
+        optTpBasic: 'Dasar (Basic - Direkomendasikan)',
+        optTpBalanced: 'Seimbang (Balanced)',
+        optTpStrict: 'Ketat (Strict)',
+        lblHttpsOnly: 'Mode HTTPS-Only (Upgrade Otomatis)',
+        descHttpsOnly: 'Otomatis tingkatkan permintaan HTTP publik menjadi HTTPS sebelum memuat halaman.',
+        lblClearOnExit: 'Hapus Kuki & Cache Saat Keluar',
+        descClearOnExit: 'Bersihkan kuki situs dan disk cache profil ini secara otomatis saat jendela ditutup.',
+        lblDohProvider: 'DNS Anti-Blokir (DNS-over-HTTPS)',
+        descDohProvider: 'Aktifkan DNS terenkripsi untuk menembus blokir ISP secara cepat & aman.',
+        optDohOff: 'Nonaktif (System DNS)',
+        optDohAdguard: 'AdGuard DNS (Blokir Iklan)',
+        lblImportData: 'Impor & Ekspor Data Browser',
+        descImportData: 'Impor markah dan riwayat dari profil browser lain secara lokal, atau ekspor data profil ke JSON.',
+        btnImportChrome: '🌐 Impor dari Chrome',
+        btnImportEdge: '🌊 Impor dari Edge',
+        btnImportFirefox: '🦊 Impor dari Firefox',
+        btnExportJson: '📤 Ekspor Data Profil (JSON)',
+        lblQuickCleanData: 'Pembersihan Cepat Kuki & Cache Profil',
+        descQuickCleanData: 'Segera hapus seluruh cache HTTP/gambar atau kuki sesi untuk profil aktif saat ini.',
+        btnQuickClearCache: '🧹 Hapus Cache',
+        btnQuickClearCookies: '🍪 Hapus Kuki',
+        btnManageProfiles: '👥 Kelola Profil',
+        groupMemory: '⚡ Penghemat RAM & Performa',
+        lblMemoryTarget: 'Target Penggunaan Memori',
+        descMemoryTarget: 'Menjaga jejak memori RAM tetap sangat rendah (Ultra-Low Working Set).',
+        optMemUltra: 'Hemat Maksimal (Ultra-Lean Working Set)',
+        optMemBalanced: 'Seimbang (Balanced Low Memory)',
+        optMemPerf: 'Performa (Performance)',
+        lblMemoryLimit: 'Batas Maksimal RAM (Memory Ceiling)',
+        descMemoryLimit: 'Tidurkan tab latar belakang secara instan begitu total RAM browser (Task Manager) melewati batas ini.',
+        optMemLimOff: 'Otomatis (Tanpa Batas)',
+        optMemLim256: '256 MB (Ultra Ketat)',
+        optMemLim512: '512 MB (Hemat)',
+        optMemLim768: '768 MB (Seimbang)',
+        lblLazyNewTab: 'Tab Baru Native Ringan (Lazy Engine)',
+        descLazyNewTab: 'Setiap Tab Baru kosong (+ / Ctrl+T) dan layar awal dirender langsung secara native (GDI+) tanpa membuat proses renderer WebView2 tambahan hingga situs dibuka.',
+        lblVideoWatchHistory: 'History Tontonan Video (Lanjutkan Menit Terakhir)',
+        descVideoWatchHistory: 'Simpan menit terakhir video YouTube & HTML5 secara lokal agar bisa dilanjutkan saat browser dibuka kembali (nonaktif di mode Privat/Tor/Burn Tab).',
+        lblTabHibernate: 'Hibernasi Tab Otomatis',
+        descTabHibernate: 'Tidurkan tab di latar belakang otomatis (2–6 menit sesuai RAM pada mode Seimbang) untuk menghemat memori.',
+        lblAutoDiscard: 'Buang Tab Otomatis (Auto-Discard)',
+        descAutoDiscard: 'Lepas memori tab latar belakang terlama saat tekanan RAM Tinggi/Kritis (tab di-reload otomatis saat dibuka lagi; tab pinned, audio, download & realtime dilindungi).',
+        lblHardwareAccel: 'Akselerasi Perangkat Keras (GPU Intel/AMD/NVIDIA)',
+        descHardwareAccel: 'Gunakan GPU jika didukung; nonaktifkan jika mengalami layar kosong pada driver grafis lama (butuh restart).',
+        lblRealtimeSites: '⚡ Situs Mode Realtime (Tetap Aktif Permanen)',
+        descRealtimeSites: 'Daftar situs web yang dijaga tetap aktif terus di latar belakang tanpa refresh ulang saat berpindah tab.',
+        btnAddRealtimeSite: '+ Tambah Situs',
+        groupAbout: 'ℹ️ Tentang Adenix Browser',
+        aboutDesc: 'Browser Privasi & Hemat RAM Generasi Baru untuk Windows',
+        lblCheckUpdate: 'Pembaruan Browser',
+        descCheckUpdate: 'Periksa ketersediaan versi rilis terbaru dari server pembaruan Adenix.',
+        btnCheckUpdate: '🔄 Periksa Pembaruan',
+        lblDev: 'Pengembang',
+        lblWebsite: 'Situs Web Resmi',
+        descWebsite: 'Kunjungi portal resmi dan unduh pembaruan terbaru.',
+        lblLegal: 'Hak Cipta & Hukum'
+      },
+      'en-US': {
+        brandTitle: 'Settings',
+        pageTitle: 'Browser Settings',
+        navGeneral: '⚙️ General & Startup',
+        navShields: '🛡️ Shields & Security',
+        navTor: '🧅 Tor Privacy Network',
+        navExtensions: '🧩 Extensions',
+        navPasswords: '🔑 Passwords & Autofill',
+        navDownloads: '⬇️ Downloads (NexaFetch)',
+        navHistory: '🕒 History',
+        navBookmarks: '🔖 Bookmarks',
+        navAbout: 'ℹ️ About Adenix',
+        groupAppearance: '🎨 Appearance & Theme',
+        lblUiStyle: 'Browser UI Layout Style',
+        descUiStyle: 'Switch tab strip, omnibox geometry, and toolbar density live without restarting (Minimal, Modern, Proton, Fluent, Aqua, or Adenix Power).',
+        subStyleHelium: 'Ultra-clean, minimal, zero toolbar clutter',
+        subStyleChrome: 'Connected tabs & smooth pill omnibox',
+        subStyleFirefox: 'Floating tab capsules & squircle bar',
+        subStyleEdge: 'Subtle bottom accent & clean focus line',
+        subStyleAqua: 'Full-width symmetric tabs & centered pill bar',
+        subStyleAdenix: 'All quick badges (Geo/DNS/Nexa) visible',
+        lblColorPreset: 'Color Palette',
+        descColorPreset: 'Choose a refined surface and accent color palette.',
+        lblToolbarBadges: 'Quick Toolbar Badges (Geo / DNS / UA / Mobile / NexaFetch)',
+        descToolbarBadges: 'Auto keeps the toolbar clean in Minimal/Modern/Proton/Fluent/Aqua and shows quick badges in Adenix Power.',
+        optBadgeAuto: '✨ Automatic by UI Style',
+        optBadgeHide: '🧹 Hide (Minimal)',
+        optBadgeShow: '⚡ Always Show',
+        lblUiScale: 'Interface & Menubar Scale (FHD / 2K / 4K / 6K / 8K)',
+        descUiScale: 'Scale the tab bar, menus, toolbar, icons, and fonts automatically or manually so UI stays crisp across Full HD, 2K/QHD, 4K UHD, 6K, and 8K displays.',
+        optScaleAuto: '🖥️ Automatic (Follow Display DPI - Recommended)',
+        optScale85: '85% (Smaller)',
+        optScale90: '90% (Compact)',
+        optScale100: '100% (FHD / Standard 1x)',
+        optScale110: '110% (Slightly Larger)',
+        optScale125: '125% (2K / QHD)',
+        optScale140: '140% (2K Wide)',
+        optScale150: '150% (2K / 4K)',
+        optScale175: '175% (4K UHD)',
+        optScale200: '200% (4K / 5K - 2x)',
+        optScale250: '250% (4K / 6K)',
+        optScale300: '300% (6K / 8K - 3x)',
+        optScale350: '350% (8K Large)',
+        optScale400: '400% (8K Ultra HiDPI - 4x)',
+        lblVerticalTabsSide: 'Vertical Tabs Panel Position',
+        descVerticalTabsSide: 'Dock the vertical tabs rail on the left or right side of the window.',
+        optVtLeft: '◀️ Left Side (Recommended)',
+        optVtRight: '▶️ Right Side',
+        lblTheme: 'Browser Theme (Dark / Light Mode)',
+        descTheme: 'Select appearance mode for browser, tab bar, and web pages. Shortcut: <code>Ctrl+Shift+L</code> or click 🌙/☀️ on top toolbar.',
+        optThemeSystem: '🖥️ Follow Windows Theme (System)',
+        optThemeDark: '🌙 Dark Mode',
+        optThemeLight: '☀️ Light Mode',
+        lblCompactMode: 'Compact Mode (Compact UI)',
+        descCompactMode: 'Reduce tab strip and toolbar height to give web pages more vertical space.',
+        lblTabSizingMode: 'Automatic Tab Width (Auto Compact Tabs)',
+        descTabSizingMode: 'Choose whether tabs automatically shrink smoothly when many tabs are open, or stay at 128px minimum with scroll buttons.',
+        optTabAutoCompact: '✨ Auto-Compact (Chrome/Edge Style - Recommended)',
+        optTabFixedScroll: '↔️ Fixed 128px Width + Scroll (Firefox Style)',
+        lblVerticalTabs: 'Vertical Tabs in Sidebar',
+        descVerticalTabs: 'Display your open tabs vertically in a collapsible side panel.',
+        lblFontSize: 'Default Web Page Font Size',
+        descFontSize: 'Adjust the default text size for websites that do not specify their own.',
+        optFont12: '12 px (Small)',
+        optFont16: '16 px (Default)',
+        optFont20: '20 px (Large)',
+        optFont24: '24 px (Extra Large)',
+        lblDefaultZoom: 'Default Page Zoom',
+        descDefaultZoom: 'Set the default zoom level for all new tabs and the Ctrl+0 reset shortcut.',
+        lblLanguage: 'Interface Language',
+        descLanguage: 'Choose the language for browser menus, tabs, dialogs, and internal pages.',
+        lblShowBookmarksBar: 'Show Bookmarks Bar',
+        descShowBookmarksBar: 'Display quick access bookmarks bar below address bar. Shortcut: <code>Ctrl+Shift+B</code>.',
+        lblHomepageUrl: 'Homepage (Home Button URL)',
+        descHomepageUrl: 'URL opened when clicking the Home button (🏠 / Alt+Home). Leave blank for the default New Tab.',
+        btnSaveHomepage: 'Save',
+        lblWallpaperUrl: 'Custom New Tab Wallpaper (HTTPS URL / Data Image)',
+        descWallpaperUrl: 'Custom background image URL for the New Tab page (<code>adenix://newtab</code>).',
+        btnSaveWallpaper: 'Save',
+        btnResetWallpaper: 'Reset',
+        groupStartup: '🚀 On Startup',
+        lblContinue: 'Continue where you left off',
+        descContinue: 'Restore your previous session and opened tabs automatically.',
+        lblOpenNewTab: 'Open the New Tab page',
+        descOpenNewTab: 'Always start with a clean Adenix New Tab page.',
+        groupSearch: '🔍 Search Engine',
+        lblDefaultSearch: 'Default search engine used in address bar',
+        descDefaultSearch: 'Used when queries are typed directly into the Omnibox.',
+        groupTranslate: '🌐 Webpage Translation (Google Translate)',
+        lblAutoTranslate: 'Automatically Translate Foreign Webpages',
+        descAutoTranslate: 'Automatically translate foreign web pages into your preferred language when loading finishes. Address bar shortcut: <code>文A</code> or <code>Alt+T</code>.',
+        lblTranslateTarget: 'Target Translation Language',
+        descTranslateTarget: 'Select your preferred language for page-wide text translation.',
+        groupNexa: '⚡ NexaFetch & Downloads (Download Accelerator)',
+        lblNexaIntercept: 'Automatic NexaFetch Interception',
+        descNexaIntercept: 'Handoff downloads to high-speed NexaFetch. If disabled, files are downloaded directly through browser.',
+        lblDlPopupAutoClose: 'Downloads Popup Auto-Collapse',
+        descDlPopupAutoClose: 'Automatically collapse the Downloads popup after a set delay when not hovered so you do not have to close it manually.',
+        optDlClose0: '📌 Disabled (Manual Close)',
+        optDlClose3: '⏱️ 3 seconds',
+        optDlClose5: '⏱️ 5 seconds (Default)',
+        optDlClose10: '⏱️ 10 seconds',
+        optDlClose15: '⏱️ 15 seconds',
+        lblNexaApp: 'NexaFetch Desktop Application',
+        descNexaApp: 'Optional external high-speed multi-connection download accelerator.',
+        btnLaunchNexa: '🚀 Launch NexaFetch',
+        lblNexaPath: 'NexaFetch Executable Location (Portable / Custom)',
+        descNexaPath: 'Locate <code>NexaFetch.exe</code> directly if you are using a portable version or storing it on a custom drive/folder.',
+        btnBrowseNexa: '📁 Browse...',
+        btnResetNexa: '↺ Reset',
+        lblDownloadFolder: 'Download Storage Location (Browser Download Folder)',
+        descDownloadFolder: 'Target folder when files are downloaded directly via browser (when NexaFetch is disabled or bypassed).',
+        btnBrowseDownloadFolder: '📁 Change Folder...',
+        btnResetDownloadFolder: '↺ Reset Default',
+        lblSortByCategory: 'Sort Downloads into Category Folders',
+        descSortByCategory: 'Automatically route Videos, Audio, Documents, Images, Archives, and Programs into their own folders.',
+        hintSortByCategory: 'Leave unset / reset to use automatic subfolders inside the main download directory.',
+        lblScreenshotFolder: 'Full-Page Screenshot Save Folder',
+        descScreenshotFolder: 'Target folder when saving PNG images captured via 📸 Full-Page Screenshot.',
+        btnBrowseScreenshotFolder: '📁 Change Folder...',
+        btnResetScreenshotFolder: '↺ Reset Default',
+        groupShields: '🛡️ Adenix Shields & Security',
+        lblBlockTrackers: 'Trackers & Ads Blocking',
+        descBlockTrackers: 'Block cross-site tracking cookies, trackers, and invasive scripts.',
+        lblTorEnabled: '🧅 Tor Privacy Network (Onion)',
+        descTorEnabled: 'Enable Tor network integration to browse .onion sites and access dedicated Tor mode.',
+        lblTrackingPrevention: 'Cookie Tracking Prevention',
+        descTrackingPrevention: 'Basic mode keeps Google/SSO logins reliable while blocking harmful trackers.',
+        optTpOff: 'Off',
+        optTpBasic: 'Basic (Recommended)',
+        optTpBalanced: 'Balanced',
+        optTpStrict: 'Strict',
+        lblHttpsOnly: 'HTTPS-Only Mode (Automatic Upgrade)',
+        descHttpsOnly: 'Automatically upgrade public HTTP requests to HTTPS before loading pages.',
+        lblClearOnExit: 'Clear Cookies & Cache on Exit',
+        descClearOnExit: 'Automatically clear cookies and disk cache for this profile when closing the window.',
+        lblDohProvider: 'Anti-Block DNS (DNS-over-HTTPS)',
+        descDohProvider: 'Enable encrypted DNS to bypass ISP blocking quickly and securely.',
+        optDohOff: 'Off (System DNS)',
+        optDohAdguard: 'AdGuard DNS (Ad Blocking)',
+        lblImportData: 'Import & Export Browser Data',
+        descImportData: 'Import bookmarks and history locally from other browser profiles, or export your profile data to JSON.',
+        btnImportChrome: '🌐 Import from Chrome',
+        btnImportEdge: '🌊 Import from Edge',
+        btnImportFirefox: '🦊 Import from Firefox',
+        btnExportJson: '📤 Export Profile Data (JSON)',
+        lblQuickCleanData: 'Quick Profile Cookies & Cache Cleanup',
+        descQuickCleanData: 'Immediately purge HTTP cache or site cookies for the currently active profile.',
+        btnQuickClearCache: '🧹 Clear Cache',
+        btnQuickClearCookies: '🍪 Clear Cookies',
+        btnManageProfiles: '👥 Manage Profiles',
+        groupMemory: '⚡ Memory Saver & Performance',
+        lblMemoryTarget: 'Memory Usage Target',
+        descMemoryTarget: 'Keeps memory footprint ultra-low (Target: Low Working Set).',
+        optMemUltra: 'Ultra-Lean Working Set (Max Savings)',
+        optMemBalanced: 'Balanced (Low Memory)',
+        optMemPerf: 'Performance',
+        lblMemoryLimit: 'Hard RAM Ceiling (Memory Limit)',
+        descMemoryLimit: 'Immediately sleep background tabs when total browser RAM (Task Manager) exceeds this limit.',
+        optMemLimOff: 'Automatic (No Hard Limit)',
+        optMemLim256: '256 MB (Ultra Strict)',
+        optMemLim512: '512 MB (Low RAM)',
+        optMemLim768: '768 MB (Balanced)',
+        lblLazyNewTab: 'Lightweight Native New Tab (Lazy Engine)',
+        descLazyNewTab: 'Every empty New Tab (+ / Ctrl+T) and cold startup renders natively via GDI+ with zero extra WebView2 renderer overhead until you open a site.',
+        lblVideoWatchHistory: 'Video Watch History (Resume Playback)',
+        descVideoWatchHistory: 'Locally save the last timestamp of YouTube & HTML5 videos so you can resume after reopening the browser (disabled in Private/Tor/Burn tabs).',
+        lblTabHibernate: 'Automatic Tab Hibernation',
+        descTabHibernate: 'Automatically suspend idle background tabs (2–6 minutes based on RAM in Balanced mode) to save memory.',
+        lblAutoDiscard: 'Automatic Tab Discarding (Auto-Discard)',
+        descAutoDiscard: 'Unload oldest idle background tabs under High/Critical memory pressure (reloads automatically when clicked; pinned, audio, download & realtime tabs are protected).',
+        lblHardwareAccel: 'Use Hardware Acceleration (Intel/AMD/NVIDIA GPU)',
+        descHardwareAccel: 'Use GPU when available; turn off if experiencing blank screens on older graphics drivers (requires restart).',
+        lblRealtimeSites: '⚡ Realtime Mode Websites (Always Active)',
+        descRealtimeSites: 'Websites kept permanently active in the background without reloading when switching tabs.',
+        btnAddRealtimeSite: '+ Add Site',
+        groupAbout: 'ℹ️ About Adenix Browser',
+        aboutDesc: 'Next-Gen Privacy & Ultra-Low Memory Web Browser for Windows',
+        lblCheckUpdate: 'Browser Updates',
+        descCheckUpdate: 'Check for the latest release updates from the Adenix update server.',
+        btnCheckUpdate: '🔄 Check for Updates',
+        lblDev: 'Developer',
+        lblWebsite: 'Official Website',
+        descWebsite: 'Visit the official portal and download updates.',
+        lblLegal: 'Legal & Copyright'
+      }
+    };
+
+    function applySettingsDict(lang, texts) {
+      for (const [id, val] of Object.entries(texts)) {
+        const el = document.getElementById(id);
+        if (el) {
+          if (val.includes('<')) el.innerHTML = val;
+          else el.textContent = val;
+        }
+      }
+      const sel = document.getElementById('languageSelect');
+      if (sel) sel.value = lang;
+      const isIndo = (lang === 'id-ID');
+      const hpInp = document.getElementById('homepageUrlInput');
+      if (hpInp) hpInp.placeholder = isIndo ? 'adenix://newtab atau https://...' : 'adenix://newtab or https://...';
+      const rtInp = document.getElementById('realtimeHostInput');
+      if (rtInp) rtInp.placeholder = isIndo ? 'contoh: chatgpt.com atau localhost:3000' : 'e.g. chatgpt.com or localhost:3000';
+      const ust = document.getElementById('updateStatusText');
+      if (ust && (ust.textContent.startsWith('Versi saat ini:') || ust.textContent.startsWith('Current version:'))) {
+        const verMatch = ust.textContent.match(/v[\d.]+/);
+        const verStr = verMatch ? verMatch[0] : 'v1.3.55';
+        ust.textContent = (isIndo ? 'Versi saat ini: ' : 'Current version: ') + verStr + ' (Official 64-bit)';
+      }
+      if (lastRealtimeData) renderRealtimeSites(lastRealtimeData);
+      renderNexaPath();
+      renderDownloadFolder();
+      renderDownloadCategorySettings();
+      renderScreenshotFolder();
+    }
+
+    function updatePageLanguage(lang) {
+      currentSettingLang = lang || 'id-ID';
+      if (i18nSettings[currentSettingLang]) {
+        applySettingsDict(currentSettingLang, i18nSettings[currentSettingLang]);
+      } else {
+        const curLoc = window.__ADENIX_PAGE_LOCALE__;
+        if (curLoc && curLoc.lang === currentSettingLang && curLoc.settings) {
+          applySettingsDict(currentSettingLang, curLoc.settings);
+        } else {
+          applySettingsDict(currentSettingLang, i18nSettings['en-US']);
+          if (window.AdenixShell && window.AdenixShell.loadPageLocale) {
+            window.AdenixShell.loadPageLocale(currentSettingLang, (loaded) => {
+              if (loaded && loaded.lang === currentSettingLang && loaded.settings) {
+                applySettingsDict(currentSettingLang, loaded.settings);
+              }
+            });
+          }
+        }
+      }
+      if (window.AdenixShell) window.AdenixShell.setLang(currentSettingLang);
+    }
+
+    window.addEventListener('adenix_language_changed', (e) => {
+      if (e && e.detail && e.detail.language) {
+        updatePageLanguage(e.detail.language);
+      }
+    });
+
+    window.__adenix_set_language = function(lang) {
+      updatePageLanguage(lang);
+    };
+
+    function toggleShieldsSettings(el) {
+      el.classList.toggle('active');
+      const isEnabled = el.classList.contains('active');
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setSetting',
+          key: 'shields_enabled',
+          value: isEnabled ? 'true' : 'false'
+        }));
+      }
+    }
+
+    function setStartupMode(mode) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setSetting',
+          key: 'startup_mode',
+          value: mode
+        }));
+      }
+    }
+
+    function setTrackingPrevention(val) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setSetting',
+          key: 'tracking_prevention',
+          value: val
+        }));
+      }
+    }
+
+    function toggleClearOnExit(el) {
+      el.classList.toggle('active');
+      const isEnabled = el.classList.contains('active');
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setSetting',
+          key: 'clear_cookies_on_exit',
+          value: isEnabled ? 'true' : 'false'
+        }));
+      }
+    }
+
+    function setDnsProviderSetting(val) {
+      if (!window.chrome || !window.chrome.webview) return;
+      if (val === '-1') {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setSetting',
+          key: 'secure_dns_enabled',
+          value: 'false'
+        }));
+      } else {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setSetting',
+          key: 'dns_provider',
+          value: val
+        }));
+      }
+    }
+
+    function quickClearData(actionName) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: actionName }));
+      }
+    }
+
+    function setSearchEngine(engine) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setSetting',
+          key: 'search_engine',
+          value: engine
+        }));
+      }
+    }
+
+    function setMemoryTarget(preset) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setSetting',
+          key: 'memory_target',
+          value: preset
+        }));
+      }
+    }
+
+    function setMemoryLimitMb(mb) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setSetting',
+          key: 'memory_limit_mb',
+          value: String(mb || '0')
+        }));
+      }
+    }
+
+    function toggleLazyNewTabSettings(el) {
+      el.classList.toggle('active');
+      const isEnabled = el.classList.contains('active');
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setSetting',
+          key: 'lazy_webview_newtab',
+          value: isEnabled ? 'true' : 'false'
+        }));
+      }
+    }
+
+    function toggleVideoWatchHistorySettings(el) {
+      el.classList.toggle('active');
+      const isEnabled = el.classList.contains('active');
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setSetting',
+          key: 'video_watch_history',
+          value: isEnabled ? 'true' : 'false'
+        }));
+      }
+    }
+
+    function toggleSmartSleepSettings(el) {
+      el.classList.toggle('active');
+      const isEnabled = el.classList.contains('active');
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setSetting',
+          key: 'smart_sleep',
+          value: isEnabled ? 'true' : 'false'
+        }));
+      }
+    }
+
+    function toggleAutoDiscardSettings(el) {
+      el.classList.toggle('active');
+      const isEnabled = el.classList.contains('active');
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setSetting',
+          key: 'auto_discard',
+          value: isEnabled ? 'true' : 'false'
+        }));
+      }
+    }
+
+    function toggleHardwareAccel(el) {
+      el.classList.toggle('active');
+      const isEnabled = el.classList.contains('active');
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setSetting',
+          key: 'hardware_acceleration',
+          value: isEnabled ? 'true' : 'false'
+        }));
+      }
+    }
+
+    let lastRealtimeData = null;
+    function escapeHtmlAttr(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function addRealtimeSite() {
+      const inp = document.getElementById('realtimeHostInput');
+      if (!inp) return;
+      const raw = inp.value.trim();
+      if (!raw) return;
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setRealtimeSite',
+          host: raw,
+          enabled: 'true'
+        }));
+      }
+      inp.value = '';
+    }
+    function toggleRealtimeSite(host, nextEnabled) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'setRealtimeSite',
+          host: host,
+          enabled: nextEnabled ? 'true' : 'false'
+        }));
+      }
+    }
+    function deleteRealtimeSite(host) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'deleteRealtimeSite',
+          host: host
+        }));
+      }
+    }
+    function renderRealtimeSites(data) {
+      lastRealtimeData = data;
+      const box = document.getElementById('realtimeSitesListContainer');
+      if (!box) return;
+      const isIndo = (currentSettingLang !== 'en-US');
+      const items = (data && Array.isArray(data.items)) ? data.items : [];
+      if (items.length === 0) {
+        box.innerHTML = '<div style="font-size:0.84rem; color:var(--text-sub); padding:6px 2px;">' +
+          (isIndo ? 'Belum ada situs tersimpan. Klik kanan Tab → "⚡ Mode Realtime (Tetap Aktif)" atau tambahkan domain di atas.' :
+                    'No saved websites yet. Right-click a Tab → "⚡ Realtime Mode (Keep Awake)" or add a domain above.') +
+          '</div>';
+        return;
+      }
+      box.innerHTML = items.map(item => {
+        const safeHost = escapeHtmlAttr(item.host);
+        const encHost = encodeURIComponent(item.host);
+        const statusBadge = item.enabled
+          ? (isIndo ? '⚡ Aktif Permanen' : '⚡ Always Active')
+          : (isIndo ? '⏸ Nonaktif' : '⏸ Disabled');
+        return '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px; border-radius:8px; border:1px solid var(--input-border); background:var(--input-bg);">' +
+          '<div style="display:flex; flex-direction:column; gap:2px; min-width:0;">' +
+            '<span style="font-weight:600; font-size:0.88rem; overflow:hidden; text-overflow:ellipsis;">' + safeHost + '</span>' +
+            '<span style="font-size:0.76rem; color:var(--text-sub);">' + statusBadge + '</span>' +
+          '</div>' +
+          '<div style="display:flex; align-items:center; gap:8px;">' +
+            '<div class="toggle ' + (item.enabled ? 'active' : '') + '" onclick="toggleRealtimeSite(decodeURIComponent(\'' + encHost + '\'), ' + (!item.enabled ? 'true' : 'false') + ')"></div>' +
+            '<button class="btn" style="padding:5px 10px; font-size:0.78rem;" onclick="deleteRealtimeSite(decodeURIComponent(\'' + encHost + '\'))">🗑️</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function selectUiStyle(style) {
+      document.querySelectorAll('#uiStyleGrid .ui-style-card').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('data-style') === style);
+      });
+      saveStringSetting('ui_style', style);
+    }
+    function selectColorPreset(preset) {
+      document.querySelectorAll('#paletteGrid .palette-chip').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('data-palette') === preset);
+      });
+      saveStringSetting('color_preset', preset);
+    }
+
+    let hasServerThemeSnapshot = false;
+    function applySettingsSnapshot(s) {
+      if (!s) return;
+      hasServerThemeSnapshot = true;
+      if (s.uiStyle) {
+        document.querySelectorAll('#uiStyleGrid .ui-style-card').forEach(el => {
+          el.classList.toggle('active', el.getAttribute('data-style') === s.uiStyle);
+        });
+      }
+      if (s.colorPreset) {
+        document.querySelectorAll('#paletteGrid .palette-chip').forEach(el => {
+          el.classList.toggle('active', el.getAttribute('data-palette') === s.colorPreset);
+        });
+      }
+      const tbSel = document.getElementById('toolbarBadgesSelect');
+      if (tbSel) {
+        tbSel.value = (s.toolbarBadgesPref === 1) ? 'true' : ((s.toolbarBadgesPref === 0) ? 'false' : 'auto');
+      }
+      const scaleSel = document.getElementById('uiScaleSelect');
+      if (scaleSel) {
+        scaleSel.value = s.uiScale || 'auto';
+      }
+      const vtSideSel = document.getElementById('verticalTabsSideSelect');
+      if (vtSideSel) {
+        vtSideSel.value = (s.verticalTabsOnLeft === false) ? 'right' : 'left';
+      }
+      const themeSel = document.getElementById('themeSelect');
+      if (themeSel) {
+        themeSel.value = s.themeMode || s.theme || 'dark';
+      }
+      if (s.theme) {
+        document.documentElement.setAttribute('data-theme', s.theme);
+      }
+      const hpInp = document.getElementById('homepageUrlInput');
+      if (hpInp) hpInp.value = s.homepageUrl || '';
+      const wpInp = document.getElementById('wallpaperUrlInput');
+      if (wpInp) wpInp.value = s.wallpaperUrl || '';
+      const cmpT = document.getElementById('settingsCompactToggle');
+      if (cmpT) cmpT.classList.toggle('active', !!s.compactMode);
+      const tsSel = document.getElementById('tabSizingModeSelect');
+      if (tsSel && s.tabSizingMode) tsSel.value = s.tabSizingMode;
+      const dlCloseSel = document.getElementById('dlAutoCloseSelect');
+      if (dlCloseSel && s.downloadPopupAutoCloseSec !== undefined) dlCloseSel.value = String(s.downloadPopupAutoCloseSec);
+      const vtT = document.getElementById('settingsVerticalTabsToggle');
+      if (vtT) vtT.classList.toggle('active', !!s.verticalTabs);
+      const httpsT = document.getElementById('settingsHttpsOnlyToggle');
+      if (httpsT) httpsT.classList.toggle('active', !!s.httpsOnly);
+      const fsSel = document.getElementById('fontSizeSelect');
+      if (fsSel && s.fontSize) fsSel.value = String(s.fontSize);
+      const dzSel = document.getElementById('defaultZoomSelect');
+      if (dzSel && s.defaultZoom !== undefined) dzSel.value = String(s.defaultZoom);
+      if (s.language) updatePageLanguage(s.language);
+      const bmT = document.getElementById('settingsBookmarksBarToggle');
+      if (bmT) bmT.classList.toggle('active', !!s.bookmarksBar);
+      const shT = document.getElementById('settingsShieldsToggle');
+      if (shT) shT.classList.toggle('active', s.shieldsEnabled !== false);
+      const torT = document.getElementById('toggleTorEnabled');
+      if (torT) torT.classList.toggle('active', !!s.torEnabled);
+      const nexaT = document.getElementById('settingsNexaToggle');
+      if (nexaT) nexaT.classList.toggle('active', s.nexadownEnabled !== false);
+      const sleepT = document.getElementById('settingsSmartSleepToggle');
+      if (sleepT) sleepT.classList.toggle('active', s.smartSleep !== false);
+      const discardT = document.getElementById('settingsAutoDiscardToggle');
+      if (discardT) discardT.classList.toggle('active', s.autoDiscard !== false);
+      const hwT = document.getElementById('settingsHardwareAccelToggle');
+      if (hwT) hwT.classList.toggle('active', s.hardwareAcceleration !== false);
+      const sc = document.getElementById('startupContinue');
+      const sn = document.getElementById('startupNewTab');
+      if (sc && sn) {
+        const cont = (s.startupMode === 'continue');
+        sc.checked = cont;
+        sn.checked = !cont;
+      }
+      const se = document.getElementById('searchEngineSelect');
+      if (se && s.searchEngine) se.value = s.searchEngine;
+      const mt = document.getElementById('memoryTargetSelect');
+      if (mt && s.memoryTarget) mt.value = s.memoryTarget;
+      const ml = document.getElementById('memoryLimitSelect');
+      if (ml && s.memoryLimitMb !== undefined) ml.value = String(s.memoryLimitMb);
+      const lazyT = document.getElementById('settingsLazyNewTabToggle');
+      if (lazyT) lazyT.classList.toggle('active', s.lazyWebViewNewTab !== false);
+      const watchT = document.getElementById('settingsVideoWatchHistoryToggle');
+      if (watchT) watchT.classList.toggle('active', s.videoWatchHistory !== false);
+      const tp = document.getElementById('trackingPreventionSelect');
+      if (tp && s.trackingPrevention !== undefined) tp.value = String(s.trackingPrevention);
+      const coe = document.getElementById('settingsClearOnExitToggle');
+      if (coe) coe.classList.toggle('active', !!s.clearCookiesOnExit);
+      const doh = document.getElementById('dohProviderSelect');
+      if (doh) {
+        doh.value = (s.secureDnsEnabled === false) ? '-1' : String(s.dnsProvider ?? 0);
+      }
+      if (s.version) {
+        const av = document.getElementById('aboutVersionTitle');
+        if (av) av.textContent = 'Adenix Browser v' + s.version;
+        const ust = document.getElementById('updateStatusText');
+        if (ust) ust.textContent = (currentSettingLang === 'en-US' ? 'Current version: v' : 'Versi saat ini: v') + s.version + ' (Official 64-bit)';
+      }
+    }
+
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.addEventListener('message', (event) => {
+        let data = event.data;
+        if (typeof data === 'string') {
+          try { data = JSON.parse(data); } catch(e) {}
+        }
+        if (data && data.type === 'settingsLoaded') {
+          applySettingsSnapshot(data);
+        }
+        if (data && data.type === 'importBrowserDataResult') {
+          const isIndo = (currentSettingLang !== 'en-US');
+          if (data.success) {
+            alert((isIndo ? 'Impor selesai!\nMarkah ditambahkan: ' : 'Import completed!\nBookmarks imported: ') +
+              data.bookmarksImported + (isIndo ? '\nEntri riwayat: ' : '\nHistory entries: ') + data.historyImported);
+          } else {
+            alert((isIndo ? 'Gagal mengimpor data: ' : 'Failed to import data: ') + (data.error || 'Unknown error'));
+          }
+        }
+        if (data && data.type === 'exportProfileDataResult') {
+          const isIndo = (currentSettingLang !== 'en-US');
+          alert(data.success ? (isIndo ? 'Data profil berhasil diekspor ke file JSON.' : 'Profile data exported to JSON.') : (isIndo ? 'Gagal mengekspor data profil.' : 'Failed to export profile data.'));
+        }
+        if (data && data.type === 'quickClearResult') {
+          const isIndo = (currentSettingLang !== 'en-US');
+          const label = data.kind === 'cookies' ? (isIndo ? 'Kuki & data situs' : 'Cookies & site data') : 'Cache';
+          alert(data.success
+            ? (label + (isIndo ? ' profil ini berhasil dibersihkan!' : ' cleared for this profile!'))
+            : (isIndo ? 'Gagal membersihkan data.' : 'Failed to clear data.'));
+        }
+        if (data && data.type === 'nexaDownStateResult') {
+          const t = document.getElementById('settingsNexaToggle');
+          if (t) {
+            if (data.enabled) t.classList.add('active');
+            else t.classList.remove('active');
+          }
+        }
+        if (data && data.type === 'languageStateResult') {
+          updatePageLanguage(data.language || 'id-ID');
+        }
+        if (data && data.type === 'bookmarksBarStateResult') {
+          const t = document.getElementById('settingsBookmarksBarToggle');
+          if (t) {
+            if (data.enabled) t.classList.add('active');
+            else t.classList.remove('active');
+          }
+        }
+        if (data && data.type === 'torEnabledStateResult') {
+          const t = document.getElementById('toggleTorEnabled');
+          if (t) {
+            if (data.enabled) t.classList.add('active');
+            else t.classList.remove('active');
+          }
+        }
+        if (data && data.type === 'realtimeSitesList') {
+          renderRealtimeSites(data);
+        }
+      });
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'getSettings' }));
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'getNexaDownState' }));
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'getTorEnabledState' }));
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'getLanguage' }));
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'getTranslateSettings' }));
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'getNexaFetchPath' }));
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'getDownloadFolderPath' }));
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'getDownloadCategorySettings' }));
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'getScreenshotFolderPath' }));
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'getBookmarksBarState' }));
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'getRealtimeSites' }));
+    }
+
+    // Apply fallback OS theme only if host settings snapshot hasn't set an explicit theme yet
+    if (!hasServerThemeSnapshot && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      const sel = document.getElementById('themeSelect');
+      if (sel && !sel.value) sel.value = 'light';
+      if (!document.documentElement.getAttribute('data-theme')) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    }
+  </script>
+  <script src="adenix-shell.js"></script>
+</body>
+</html>

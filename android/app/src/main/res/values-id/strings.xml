@@ -1,0 +1,200 @@
+<resources>
+    <string name="app_name">Adenix Browser</string>
+
+    <!-- Navigasi & Omnibox -->
+    <string name="search_hint">Ketik URL atau cari di Google…</string>
+    <string name="search_tabs_hint">Telusuri tab Anda…</string>
+    <string name="tab_normal">Tab Normal</string>
+    <string name="tab_private">Tab Privat 🎭</string>
+    <string name="tab_close_label">Tutup</string>
+    <string name="new_tab">Tab Baru</string>
+    <string name="new_private_tab">Tab Samaran Baru</string>
+    <string name="clean_incognito_tab">Incognito Bersih</string>
+    <string name="menu_profiles">Profil Browser</string>
+    <string name="profiles_title">Profil Browser</string>
+    <string name="search_bookmarks_hint">Cari markah…</string>
+    <string name="tabs">Tab</string>
+    <string name="close_tab">Tutup Tab</string>
+    <string name="close_all_tabs">Tutup Semua Tab</string>
+    <string name="close_other_tabs">Tutup Tab Lainnya</string>
+    <string name="empty_tabs_hint">Tidak ada tab terbuka</string>
+    <string name="swipe_to_close_hint">Geser kartu ke kiri atau kanan untuk menutup</string>
+    <string name="destroy_site_data">Musnahkan Data Situs</string>
+
+    <!-- Item Menu Peramban -->
+    <string name="menu_back">Kembali</string>
+    <string name="menu_forward">Maju</string>
+    <string name="menu_bookmark">Tandai Halaman</string>
+    <string name="menu_downloads">Unduhan</string>
+    <string name="menu_refresh">Muat Ulang</string>
+    <string name="menu_history">Histori</string>
+    <string name="menu_video_history">Riwayat Tontonan</string>
+    <string name="menu_clear_data">Hapus Data Penjelajahan</string>
+    <string name="menu_clean_player">Putar Video Bebas Iklan</string>
+    <string name="menu_share">Bagikan…</string>
+    <string name="menu_find_in_page">Cari di Halaman</string>
+    <string name="menu_bg_playback">Putar di Latar Belakang</string>
+    <string name="menu_open_new_tab">Buka di Tab Baru</string>
+    <string name="menu_desktop_site">Situs Desktop</string>
+    <string name="menu_settings">Setelan</string>
+    <string name="menu_help_feedback">Bantuan &amp; Masukan</string>
+
+    <!-- Dialog -->
+    <string name="history">Riwayat</string>
+    <string name="downloads">Unduhan</string>
+    <string name="bookmarks">Markah</string>
+    <string name="history_title">Riwayat Penjelajahan</string>
+    <string name="video_history_title">Riwayat Tontonan Video</string>
+    <string name="bookmarks_title">Daftar Markah (Bookmarks)</string>
+    <string name="downloads_title">Riwayat Unduhan</string>
+    <string name="clear_all">Hapus Semua</string>
+    <string name="search_history_hint">Cari riwayat…</string>
+    <string name="search_downloads_hint">Cari berkas unduhan…</string>
+    <string name="search_video_history_hint">Cari judul video atau situs…</string>
+    <string name="empty_history">Belum ada riwayat penjelajahan</string>
+    <string name="empty_video_history">Belum ada rekaman riwayat tontonan</string>
+    <string name="empty_bookmarks">Belum ada markah tersimpan</string>
+    <string name="empty_downloads">Belum ada berkas unduhan</string>
+
+    <!-- Shields & Anti-Blokir -->
+    <string name="anti_block_title">Buka Blokir (Anti-Blokir)</string>
+    <string name="anti_block_desc">Bypass pemblokiran ISP menggunakan DNS over HTTPS (DoH) terenkripsi</string>
+    <string name="anti_block_status_on">Anti-Blokir: AKTIF</string>
+    <string name="anti_block_status_off">Anti-Blokir: NONAKTIF</string>
+    <string name="shields_title">Adenix Shields</string>
+    <string name="shields_desc">Blokir iklan pop-up dan pelacak pelindung privasi</string>
+    <string name="shields_blocked_count">%d Iklan &amp; Pelacak Diblokir</string>
+    <string name="doh_provider">Penyedia DoH</string>
+    <string name="desktop_site">Tampilan Situs Desktop</string>
+
+    <!-- Pengaturan -->
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_language_title">🌐 Bahasa / Language</string>
+    <string name="settings_language_desc">Pilih bahasa tampilan (Bahasa Indonesia atau English)</string>
+    <string name="lang_en">English (Default)</string>
+    <string name="lang_id">Bahasa Indonesia</string>
+    <string name="bg_playback_title">🎵 Putar di Latar Belakang (Background Playback)</string>
+    <string name="bg_playback_desc">Izinkan video &amp; audio (seperti YouTube) tetap berputar saat aplikasi diminimalkan atau layar dimatikan.</string>
+    <string name="bg_playback_switch">Putar Media di Latar Belakang</string>
+    <string name="open_new_tab_title">🗂️ Buka Tautan di Tab Baru</string>
+    <string name="open_new_tab_desc">Buka tautan secara otomatis di tab baru saat diklik.</string>
+    <string name="open_new_tab_switch">Selalu Buka Tautan di Tab Baru</string>
+    <string name="floating_video_title">🎬 Tombol Melayang Video (Putar &amp; Unduh)</string>
+    <string name="floating_video_desc">Tombol apung dapat digeser bebas ke mana saja di layar. Atur saklar terpisah di bawah ini untuk menampilkan tombol putar atau unduh sesuai kebutuhan Anda.</string>
+    <string name="floating_play_switch">Tombol Putar Video (Clean Player)</string>
+    <string name="floating_play_desc">Membuka video dari situs mana pun langsung ke Pemutar Bersih Adenix.</string>
+    <string name="floating_dl_switch">Tombol Unduh Video (Downloader)</string>
+    <string name="floating_dl_desc">Menampilkan tombol unduh langsung pada halaman beraliran media.</string>
+    <string name="download_folder_title">📁 Folder Penyimpanan Unduhan</string>
+    <string name="download_folder_desc">Pilih folder penyimpanan di memori HP Anda untuk berkas unduhan.</string>
+    <string name="choose_folder_btn">Pilih Folder Unduhan</string>
+    <string name="reset_folder_btn">Reset ke Folder Download Bawaan</string>
+    <string name="privacy_dns_title">🛡️ Privasi &amp; Manajemen DNS</string>
+    <string name="privacy_dns_desc">Kelola DNS-over-HTTPS (DoH) terenkripsi dan Custom DNS untuk kecepatan dan privasi browsing Anda.</string>
+    <string name="save_custom_dns">Simpan Custom DNS</string>
+    <string name="check_update_title">🔄 Pembaruan Aplikasi (Auto-Update)</string>
+    <string name="check_update_desc">Periksa rilis dan perbaikan terbaru Adenix Browser secara langsung.</string>
+    <string name="check_update_btn">Periksa Pembaruan Sekarang</string>
+    <string name="clear_data">Bersihkan Data Menjelajah</string>
+    <string name="clear_data_desc">Hapus cache, cookies, riwayat browsing, dan data form untuk mempercepat performa dan menjaga privasi.</string>
+    <string name="clear_data_btn">Hapus Cache &amp; Cookies Sekarang</string>
+    <string name="btn_play_player">Putar Player</string>
+    <string name="btn_download">Unduh</string>
+    <string name="about_title">Tentang Adenix Browser</string>
+    <string name="about_desc">Adenix Browser Mobile v1.3.5 (Official Release)\n\nPengembang: Adenix\nSitus Web Resmi: https://adenix.biz.id\n\nBrowser Cepat, Irit RAM, Bebas Iklan &amp; Anti-Blokir untuk Android dengan fitur Pemutar Latar Belakang dan Pembaruan Otomatis.\n\n© 2026 Adenix (https://adenix.biz.id)</string>
+
+    <!-- NewTab & Statistik -->
+    <string name="privacy_status">Status Privasi</string>
+    <string name="trackers_blocked">Pelacak &amp; Iklan Diblokir</string>
+    <string name="bandwidth_saved">Perkiraan Data Dihemat</string>
+    <string name="time_saved">Est. Penghematan Waktu</string>
+
+    <!-- Pengaturan Lokalisasi Tambahan -->
+    <string name="folder_default_desc">Folder Standar: Unduhan (Downloads)</string>
+    <string name="folder_custom_desc">Folder Khusus: %s</string>
+    <string name="shields_setting_title">🛡️ Adenix Shields (Bebas Iklan &amp; Pelacak)</string>
+    <string name="shields_setting_desc">Fitur utama untuk memblokir total iklan video YouTube, popup pengalihan, banner judi/sponsor, dan pelacak internet demi penjelajahan yang cepat dan bersih.</string>
+    <string name="shields_switch_text">Aktifkan Adenix Shields (Adblocker)</string>
+    <string name="anti_block_title_setting">🛡️ Fitur Buka Blokir (Anti-Blokir)</string>
+    <string name="anti_block_switch">Aktifkan Buka Blokir</string>
+    <string name="dns_provider_label">Penyedia DNS (DoH &amp; IP Resolver):</string>
+    <string name="custom_dns_primary_hint">Misal: 8.8.8.8</string>
+    <string name="custom_dns_secondary_hint">Misal: 8.8.4.4</string>
+    <string name="custom_dns_doh_hint">Misal: https://dns.google/dns-query</string>
+    <string name="save_custom_dns_btn">💾 Terapkan DNS Kustom</string>
+    <string name="btn_check_update_now">Periksa Pembaruan Sekarang</string>
+    <string name="clear_cache_cookies_btn">Bersihkan Cache &amp; Kuki</string>
+    <string name="developer_about_title">ℹ️ Informasi Pengembang &amp; Aplikasi</string>
+    <string name="developer_name_text">Pengembang: Adenix</string>
+    <string name="official_website_label">Situs Web Resmi: </string>
+
+    <!-- Lokalisasi Markah (Bookmarks) -->
+    <string name="empty_bookmarks_detail">Belum ada markah tersimpan.\nKetuk ikon bintang pada bilah alamat untuk menandai halaman web.</string>
+    <string name="empty_bookmarks_no_match">Tidak ada markah yang cocok dengan \"%s\".</string>
+    <string name="bookmark_deleted">Markah dihapus</string>
+    <string name="bookmarks_clear_title">Hapus Semua Markah?</string>
+    <string name="bookmarks_clear_msg">Yakin ingin menghapus seluruh daftar markah tersimpan?</string>
+    <string name="bookmarks_clear_confirm">Hapus</string>
+    <string name="bookmarks_cleared">Seluruh markah dihapus</string>
+
+    <!-- Privasi & Incognito Bersih -->
+    <string name="clean_incognito_hint">Incognito Bersih • Cookie &amp; cache terisolasi…</string>
+    <string name="private_mode_hint">Mode Privat • Cari di Google atau ketik URL…</string>
+    <string name="clean_incognito_activated">🧼 Incognito Bersih Aktif (Cookie &amp; cache terisolasi)</string>
+    <string name="clean_incognito_new_tab_toast">Tab Incognito Bersih baru dibuka</string>
+    <string name="clean_incognito_cleared_toast">Cookie &amp; cache Incognito Bersih telah dibersihkan!</string>
+    <string name="ctx_open_clean_incognito">🧼 Buka di Incognito Bersih</string>
+
+    <!-- Profil Browser & Kunci Password -->
+    <string name="default_profile_name">Utama</string>
+    <string name="profiles_desc">Setiap profil memiliki cookie, cache, markah, riwayat, unduhan, tab &amp; pengaturan terpisah, serta dapat dikunci dengan password.</string>
+    <string name="create_profile_btn">+ Buat Profil</string>
+    <string name="lock_active_profile_now">🔒 Kunci Profil Aktif Sekarang</string>
+    <string name="profile_status_active_locked">Profil aktif • Dilindungi password</string>
+    <string name="profile_status_active">Profil aktif saat ini</string>
+    <string name="profile_status_locked">Terkunci • Ketuk untuk buka dengan password</string>
+    <string name="profile_status_switch">Ketuk untuk beralih ke profil ini</string>
+    <string name="profile_create_title">Buat Profil Baru</string>
+    <string name="profile_name_hint">Nama profil (mis. Kerja, Pribadi)</string>
+    <string name="profile_password_optional_hint">Password kunci (opsional)</string>
+    <string name="profile_name_required">Nama profil wajib diisi</string>
+    <string name="profile_created_title">Profil Dibuat</string>
+    <string name="profile_created_msg">Profil \"%s\" siap digunakan. Beralih sekarang?</string>
+    <string name="profile_switch_now">Beralih Sekarang</string>
+    <string name="profile_later">Nanti</string>
+    <string name="profile_save">Simpan</string>
+    <string name="profile_cancel">Batal</string>
+    <string name="profile_close">Tutup</string>
+    <string name="profile_unlock_btn">Buka Kunci</string>
+    <string name="profile_switch_btn">Ganti Profil</string>
+    <string name="profile_unlock_msg">Profil ini dilindungi password. Masukkan password untuk membuka.</string>
+    <string name="profile_verify_btn">Verifikasi</string>
+    <string name="profile_enter_password_hint">Masukkan password</string>
+    <string name="profile_wrong_password">Password salah</string>
+    <string name="profile_switch_unlock_title">🔒 Buka %s</string>
+    <string name="profile_switch_unlock_msg">Masukkan password untuk beralih ke profil ini.</string>
+    <string name="profile_opt_switch">🔄 Beralih ke Profil Ini</string>
+    <string name="profile_opt_change_pwd">🔑 Ubah / Hapus Password</string>
+    <string name="profile_opt_set_pwd">🔒 Atur Password Kunci</string>
+    <string name="profile_opt_rename">✏️ Ubah Nama Profil</string>
+    <string name="profile_opt_delete">🗑️ Hapus Profil</string>
+    <string name="profile_verify_old_pwd_title">Verifikasi Password Lama</string>
+    <string name="profile_verify_old_pwd_msg">Masukkan password saat ini untuk mengubah atau menghapus kunci.</string>
+    <string name="profile_delete_title">Hapus Profil?</string>
+    <string name="profile_delete_msg">Semua cookie, cache, markah, riwayat &amp; tab di profil \"%s\" akan dihapus permanen.</string>
+    <string name="profile_deleted_toast">Profil \"%s\" dihapus</string>
+    <string name="profile_delete_verify_title">Verifikasi Hapus Profil</string>
+    <string name="profile_delete_verify_msg">Masukkan password profil sebelum menghapus.</string>
+    <string name="profile_pwd_change_title">Ubah Password Profil</string>
+    <string name="profile_pwd_set_title">Atur Password Profil</string>
+    <string name="profile_pwd_new_hint">Password baru</string>
+    <string name="profile_pwd_confirm_hint">Konfirmasi password baru</string>
+    <string name="profile_pwd_remove_btn">Hapus Kunci</string>
+    <string name="profile_pwd_removed_toast">Kunci password profil dihapus</string>
+    <string name="profile_pwd_min_len">Minimal 3 karakter</string>
+    <string name="profile_pwd_mismatch">Password tidak sama</string>
+    <string name="profile_pwd_saved_toast">🔒 Password profil berhasil disimpan</string>
+    <string name="profile_rename_title">Ubah Nama Profil</string>
+    <string name="menu_reader_mode">Mode Baca Artikel (Bebas Iklan)</string>
+    <string name="menu_translate_page">Terjemahkan Halaman</string>
+</resources>

@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>NexaFetch — Extension Studio &amp; Settings</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { overflow-x: hidden; }
+        :root {
+            --bg: #070b14;
+            --panel: rgba(15, 23, 42, 0.78);
+            --panel-alt: rgba(20, 30, 52, 0.85);
+            --border: rgba(148, 163, 184, 0.14);
+            --cyan: #22d3ee;
+            --indigo: #818cf8;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --green: #34d399;
+            --rose: #fb7185;
+            --amber: #fbbf24;
+        }
+        body {
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+            background: radial-gradient(circle at 15% 10%, rgba(34, 211, 238, 0.1), transparent 40%),
+                        radial-gradient(circle at 85% 90%, rgba(99, 102, 241, 0.12), transparent 45%),
+                        var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+        .shell {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 28px 20px 48px;
+        }
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding: 18px 22px;
+            border-radius: 16px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(14px);
+            margin-bottom: 22px;
+        }
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .brand-wrap img {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.28);
+        }
+        .brand-wrap h1 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        .brand-wrap h1 .accent { color: var(--cyan); }
+        .brand-sub {
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .save-pill {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(52, 211, 153, 0.12);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            color: var(--green);
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+        .save-pill.visible { opacity: 1; }
+        .conn-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--border);
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #64748b;
+        }
+        .dot.online { background: var(--green); box-shadow: 0 0 8px rgba(52, 211, 153, 0.7); }
+        .dot.native { background: var(--amber); box-shadow: 0 0 8px rgba(251, 191, 36, 0.65); }
+        .dot.offline { background: var(--rose); }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        @media (max-width: 760px) {
+            .layout { grid-template-columns: 1fr; }
+        }
+        .sidebar {
+            position: sticky;
+            top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 12px;
+            border-radius: 14px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--muted);
+            font-size: 0.84rem;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.16s;
+        }
+        .nav-item:hover {
+            color: var(--text);
+            background: rgba(148, 163, 184, 0.08);
+        }
+        .nav-item.active {
+            color: var(--cyan);
+            background: rgba(34, 211, 238, 0.1);
+            border-color: rgba(34, 211, 238, 0.28);
+        }
+        .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+        .content {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .section-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 22px;
+            backdrop-filter: blur(12px);
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .section-desc {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+        }
+        .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .setting-row:first-of-type { padding-top: 4px; }
+        .setting-col {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+        }
+        .setting-col:last-child { border-bottom: none; padding-bottom: 0; }
+        .setting-label {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .setting-hint {
+            font-size: 0.76rem;
+            color: var(--muted);
+            margin-top: 2px;
+            max-width: 540px;
+        }
+
+        /* Toggle Switch */
+        .switch {
+            position: relative;
+            width: 42px;
+            height: 24px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            inset: 0;
+            border-radius: 999px;
+            background: rgba(71, 85, 105, 0.65);
+            transition: background 0.2s;
+        }
+        .slider::before {
+            content: "";
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 3px;
+            top: 3px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            transition: transform 0.2s;
+        }
+        .switch input:checked + .slider {
+            background: linear-gradient(135deg, #06b6d4, #6366f1);
+        }
+        .switch input:checked + .slider::before {
+            transform: translateX(18px);
+            background: #ffffff;
+        }
+
+        /* Extension Chips */
+        .chips-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(9, 14, 26, 0.85);
+            border: 1px solid var(--border);
+            min-height: 54px;
+        }
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 7px;
+            background: rgba(34, 211, 238, 0.12);
+            border: 1px solid rgba(34, 211, 238, 0.28);
+            color: #67e8f9;
+            font-size: 0.76rem;
+            font-weight: 600;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+        .chip-remove {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .chip-remove:hover { color: var(--rose); }
+        .chip-input-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        /* Inputs & Controls */
+        .input, .select, .textarea {
+            background: rgba(9, 14, 26, 0.9);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--text);
+            font-size: 0.83rem;
+            padding: 8px 11px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .input:focus, .select:focus, .textarea:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.15);
+        }
+        .textarea {
+            width: 100%;
+            min-height: 92px;
+            resize: vertical;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.78rem;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: rgba(30, 41, 59, 0.8);
+            color: var(--text);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.16s;
+        }
+        .btn:hover {
+            border-color: rgba(34, 211, 238, 0.45);
+            background: rgba(30, 41, 59, 1);
+        }
+        .btn-primary {
+            border: none;
+            background: linear-gradient(135deg, #06b6d4, #6366f1);
+            color: #ffffff;
+        }
+        .btn-primary:hover { filter: brightness(1.08); }
+        .btn-sm { padding: 5px 10px; font-size: 0.74rem; }
+        .btn-danger {
+            border-color: rgba(251, 113, 133, 0.35);
+            color: var(--rose);
+            background: rgba(251, 113, 133, 0.08);
+        }
+        .btn-danger:hover {
+            background: rgba(251, 113, 133, 0.18);
+            border-color: rgba(251, 113, 133, 0.6);
+        }
+
+        .diag-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        @media (max-width: 600px) {
+            .diag-grid { grid-template-columns: 1fr; }
+        }
+        .diag-box {
+            padding: 12px 14px;
+            border-radius: 11px;
+            background: rgba(9, 14, 26, 0.8);
+            border: 1px solid var(--border);
+        }
+        .diag-label {
+            font-size: 0.72rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .diag-val {
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+        .diag-val.ok { color: var(--green); }
+        .diag-val.warn { color: var(--amber); }
+        .diag-val.err { color: var(--rose); }
+
+        .inline-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .info-banner {
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(34, 211, 238, 0.07);
+            border: 1px solid rgba(34, 211, 238, 0.2);
+            font-size: 0.76rem;
+            color: #cbd5e1;
+        }
+        .back-btn {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: rgba(30, 41, 59, 0.85);
+            color: var(--cyan);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        body.embedded-mode .back-btn { display: inline-flex; }
+        body.embedded-mode .shell { padding: 10px 10px 24px; }
+        body.embedded-mode .topbar { padding: 10px 12px; margin-bottom: 10px; gap: 8px; }
+        body.embedded-mode .brand-wrap img { width: 28px; height: 28px; }
+        body.embedded-mode .brand-wrap h1 { font-size: 0.96rem; }
+        body.embedded-mode .brand-sub { display: none; }
+        @media (max-width: 560px) {
+            .shell { padding: 12px 10px 28px; }
+            .topbar { padding: 12px 14px; margin-bottom: 12px; }
+            .brand-wrap h1 { font-size: 1rem; }
+            .sidebar {
+                position: static;
+                flex-direction: row;
+                overflow-x: auto;
+                padding: 6px;
+                gap: 4px;
+            }
+            .nav-item {
+                padding: 7px 10px;
+                font-size: 0.74rem;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+            .section-card { padding: 14px 12px; border-radius: 12px; }
+            .setting-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .input, .select { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <div class="topbar">
+            <div class="brand-wrap">
+                <img src="icons/icon-128.png" alt="NexaFetch"/>
+                <div>
+                    <h1>Nexa<span class="accent">Fetch</span> Extension Studio</h1>
+                    <div class="brand-sub">Unified browser capture, media sniffer, privacy rules &amp; host diagnostics</div>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button type="button" class="back-btn" id="btn-back-popup">&larr; Back</button>
+                <span class="save-pill" id="save-pill">Saved</span>
+                <div class="conn-badge" id="top-conn-badge">
+                    <span class="dot" id="top-dot"></span>
+                    <span id="top-conn-text">Checking...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="layout">
+            <nav class="sidebar" id="sidebar-nav">
+                <button type="button" class="nav-item active" data-target="sec-capture">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Capture Rules</span>
+                </button>
+                <button type="button" class="nav-item" data-target="sec-filters">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span>Filters &amp; Privacy</span>
+                </button>
+                <button type="button" class="nav-item" data-target="sec-sniffer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                    <span>Sniffer &amp; Menu</span>
+                </button>
+                <button type="button" class="nav-item" data-target="sec-silent">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    <span>Silent Automation</span>
+                </button>
+                <button type="button" class="nav-item" data-target="sec-connection">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                    <span>Connection &amp; Backup</span>
+                </button>
+            </nav>
+
+            <main class="content">
+                <!-- Capture Rules -->
+                <section class="section-card" id="sec-capture">
+                    <div class="section-header">
+                        <div>
+                            <div class="section-title">Capture &amp; Interception Rules</div>
+                            <div class="section-desc">Control which file downloads are intercepted automatically by NexaFetch</div>
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label">Auto Capture Links</div>
+                            <div class="setting-hint">Automatically capture matching download links and browser file downloads into NexaFetch.</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="opt-auto-capture"/>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-col">
+                        <div class="setting-label">Captured File Extensions</div>
+                        <div class="setting-hint">Links pointing to these file extensions will be intercepted on click. Add an extension and press Enter.</div>
+                        <div class="chips-box" id="ext-chips"></div>
+                        <div class="chip-input-row">
+                            <input type="text" id="ext-input" class="input" placeholder="e.g. mkv, dmg, torrent" style="width: 200px;"/>
+                            <button type="button" class="btn btn-sm btn-primary" id="btn-add-ext">Add</button>
+                            <button type="button" class="btn btn-sm" id="btn-preset-video">+ Video</button>
+                            <button type="button" class="btn btn-sm" id="btn-preset-archive">+ Archives</button>
+                            <button type="button" class="btn btn-sm" id="btn-reset-ext">Reset Defaults</button>
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label">Minimum File Size (KB)</div>
+                            <div class="setting-hint">Files smaller than this threshold stay in the browser downloader (when file size is known).</div>
+                        </div>
+                        <div class="inline-group">
+                            <select id="opt-size-preset" class="select">
+                                <option value="0">No limit (0 KB)</option>
+                                <option value="100">100 KB</option>
+                                <option value="512">512 KB</option>
+                                <option value="1024">1 MB (1024 KB)</option>
+                                <option value="5120">5 MB (5120 KB)</option>
+                                <option value="10240">10 MB (10240 KB)</option>
+                                <option value="custom">Custom</option>
+                            </select>
+                            <input type="number" id="opt-size-custom" class="input" min="0" style="width: 100px;" placeholder="KB"/>
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label">Bypass Shortcut Key</div>
+                            <div class="setting-hint">Hold this modifier key while clicking a download link to temporarily use the browser's built-in downloader.</div>
+                        </div>
+                        <select id="opt-bypass-mod" class="select">
+                            <option value="alt">Alt (Recommended)</option>
+                            <option value="ctrl">Ctrl</option>
+                            <option value="shift">Shift</option>
+                            <option value="none">Disabled (None)</option>
+                        </select>
+                    </div>
+                </section>
+
+                <!-- Filters & Privacy -->
+                <section class="section-card" id="sec-filters">
+                    <div class="section-header">
+                        <div>
+                            <div class="section-title">Site Filters &amp; Privacy</div>
+                            <div class="section-desc">Exclude sensitive URLs and control whether session cookies are forwarded</div>
+                        </div>
+                    </div>
+
+                    <div class="setting-col">
+                        <div class="setting-label">Ignored URL Patterns</div>
+                        <div class="setting-hint">URLs matching these patterns will never be intercepted (one pattern per line, wildcard <code>*</code> supported).</div>
+                        <textarea id="opt-ignored-urls" class="textarea" placeholder="*://*.example.com/*&#10;*.internal.local/*"></textarea>
+                        <div class="inline-group">
+                            <button type="button" class="btn btn-sm" data-add-ignore="*://localhost/*">+ localhost</button>
+                            <button type="button" class="btn btn-sm" data-add-ignore="*://127.0.0.1/*">+ 127.0.0.1</button>
+                            <button type="button" class="btn btn-sm" data-add-ignore="*://*.go.id/*">+ *.go.id</button>
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label">Send Browser Cookies</div>
+                            <div class="setting-hint">Attach domain-scoped cookies (including HttpOnly) so authenticated downloads succeed. Turn off in untrusted environments.</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="opt-send-cookies"/>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="info-banner">
+                        <strong>Built-in Auth &amp; POST Protection:</strong> NexaFetch automatically leaves browser-bound sessions (Google Accounts/Drive/Docs, WhatsApp Web, Telegram Web, ChatGPT, Claude, .onion, and POST form exports like phpMyAdmin/cPanel) to the browser natively.
+                    </div>
+                </section>
+
+                <!-- Sniffer & Context Menu -->
+                <section class="section-card" id="sec-sniffer">
+                    <div class="section-header">
+                        <div>
+                            <div class="section-title">In-Page Media Sniffer &amp; Context Menu</div>
+                            <div class="section-desc">Configure the floating download pill and browser right-click menu</div>
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label">Show Floating Media Badge</div>
+                            <div class="setting-hint">Display the draggable "Download With NexaFetch" overlay when videos or downloadable files are detected on a page.</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="opt-show-badge"/>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label">Enable YouTube HD / Premium Sniffer</div>
+                            <div class="setting-hint">Show quick YouTube video/audio detection on YouTube Watch, Shorts, and Live pages.</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="opt-yt-sniffer"/>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label">Add to Context Menu</div>
+                            <div class="setting-hint">Show "Download with NexaFetch" when right-clicking links, media, or pages.</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="opt-context-menu"/>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </section>
+
+                <!-- Silent Automation -->
+                <section class="section-card" id="sec-silent">
+                    <div class="section-header">
+                        <div>
+                            <div class="section-title">Silent Mode &amp; Queue Automation</div>
+                            <div class="section-desc">Bypass confirmation prompts for rapid batch downloading</div>
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label">Add Downloads Silently</div>
+                            <div class="setting-hint">Enqueue captured downloads directly into NexaFetch without opening the "New Download" dialog window.</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="opt-add-silent"/>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label">Start Download Immediately</div>
+                            <div class="setting-hint">When silent mode is enabled, start downloading right away instead of adding in paused/queued state.</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="opt-start-silent"/>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </section>
+
+                <!-- Connection & Backup -->
+                <section class="section-card" id="sec-connection">
+                    <div class="section-header">
+                        <div>
+                            <div class="section-title">Connection Diagnostics &amp; Backup</div>
+                            <div class="section-desc">Verify Desktop Loopback API, Native Messaging Host, or export your rules</div>
+                        </div>
+                    </div>
+
+                    <div class="diag-grid">
+                        <div class="diag-box">
+                            <div class="diag-label">Desktop App Loopback</div>
+                            <div class="diag-val" id="diag-desktop">Checking...</div>
+                        </div>
+                        <div class="diag-box">
+                            <div class="diag-label">Native Messaging Host</div>
+                            <div class="diag-val" id="diag-native">Checking...</div>
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label">Desktop Loopback Port</div>
+                            <div class="setting-hint">Default NexaFetch port is <code>41789</code>. Must match the running NexaFetch desktop app.</div>
+                        </div>
+                        <div class="inline-group">
+                            <input type="number" id="opt-port" class="input" min="1024" max="65535" style="width: 110px;"/>
+                            <button type="button" class="btn btn-primary" id="btn-test-conn">Test Connection</button>
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label">Backup &amp; Reset</div>
+                            <div class="setting-hint">Export your extension rules to JSON or restore all default settings.</div>
+                        </div>
+                        <div class="inline-group">
+                            <button type="button" class="btn" id="btn-export-settings">Export JSON</button>
+                            <button type="button" class="btn" id="btn-import-settings">Import JSON</button>
+                            <input type="file" id="import-file-input" accept="application/json" style="display: none;"/>
+                            <button type="button" class="btn btn-danger" id="btn-reset-all">Reset All</button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="options.js"></script>
+</body>
+</html>

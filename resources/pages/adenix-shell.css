@@ -1,0 +1,248 @@
+/* Adenix Internal Pages Unified Navigation Shell */
+:root {
+  --shell-aside-w: 252px;
+  --shell-bg: #1e222d;
+  --shell-aside-bg: #1b1f29;
+  --shell-aside-border: #2a303f;
+  --shell-card-bg: #252a37;
+  --shell-card-border: #323848;
+  --shell-text: #e2e6ee;
+  --shell-text-sub: #949eb2;
+  --shell-nav-hover: #272d3b;
+  --shell-nav-active-bg: rgba(108, 154, 239, 0.13);
+  --shell-nav-active-color: #8cb4f5;
+  --shell-accent: #6c9aef;
+  --shell-border: #2c3242;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --shell-bg: #f3f5f8;
+    --shell-aside-bg: #eceff4;
+    --shell-aside-border: #dce2ea;
+    --shell-card-bg: #fafbfc;
+    --shell-card-border: #dce2ea;
+    --shell-text: #232936;
+    --shell-text-sub: #5c677a;
+    --shell-nav-hover: #e2e7f0;
+    --shell-nav-active-bg: rgba(61, 107, 197, 0.11);
+    --shell-nav-active-color: #2f5ab0;
+    --shell-accent: #3d6bc5;
+    --shell-border: #dfe4ec;
+  }
+}
+
+[data-theme="light"] {
+  --shell-bg: #f3f5f8;
+  --shell-aside-bg: #eceff4;
+  --shell-aside-border: #dce2ea;
+  --shell-card-bg: #fafbfc;
+  --shell-card-border: #dce2ea;
+  --shell-text: #232936;
+  --shell-text-sub: #5c677a;
+  --shell-nav-hover: #e2e7f0;
+  --shell-nav-active-bg: rgba(61, 107, 197, 0.11);
+  --shell-nav-active-color: #2f5ab0;
+  --shell-accent: #3d6bc5;
+  --shell-border: #dfe4ec;
+}
+
+[data-theme="dark"] {
+  --shell-bg: #1e222d;
+  --shell-aside-bg: #1b1f29;
+  --shell-aside-border: #2a303f;
+  --shell-card-bg: #252a37;
+  --shell-card-border: #323848;
+  --shell-text: #e2e6ee;
+  --shell-text-sub: #949eb2;
+  --shell-nav-hover: #272d3b;
+  --shell-nav-active-bg: rgba(108, 154, 239, 0.13);
+  --shell-nav-active-color: #8cb4f5;
+  --shell-accent: #6c9aef;
+  --shell-border: #2c3242;
+}
+
+body.adenix-has-shell,
+body.adenix-with-shell {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-height: 100vh !important;
+  background: var(--shell-bg) !important;
+  color: var(--shell-text) !important;
+  overflow-x: hidden;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+aside.adenix-sidebar {
+  width: var(--shell-aside-w);
+  min-width: var(--shell-aside-w);
+  max-width: var(--shell-aside-w);
+  background: var(--shell-aside-bg);
+  border-right: 1px solid var(--shell-aside-border);
+  padding: 1.35rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 20;
+  box-sizing: border-box;
+  font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.adenix-sidebar-brand,
+.adenix-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  padding: 0 0.5rem 1rem;
+  border-bottom: 1px solid var(--shell-aside-border);
+  margin-bottom: 0.45rem;
+  flex-shrink: 0;
+}
+
+.adenix-sidebar-brand img,
+.adenix-brand-logo {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px;
+  max-width: 28px;
+  max-height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+}
+
+.adenix-sidebar-brand-title,
+.adenix-brand-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--shell-text);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.adenix-sidebar .adenix-nav-item {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: none;
+  border-left: 3px solid transparent;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  padding: 0.62rem 0.85rem;
+  border-radius: 10px;
+  color: var(--shell-text-sub);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: none;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.adenix-sidebar .adenix-nav-item svg {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px;
+  min-height: 18px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.adenix-sidebar .adenix-nav-item span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adenix-sidebar .adenix-nav-item:hover {
+  background: var(--shell-nav-hover);
+  color: var(--shell-text);
+}
+
+.adenix-sidebar .adenix-nav-item.active {
+  background: var(--shell-nav-active-bg);
+  color: var(--shell-nav-active-color);
+  border-left-color: var(--shell-accent);
+  font-weight: 600;
+}
+
+.adenix-sidebar-divider,
+.adenix-nav-sep {
+  height: 1px;
+  background: var(--shell-aside-border);
+  margin: 0.45rem 0.5rem;
+  flex-shrink: 0;
+}
+
+.adenix-shell-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--shell-bg);
+  color: var(--shell-text);
+}
+
+/* Normalized top header inside shared shell (never collides with content below) */
+.adenix-shell-content > header {
+  position: relative !important;
+  top: auto !important;
+  z-index: 10 !important;
+  background: var(--shell-bg) !important;
+  backdrop-filter: none !important;
+  border-bottom: 1px solid var(--shell-border) !important;
+  padding: 1.75rem 2.5rem 1.35rem !important;
+  margin-bottom: 0 !important;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.adenix-shell-content > main {
+  padding: 1.75rem 2.5rem 2.75rem !important;
+  max-width: 1120px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  box-sizing: border-box;
+}
+
+.adenix-shell-content > .container {
+  padding: 1.75rem 2.5rem 2.75rem !important;
+  max-width: 1120px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  box-sizing: border-box;
+}
+
+@media (max-width: 880px) {
+  :root {
+    --shell-aside-w: 215px;
+  }
+  .adenix-shell-content > header {
+    padding: 1.25rem 1.25rem 1rem !important;
+  }
+  .adenix-shell-content > main,
+  .adenix-shell-content > .container {
+    padding: 1.25rem 1.25rem 2rem !important;
+  }
+}

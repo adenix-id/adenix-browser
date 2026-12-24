@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bookmarks - Adenix Browser</title>
+  <link rel="icon" type="image/x-icon" href="../icons/adenix.ico">
+  <link rel="stylesheet" href="adenix-shell.css">
+  <style>
+    :root {
+      --bg-page: #1e222d;
+      --card-bg: #252a37;
+      --card-hover: #2b3140;
+      --card-border: #323848;
+      --card-border-hover: rgba(108, 154, 239, 0.48);
+      --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+      --input-bg: #1b1f29;
+      --btn-sec-bg: rgba(255, 255, 255, 0.05);
+      --btn-sec-hover: rgba(255, 255, 255, 0.10);
+      --btn-sec-border: #353c4e;
+      --crumb-bg: #232834;
+      --folder-icon-bg: rgba(217, 169, 78, 0.14);
+      --folder-icon-fg: #ddb468;
+      --link-icon-bg: rgba(108, 154, 239, 0.13);
+      --text-main: #e2e6ee;
+      --text-sub: #949eb2;
+      --text-muted: #768196;
+      --accent: #7ca5f0;
+      --accent-solid: #3d6bc5;
+      --accent-btn-text: #f5f7fb;
+      --danger: #df7676;
+      --danger-hover: rgba(223, 118, 118, 0.13);
+      --modal-bg: #252a37;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg-page: #f3f5f8;
+        --card-bg: #fafbfc;
+        --card-hover: #ffffff;
+        --card-border: #dce2ea;
+        --card-border-hover: #9bb5e6;
+        --card-shadow: 0 1px 4px rgba(35, 41, 54, 0.05);
+        --input-bg: #fafbfc;
+        --btn-sec-bg: #eceff4;
+        --btn-sec-hover: #e1e6ef;
+        --btn-sec-border: #cfd6e2;
+        --crumb-bg: #eaeff5;
+        --folder-icon-bg: #f6efe0;
+        --folder-icon-fg: #a4732a;
+        --link-icon-bg: #eaf0fa;
+        --text-main: #232936;
+        --text-sub: #5c677a;
+        --text-muted: #6f7a8d;
+        --accent: #3d6bc5;
+        --accent-solid: #3d6bc5;
+        --accent-btn-text: #fafbfc;
+        --danger: #b84545;
+        --danger-hover: rgba(184, 69, 69, 0.09);
+        --modal-bg: #fafbfc;
+      }
+    }
+
+    [data-theme="light"] {
+      --bg-page: #f3f5f8;
+      --card-bg: #fafbfc;
+      --card-hover: #ffffff;
+      --card-border: #dce2ea;
+      --card-border-hover: #9bb5e6;
+      --card-shadow: 0 1px 4px rgba(35, 41, 54, 0.05);
+      --input-bg: #fafbfc;
+      --btn-sec-bg: #eceff4;
+      --btn-sec-hover: #e1e6ef;
+      --btn-sec-border: #cfd6e2;
+      --crumb-bg: #eaeff5;
+      --folder-icon-bg: #f6efe0;
+      --folder-icon-fg: #a4732a;
+      --link-icon-bg: #eaf0fa;
+      --text-main: #232936;
+      --text-sub: #5c677a;
+      --text-muted: #6f7a8d;
+      --accent: #3d6bc5;
+      --accent-solid: #3d6bc5;
+      --accent-btn-text: #fafbfc;
+      --danger: #b84545;
+      --danger-hover: rgba(184, 69, 69, 0.09);
+      --modal-bg: #fafbfc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1rem;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .header-logo {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+    .header-actions {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 0.48rem 0.9rem;
+      width: 245px;
+      gap: 0.5rem;
+    }
+    .search-box:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(61, 107, 197, 0.14);
+    }
+    .search-box input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-main);
+      width: 100%;
+      font-size: 0.88rem;
+    }
+    .search-box input::placeholder {
+      color: var(--text-muted);
+    }
+    button.btn, a.btn {
+      padding: 0.5rem 0.95rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      transition: all 0.16s ease;
+      border: 1px solid transparent;
+      text-decoration: none !important;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .btn-folder {
+      background: var(--folder-icon-bg);
+      color: var(--folder-icon-fg);
+      border-color: rgba(164, 115, 42, 0.22) !important;
+    }
+    .btn-folder:hover {
+      filter: brightness(0.96);
+      transform: translateY(-1px);
+    }
+    .btn-primary {
+      background: var(--accent-solid);
+      color: var(--accent-btn-text);
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(35, 41, 54, 0.14);
+    }
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: var(--btn-sec-bg);
+      color: var(--text-main);
+      border: 1px solid var(--btn-sec-border) !important;
+    }
+    .btn-secondary:hover {
+      background: var(--btn-sec-hover);
+    }
+
+    /* Breadcrumbs */
+    .breadcrumbs {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.86rem;
+      color: var(--text-sub);
+      background: var(--crumb-bg);
+      padding: 0.5rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      width: fit-content;
+      max-width: 100%;
+    }
+    .crumb-item {
+      cursor: pointer;
+      color: var(--text-sub);
+      transition: color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .crumb-item:hover {
+      color: var(--accent);
+    }
+    .crumb-active {
+      color: var(--text-main);
+      font-weight: 600;
+      cursor: default;
+    }
+
+    /* Grid Layout */
+    .bookmarks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+      gap: 0.95rem;
+      width: 100%;
+    }
+
+    /* Folder & Bookmark Cards (Unified Clean Surface) */
+    .folder-card, .bookmark-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.8rem;
+      box-shadow: var(--card-shadow);
+    }
+    .folder-card {
+      cursor: pointer;
+    }
+    .folder-card:hover, .bookmark-card:hover {
+      background: var(--card-hover);
+      border-color: var(--card-border-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.10);
+    }
+    .folder-header, .card-top {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .folder-icon-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--folder-icon-bg);
+      color: var(--folder-icon-fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .bookmark-icon-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--link-icon-bg);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+    .folder-info, .card-info {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .folder-title, .bookmark-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-decoration: none;
+      display: block;
+    }
+    .bookmark-title:hover {
+      color: var(--accent);
+    }
+    .folder-meta, .bookmark-url {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 0.18rem;
+    }
+
+    /* Card Footer */
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--card-border);
+      padding-top: 0.62rem;
+      gap: 0.45rem;
+    }
+    .card-actions-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .btn-action-open {
+      background: var(--btn-sec-bg);
+      border: 1px solid var(--btn-sec-border);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-action-open:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-icon-subtle {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+      padding: 0.3rem 0.55rem;
+      border-radius: 7px;
+      font-weight: 500;
+    }
+    .btn-icon-subtle:hover {
+      background: var(--btn-sec-bg);
+      color: var(--text-main);
+    }
+    .btn-delete {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+      padding: 0.3rem 0.55rem;
+      border-radius: 7px;
+      font-weight: 500;
+    }
+    .btn-delete:hover {
+      color: var(--danger);
+      background: var(--danger-hover);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--text-sub);
+      grid-column: 1 / -1;
+    }
+    .empty-state h3 {
+      color: var(--text-main);
+      margin-bottom: 0.4rem;
+    }
+    .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 0.7rem;
+      opacity: 0.65;
+    }
+    .modal-card {
+      background: var(--modal-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      width: 92%;
+      max-width: 420px;
+      padding: 1.5rem;
+      color: var(--text-main);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .modal-label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--text-sub);
+      margin-bottom: 5px;
+    }
+    .modal-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--btn-sec-border);
+      color: var(--text-main);
+      outline: none;
+    }
+    .modal-input:focus {
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-title">
+      <picture style="display:inline-block; line-height:0;">
+        <source srcset="../icons/adenix_logo_light.png" media="(prefers-color-scheme: light)">
+        <img src="../icons/adenix_logo_dark.png" alt="Adenix Logo" class="header-logo" onerror="this.style.display='none'" />
+      </picture>
+      <div>
+        <h1 data-i18n="bookmarks.title">Bookmarks & Folders</h1>
+        <p data-i18n="bookmarks.subtitle" style="font-size: 0.82rem; color: var(--text-sub); margin-top: 0.1rem;">Manage your favorite websites and bookmark folders</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Search bookmarks or folders..." data-i18n-ph="bookmarks.search" autocomplete="off" />
+      </div>
+      <button class="btn btn-folder" id="btnNewFolder" data-i18n="bookmarks.newFolder">📁 + New Folder</button>
+      <button class="btn btn-primary" id="btnAddBookmark" data-i18n="bookmarks.addBm">⭐ + Add Bookmark</button>
+      <button class="btn btn-secondary" id="btnImportBookmarks" data-i18n="bookmarks.importBm" data-i18n-title="bookmarks.importTitle" title="Import bookmarks HTML file">📥 Import</button>
+      <button class="btn btn-secondary" id="btnExportBookmarks" data-i18n="bookmarks.exportBm" data-i18n-title="bookmarks.exportTitle" title="Export all bookmarks to HTML">📤 Export</button>
+      <a href="adenix://newtab" class="btn btn-secondary" data-i18n="bookmarks.newTab">New Tab</a>
+    </div>
+  </header>
+
+  <div id="editBmModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:999; align-items:center; justify-content:center; backdrop-filter:blur(4px);">
+    <div class="modal-card">
+      <h3 id="editBmHeading" style="font-size:1.1rem; margin-bottom:1rem;">Edit Bookmark</h3>
+      <div style="margin-bottom:0.85rem;">
+        <label for="editBmTitle" class="modal-label" data-i18n="bookmarks.lblTitle">Title</label>
+        <input id="editBmTitle" type="text" class="modal-input" />
+      </div>
+      <div id="editBmUrlGroup" style="margin-bottom:1.1rem;">
+        <label for="editBmUrl" class="modal-label" data-i18n="bookmarks.lblUrl">URL</label>
+        <input id="editBmUrl" type="text" class="modal-input" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-secondary" id="btnCancelEditBm" data-i18n="bookmarks.cancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="btnSaveEditBm" data-i18n="bookmarks.saveBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <main style="width:100%;">
+    <nav class="breadcrumbs" id="breadcrumbsNav">
+      <span class="crumb-item crumb-active">🏠 All Bookmarks</span>
+    </nav>
+    <div class="bookmarks-grid" id="bookmarksContainer">
+      <div class="empty-state">
+        <div class="empty-icon">📂</div>
+        <h3 data-i18n="bookmarks.loading">Loading bookmarks...</h3>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const container = document.getElementById('bookmarksContainer');
+    const searchInput = document.getElementById('searchInput');
+    const btnNewFolder = document.getElementById('btnNewFolder');
+    const btnAddBookmark = document.getElementById('btnAddBookmark');
+    const breadcrumbsNav = document.getElementById('breadcrumbsNav');
+
+    function tBm(k, fb) {
+      return (window.AdenixShell && window.AdenixShell.t)
+        ? window.AdenixShell.t('bookmarks.' + k, fb) : fb;
+    }
+
+    let allBookmarks = [];
+    let folderStack = [{ id: 0, title: 'All Bookmarks', isRoot: true }];
+
+    function currentFolder() {
+      return folderStack[folderStack.length - 1];
+    }
+
+    function renderBreadcrumbs() {
+      breadcrumbsNav.innerHTML = folderStack.map((f, idx) => {
+        const isLast = (idx === folderStack.length - 1);
+        const label = f.isRoot ? tBm('allBookmarks', 'All Bookmarks') : f.title;
+        if (isLast) {
+          return `<span class="crumb-item crumb-active">${idx === 0 ? '🏠' : '📁'} ${escapeHtml(label)}</span>`;
+        } else {
+          return `<span class="crumb-item" data-crumb-idx="${idx}">${idx === 0 ? '🏠' : '📁'} ${escapeHtml(label)}</span> <span style="opacity:0.4;">›</span>`;
+        }
+      }).join('');
+    }
+
+    breadcrumbsNav.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-crumb-idx]');
+      if (!el) return;
+      const idx = parseInt(el.dataset.crumbIdx, 10);
+      if (!Number.isNaN(idx)) navigateBreadcrumb(idx);
+    });
+
+    function navigateBreadcrumb(index) {
+      folderStack = folderStack.slice(0, index + 1);
+      renderBreadcrumbs();
+      renderCurrentView();
+    }
+
+    function navigateToFolder(id, title) {
+      folderStack.push({ id, title });
+      renderBreadcrumbs();
+      renderCurrentView();
+    }
+
+    function renderCurrentView() {
+      const cur = currentFolder();
+      const q = searchInput.value.toLowerCase().trim();
+
+      let itemsToShow = [];
+      if (q) {
+        // Global search match
+        itemsToShow = allBookmarks.filter(b => 
+          (b.title && b.title.toLowerCase().includes(q)) || 
+          (b.url && b.url.toLowerCase().includes(q))
+        );
+      } else {
+        // Show items whose parentId matches currentFolder
+        itemsToShow = allBookmarks.filter(b => b.parentId === cur.id);
+      }
+
+      if (itemsToShow.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">⭐</div>
+            <h3>${escapeHtml(tBm('emptyTitle', 'No items in this folder yet'))}</h3>
+            <p style="font-size:0.88rem; max-width: 440px; margin: 0 auto;">
+              ${tBm('emptyDescHtml', 'Use <strong>+ New Folder</strong> or <strong>+ Add Bookmark</strong> to save a site.')}
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      // Partition into Folders first, then Bookmarks
+      const folders = itemsToShow.filter(i => i.isFolder || !i.url);
+      const links = itemsToShow.filter(i => !i.isFolder && i.url);
+
+      let html = '';
+
+      // Render Folders
+      folders.forEach(f => {
+        const childCount = allBookmarks.filter(b => b.parentId === f.id).length;
+        html += `
+          <div class="folder-card" data-bm-act="openFolder" data-id="${f.id}" data-title="${escapeHtml(f.title)}">
+            <div class="folder-header">
+              <span class="folder-icon-wrap">📁</span>
+              <div class="folder-info">
+                <div class="folder-title" title="${escapeHtml(f.title)}">${escapeHtml(f.title)}</div>
+                <div class="folder-meta">${childCount} ${escapeHtml(tBm('itemsSaved', 'items'))}</div>
+              </div>
+            </div>
+            <div class="card-bottom">
+              <button class="btn-action-open" data-bm-act="openFolder" data-id="${f.id}" data-title="${escapeHtml(f.title)}">${escapeHtml(tBm('openFolder', 'Open Folder'))}</button>
+              <div class="card-actions-right">
+                <button class="btn-icon-subtle" data-bm-act="edit" data-id="${f.id}" data-title="${escapeHtml(f.title)}" data-url="" data-folder="1">${escapeHtml(tBm('edit', 'Edit'))}</button>
+                <button class="btn-delete" data-bm-act="delete" data-id="${f.id}" data-title="${escapeHtml(f.title)}" data-folder="1">${escapeHtml(tBm('delete', 'Delete'))}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      // Render Bookmarks
+      links.forEach(b => {
+        const url = safeBmUrl(b.url);
+        const iconHtml = (b.icon && b.icon.startsWith('data:image/'))
+          ? `<div class="bookmark-icon-wrap"><img src="${escapeHtml(b.icon)}" alt="" style="width:20px;height:20px;border-radius:4px;object-fit:contain;" /></div>`
+          : `<div class="bookmark-icon-wrap">🌐</div>`;
+        html += `
+          <div class="bookmark-card">
+            <div class="card-top" data-bm-act="openUrl" data-url="${escapeHtml(url)}">
+              ${iconHtml}
+              <div class="card-info">
+                <a href="${escapeHtml(url || '#')}" class="bookmark-title" title="${escapeHtml(b.title)}" data-bm-act="openUrl" data-url="${escapeHtml(url)}">
+                  ${escapeHtml(b.title || b.url)}
+                </a>
+                <div class="bookmark-url" title="${escapeHtml(b.url)}">${escapeHtml(b.url)}</div>
+              </div>
+            </div>
+            <div class="card-bottom">
+              <button class="btn-action-open" data-bm-act="openUrl" data-url="${escapeHtml(url)}">${escapeHtml(tBm('visit', 'Open'))}</button>
+              <div class="card-actions-right">
+                <button class="btn-icon-subtle" data-bm-act="edit" data-id="${b.id}" data-title="${escapeHtml(b.title || '')}" data-url="${escapeHtml(b.url || '')}" data-folder="0">${escapeHtml(tBm('edit', 'Edit'))}</button>
+                <button class="btn-delete" data-bm-act="delete" data-id="${b.id}" data-title="${escapeHtml(b.title || b.url)}" data-folder="0">${escapeHtml(tBm('delete', 'Delete'))}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function safeBmUrl(u) {
+      if (!u) return '';
+      const s = String(u).trim();
+      if (/^(https?|adenix|file):\/\//i.test(s)) return s;
+      return '';
+    }
+
+    let editingBmId = null;
+    let editingBmIsFolder = false;
+
+    function openEditBookmarkModal(id, title, url, isFolder) {
+      editingBmId = id;
+      editingBmIsFolder = !!isFolder;
+      document.getElementById('editBmHeading').textContent = isFolder ? tBm('editFolderHeading', '✏️ Rename Folder') : tBm('editBmHeading', '✏️ Edit Bookmark');
+      document.getElementById('editBmTitle').value = title || '';
+      document.getElementById('editBmUrl').value = url || '';
+      document.getElementById('editBmUrlGroup').style.display = isFolder ? 'none' : 'block';
+      document.getElementById('editBmModal').style.display = 'flex';
+      document.getElementById('editBmTitle').focus();
+    }
+
+    document.getElementById('btnCancelEditBm').addEventListener('click', () => {
+      document.getElementById('editBmModal').style.display = 'none';
+      editingBmId = null;
+    });
+
+    document.getElementById('btnSaveEditBm').addEventListener('click', () => {
+      if (!editingBmId) return;
+      const newTitle = document.getElementById('editBmTitle').value.trim();
+      const newUrl = editingBmIsFolder ? '' : document.getElementById('editBmUrl').value.trim();
+      if (!newTitle) return;
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'editBookmark',
+          id: String(editingBmId),
+          title: newTitle,
+          url: newUrl,
+          parentId: currentFolder().id
+        }));
+      }
+      document.getElementById('editBmModal').style.display = 'none';
+      editingBmId = null;
+    });
+
+    document.getElementById('btnExportBookmarks').addEventListener('click', () => {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'exportBookmarks' }));
+      }
+    });
+
+    document.getElementById('btnImportBookmarks').addEventListener('click', () => {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'importBookmarks', parentId: currentFolder().id }));
+      }
+    });
+
+    container.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-bm-act]');
+      if (!btn) return;
+      const act = btn.dataset.bmAct;
+      if (act === 'openFolder') {
+        navigateToFolder(parseInt(btn.dataset.id, 10), btn.dataset.title || 'Folder');
+      } else if (act === 'openUrl') {
+        e.preventDefault();
+        openUrl(btn.dataset.url || '', false);
+      } else if (act === 'edit') {
+        e.stopPropagation();
+        openEditBookmarkModal(btn.dataset.id, btn.dataset.title, btn.dataset.url, btn.dataset.folder === '1');
+      } else if (act === 'delete') {
+        e.stopPropagation();
+        deleteBookmarkItem(parseInt(btn.dataset.id, 10), btn.dataset.title || '', btn.dataset.folder === '1');
+      }
+    });
+
+    container.addEventListener('auxclick', (e) => {
+      if (e.button !== 1) return;
+      const el = e.target.closest('[data-bm-act="openUrl"]');
+      if (el) {
+        e.preventDefault();
+        openUrl(el.dataset.url || '', true);
+      }
+    });
+
+    function openUrl(url, inNewTab = false) {
+      if (!url) return;
+      if (window.chrome && window.chrome.webview) {
+        if (inNewTab) {
+          window.chrome.webview.postMessage(JSON.stringify({ action: 'openNewBackgroundTab', url: url, title: '' }));
+        } else {
+          window.chrome.webview.postMessage(JSON.stringify({ action: 'navigate', url: url }));
+        }
+      } else {
+        if (inNewTab) {
+          window.open(url, '_blank');
+        } else {
+          window.location.href = url;
+        }
+      }
+    }
+
+    function fetchBookmarks() {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'getBookmarks', all: 'true' }));
+      }
+    }
+
+    function deleteBookmarkItem(id, title, isFolder) {
+      const promptMsg = isFolder
+        ? tBm('delFolderConfirmTpl', 'Delete folder "{title}" and all bookmarks inside it?').replace('{title}', title)
+        : tBm('delBmConfirmTpl', 'Delete bookmark "{title}"?').replace('{title}', title);
+      if (!confirm(promptMsg)) return;
+
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'deleteBookmark',
+          id: id,
+          parentId: currentFolder().id
+        }));
+      }
+    }
+
+    btnNewFolder.addEventListener('click', () => {
+      const cur = currentFolder();
+      const folderName = prompt(
+        tBm('newFolderPromptTpl', 'New folder name in "{cur}":').replace('{cur}', cur.title),
+        tBm('newFolderDefault', 'My Folder')
+      );
+      if (folderName && folderName.trim()) {
+        if (window.chrome && window.chrome.webview) {
+          window.chrome.webview.postMessage(JSON.stringify({
+            action: 'createBookmarkFolder',
+            title: folderName.trim(),
+            parentId: cur.id
+          }));
+        }
+      }
+    });
+
+    btnAddBookmark.addEventListener('click', () => {
+      const cur = currentFolder();
+      const url = prompt(tBm('addUrlPrompt', 'Enter website URL:'), 'https://');
+      if (url && url.trim() && url !== 'https://') {
+        const title = prompt(tBm('addTitlePrompt', 'Enter Bookmark Title:'), url.trim());
+        if (window.chrome && window.chrome.webview) {
+          window.chrome.webview.postMessage(JSON.stringify({
+            action: 'addBookmark',
+            title: title ? title.trim() : url.trim(),
+            url: url.trim(),
+            parentId: cur.id
+          }));
+        }
+      }
+    });
+
+    searchInput.addEventListener('input', () => {
+      renderCurrentView();
+    });
+
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.addEventListener('message', (event) => {
+        try {
+          let data = event.data;
+          if (typeof data === 'string') {
+            data = JSON.parse(data);
+          }
+          if (data && data.type === 'bookmarksList') {
+            allBookmarks = data.items || [];
+            renderCurrentView();
+            if (typeof data.imported === 'number' && data.imported > 0) {
+              alert(tBm('importedTpl', 'Successfully imported {n} bookmarks.').replace('{n}', data.imported));
+            }
+          } else if (data && data.type === 'bookmarksExportResult') {
+            alert(data.success ? tBm('exportOk', 'Bookmarks exported to HTML file!') : tBm('exportErr', 'Failed to export bookmarks.'));
+          }
+        } catch (e) {
+          console.error('Error parsing bookmarks data:', e);
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Initialize
+    renderBreadcrumbs();
+    fetchBookmarks();
+    window.addEventListener('adenix_locale_loaded', () => {
+      renderBreadcrumbs();
+      renderCurrentView();
+    });
+  </script>
+  <script src="adenix-shell.js"></script>
+</body>
+</html>

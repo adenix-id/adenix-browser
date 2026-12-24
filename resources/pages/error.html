@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Situs Tidak Dapat Dijangkau - Adenix Browser</title>
+  <link rel="icon" type="image/x-icon" href="../icons/adenix.ico">
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card-bg: #161822;
+      --card-border: #282d40;
+      --text-main: #ffffff;
+      --text-sub: #9ca3af;
+      --accent: #00f2fe;
+      --accent-hover: #38bdf8;
+      --accent-blue: #2563eb;
+      --accent-orange: #f59e0b;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 2.8rem 2.2rem;
+      max-width: 580px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .logo-container {
+      margin-bottom: 1.2rem;
+      display: flex;
+      justify-content: center;
+    }
+    .logo-img {
+      width: 72px;
+      height: 72px;
+      filter: drop-shadow(0 0 16px rgba(0, 242, 254, 0.45));
+    }
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+      color: var(--text-main);
+    }
+    .url-badge {
+      display: inline-block;
+      background: #202434;
+      border: 1px solid #32394e;
+      border-radius: 8px;
+      padding: 0.4rem 0.9rem;
+      font-family: Consolas, monospace;
+      font-size: 0.88rem;
+      color: #38bdf8;
+      word-break: break-all;
+      margin-bottom: 1rem;
+      max-width: 90%;
+    }
+    p.desc {
+      color: var(--text-sub);
+      font-size: 0.95rem;
+      line-height: 1.55;
+      margin-bottom: 0.8rem;
+    }
+    .error-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #ef4444;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 6px;
+      padding: 0.25rem 0.65rem;
+      margin-bottom: 1.8rem;
+      font-family: Consolas, monospace;
+    }
+    .actions {
+      display: flex;
+      gap: 0.8rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    button, a.btn {
+      padding: 0.75rem 1.4rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: 9999px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-blue));
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
+    }
+    .btn-primary:hover {
+      opacity: 0.92;
+      transform: translateY(-2px);
+    }
+    .btn-http {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+    }
+    .btn-http:hover {
+      opacity: 0.92;
+      transform: translateY(-2px);
+    }
+    .btn-secondary {
+      background: #202432;
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+    }
+    .btn-secondary:hover {
+      background: #2c3246;
+      transform: translateY(-2px);
+    }
+    .btn-tor {
+      display: none;
+      background: linear-gradient(135deg, #7c3aed, #9333ea);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 4px 15px rgba(124, 58, 237, 0.35);
+    }
+    .btn-tor:hover {
+      opacity: 0.92;
+      transform: translateY(-2px);
+    }
+    .footer {
+      margin-top: 2rem;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body data-doc-i18n="error.docTitle">
+  <div class="card">
+    <div class="logo-container">
+      <picture style="display:inline-block; line-height:0;">
+        <source srcset="../icons/adenix_logo_light.png" media="(prefers-color-scheme: light)">
+        <img src="../icons/adenix_logo_dark.png" alt="Adenix Browser Logo" class="logo-img" />
+      </picture>
+    </div>
+    <h1 data-i18n="error.title">This Site Can't Be Reached</h1>
+    <div class="url-badge" id="targetUrlBadge">adenix://error</div>
+    <p class="desc" data-i18n="error.desc">The server refused the connection or the address is unreachable from your network. Your connection stays protected by Adenix Shields.</p>
+    <div><span class="error-tag" id="errorTag">ERR_CONNECTION_FAILED</span></div>
+    <div class="actions">
+      <button class="btn btn-tor" id="btnTor" onclick="openTor()" data-i18n="error.torBtn">🧅 Open via Tor Tab (Private Mode)</button>
+      <button class="btn btn-primary" onclick="retryNavigation()" data-i18n="error.retryBtn">↻ Try Again</button>
+      <button class="btn btn-secondary" onclick="openUrl('adenix://newtab')" data-i18n="error.newTabBtn">🏠 New Tab</button>
+    </div>
+    <div class="footer">
+      <span>🛡️ Adenix Shields Active</span>
+      <span>•</span>
+      <span>Developed by Adenix (<a href="https://adenix.biz.id" target="_blank" style="color: #00f2fe; text-decoration: underline;">adenix.biz.id</a>)</span>
+    </div>
+  </div>
+  <script>
+    function openUrl(target) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({action: 'navigate', url: target}));
+      } else {
+        window.location.href = target;
+      }
+    }
+    function openTor() {
+      const url = document.getElementById('targetUrlBadge')?.textContent || '';
+      const dest = (url && url !== 'about:blank' && url !== 'adenix://error') ? url : 'adenix://newtab';
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({action: 'openTorTab', url: dest}));
+      }
+    }
+    function retryNavigation() {
+      const target = (document.getElementById('targetUrlBadge')?.textContent || '').trim();
+      if (target && target !== 'adenix://error' && target !== 'about:blank' &&
+          (target.startsWith('http://') || target.startsWith('https://') || target.includes('.onion'))) {
+        openUrl(target);
+      } else {
+        window.location.reload();
+      }
+    }
+
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.addEventListener('message', function(event) {
+        try {
+          const data = (typeof event.data === 'string') ? JSON.parse(event.data) : event.data;
+          if (data && data.type === 'torEnabledStateResult') {
+            const btn = document.getElementById('btnTor');
+            if (btn) btn.style.display = data.enabled ? 'inline-flex' : 'none';
+          }
+        } catch (_) {}
+      });
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'getTorEnabledState' }));
+    }
+  </script>
+  <script src="adenix-i18n.js"></script>
+</body>
+</html>

@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bantuan &amp; Pintasan Keyboard - Adenix Browser</title>
+  <link rel="icon" type="image/x-icon" href="../icons/adenix.ico">
+  <link rel="stylesheet" href="adenix-shell.css">
+  <style>
+    :root {
+      --bg: #161923;
+      --surface: #1e2230;
+      --surface-alt: #252b3b;
+      --border: #31384d;
+      --text: #eef1f7;
+      --sub: #9aa5bc;
+      --accent: #6ea8fe;
+      --accent-soft: rgba(110, 168, 254, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --kbd-bg: #11141c;
+      --kbd-border: #3d4660;
+    }
+    [data-theme="light"] {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #eef2f9;
+      --border: #dce2ee;
+      --text: #151924;
+      --sub: #5b667c;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.1);
+      --kbd-bg: #f1f5f9;
+      --kbd-border: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 2rem 1.25rem 3.5rem; }
+    .container { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.4rem; }
+    .hero {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-alt) 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.6rem 1.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .hero-left { display: flex; align-items: center; gap: 1rem; }
+    .hero-left img { width: 44px; height: 44px; }
+    h1 { font-size: 1.45rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .subtitle { color: var(--sub); font-size: 0.94rem; line-height: 1.45; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+    .btn, .lang-select {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(110,168,254,0.3);
+      border-radius: 10px;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .lang-select {
+      appearance: none;
+      -webkit-appearance: none;
+      color-scheme: dark;
+      background-color: var(--surface-alt);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239aa5bc' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.7rem center;
+      background-size: 14px;
+      padding-right: 2.2rem;
+      color: var(--text);
+      border-color: var(--border);
+      outline: none;
+    }
+    [data-theme="light"] .lang-select {
+      color-scheme: light;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235b667c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    }
+    .lang-select option {
+      background: var(--surface);
+      color: var(--text);
+    }
+    .btn:hover, .lang-select:hover { filter: brightness(1.08); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.35rem 1.5rem;
+    }
+    .card h2 { font-size: 1.12rem; font-weight: 700; margin-bottom: 0.35rem; }
+    .card-desc { color: var(--sub); font-size: 0.9rem; margin-bottom: 1rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 0.75rem;
+    }
+    .item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.8rem 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.9rem;
+    }
+    .item-title { font-weight: 600; font-size: 0.92rem; margin-bottom: 0.2rem; line-height: 1.35; }
+    .item-desc { color: var(--sub); font-size: 0.83rem; line-height: 1.4; }
+    .keys { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.28rem; flex-shrink: 0; max-width: 44%; }
+    kbd {
+      background: var(--kbd-bg);
+      border: 1px solid var(--kbd-border);
+      border-radius: 6px;
+      padding: 0.2rem 0.48rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      font-family: 'Cascadia Mono', 'Consolas', monospace;
+      white-space: nowrap;
+    }
+    .badge-pass {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.12rem 0.42rem;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      margin-left: 0.35rem;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .badge-pass.neutral {
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--sub);
+    }
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.8rem;
+    }
+    .feature-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1rem;
+    }
+    .feature-box h3 { font-size: 0.94rem; margin-bottom: 0.3rem; }
+    .feature-box p { color: var(--sub); font-size: 0.84rem; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div class="hero-left">
+        <img src="../icons/adenix_logo.png" alt="Adenix" onerror="this.style.display='none'">
+        <div>
+          <h1 id="helpTitle">Bantuan &amp; Pintasan Keyboard Adenix Browser</h1>
+          <p class="subtitle" id="helpSub">Dokumentasi lengkap tombol fungsi F1–F12, pintasan produktivitas, Skala UI display HiDPI (2K / 4K / 6K / 8K), dan Sidebar Tab Vertikal.</p>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <a class="btn" href="adenix://settings" id="btnOpenSettings">⚙️ Pengaturan &amp; Skala UI</a>
+        <a class="btn" href="https://adenix.biz.id" target="_blank" id="btnOfficialWeb">🌐 Situs Resmi</a>
+        <select class="lang-select" id="helpLangSelect" aria-label="Language" onchange="onHelpLangSelect(this.value)">
+          <option value="id-ID">🇮🇩 Bahasa Indonesia</option>
+          <option value="en-US">🇬🇧 English</option>
+          <option value="ms-MY">🇲🇾 Bahasa Melayu</option>
+          <option value="es-ES">🇪🇸 Español</option>
+          <option value="pt-BR">🇧🇷 Português (Brasil)</option>
+          <option value="zh-CN">🇨🇳 简体中文</option>
+          <option value="ja-JP">🇯🇵 日本語</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 id="fnHeading">Tombol Fungsi Standar Browser (F1 – F12)</h2>
+      <p class="card-desc" id="fnSub">Semua tombol fungsi bekerja baik saat fokus di halaman web maupun bilah alamat.</p>
+      <div class="grid" id="fnGrid"></div>
+    </section>
+
+    <section class="card">
+      <h2 id="prodHeading">Pintasan Tab, Navigasi &amp; Alat Produktivitas</h2>
+      <p class="card-desc" id="prodSub">Kombinasi tombol cepat untuk manajemen tab, privasi, tangkapan layar, dan efisiensi kerja.</p>
+      <div class="grid" id="prodGrid"></div>
+    </section>
+
+    <section class="card">
+      <h2 id="featHeading">Fitur Utama Adenix Browser</h2>
+      <p class="card-desc" id="featSub">Fitur bawaan ringan &amp; hemat RAM untuk penggunaan harian.</p>
+      <div class="feature-list" id="featGrid"></div>
+    </section>
+  </div>
+
+  <script>
+    const SUPPORTED_LANGS = ['id-ID', 'en-US', 'ms-MY', 'es-ES', 'pt-BR', 'zh-CN', 'ja-JP'];
+
+    const DATA = {
+      'id-ID': {
+        docTitle: 'Bantuan & Pintasan Keyboard - Adenix Browser',
+        title: 'Bantuan & Pintasan Keyboard Adenix Browser',
+        sub: 'Dokumentasi lengkap tombol fungsi F1–F12, pintasan produktivitas, Skala UI display HiDPI (2K / 4K / 6K / 8K), dan Sidebar Tab Vertikal.',
+        btnSettings: '⚙️ Pengaturan & Skala UI',
+        btnWeb: '🌐 Situs Resmi',
+        fnHeading: 'Tombol Fungsi Standar Browser (F1 – F12)',
+        fnSub: 'Semua tombol fungsi bekerja baik saat fokus di halaman web maupun bilah alamat.',
+        prodHeading: 'Pintasan Tab, Navigasi & Alat Produktivitas',
+        prodSub: 'Kombinasi tombol cepat untuk manajemen tab, privasi, tangkapan layar, dan efisiensi kerja.',
+        featHeading: 'Fitur Utama Adenix Browser',
+        featSub: 'Fitur bawaan ringan & hemat RAM untuk penggunaan harian.',
+        badgeActive: 'Aktif',
+        badgePass: 'Pass-through',
+        fkeys: [
+          ['Buka Bantuan & Dokumentasi', 'Membuka halaman dokumentasi adenix://help ini secara instan tanpa blokir.', ['F1'], 'active'],
+          ['Rename OS / Halaman Web', 'Tidak dibajak browser — diteruskan ke aplikasi web atau file manager.', ['F2'], 'pass'],
+          ['Cari Kata di Halaman', 'Buka kotak pencarian (mirip Ctrl+F), lalu berikutnya/sebelumnya.', ['F3', 'Shift+F3'], 'active'],
+          ['Tutup Jendela / Tab', 'Alt+F4 menutup jendela; Ctrl+F4 menutup tab aktif; F4 tunggal dilewati.', ['Alt+F4', 'Ctrl+F4'], 'active'],
+          ['Muat Ulang Halaman', 'F5 untuk reload normal; Ctrl+F5 / Shift+F5 untuk hard reload (abaikan cache).', ['F5', 'Ctrl+F5', 'Shift+F5'], 'active'],
+          ['Pindah Fokus Antar-Panel', 'Memindahkan fokus cepat antara Address Bar (bilah alamat) dan Konten Web.', ['F6', 'Shift+F6'], 'active'],
+          ['Caret Browsing (Kursor Teks)', 'Mengaktifkan/mematikan navigasi teks memakai tombol panah keyboard & Shift.', ['F7'], 'active'],
+          ['Cadangan OS / Windows Safe Mode', 'Dilewati ke situs web atau sistem operasi tanpa intervensi browser.', ['F8'], 'pass'],
+          ['Mode Baca Artikel (Reader View)', 'Membersihkan tata letak halaman artikel agar fokus & nyaman dibaca.', ['F9'], 'active'],
+          ['Buka Menu Utama Browser', 'Membuka atau memfokuskan menu utama Adenix di kanan atas jendela.', ['F10'], 'active'],
+          ['Mode Layar Penuh (Fullscreen)', 'Masuk atau keluar layar penuh (tekan Esc juga dapat keluar).', ['F11'], 'active'],
+          ['Alat Pengembang (DevTools)', 'Membuka Inspector Element, Console, dan Network Monitor Chromium.', ['F12'], 'active']
+        ],
+        prod: [
+          ['Tab Baru / Tutup / Pulihkan', 'Kelola tab baru, tutup tab saat ini, atau buka lagi tab yang baru ditutup.', ['Ctrl+T', 'Ctrl+W', 'Ctrl+Shift+T']],
+          ['Sidebar Tab Vertikal', 'Tampilkan daftar tab vertikal di sisi kiri atau kanan (atau klik ikon [◫] kiri atas).', ['Ctrl+Alt+V']],
+          ['Tampilan Terpisah (Split View)', 'Buka 2 situs berdampingan sekaligus dalam 1 jendela browser.', ['Ctrl+Alt+S']],
+          ['Cari Tab Terbuka Cepat', 'Melompat ke tab mana pun saat puluhan tab sedang terbuka.', ['Ctrl+Shift+A']],
+          ['Mode Baca & Picture-in-Picture', 'Masuk Mode Baca atau keluarkan pemutar video mengambang (PiP).', ['Ctrl+Alt+R', 'Ctrl+Shift+M']],
+          ['Screenshot Layar / Scroll Penuh', 'Tangkap layar terlihat, sampai batas scroll, atau seluruh panjang halaman.', ['Ctrl+Shift+S']],
+          ['Tema Gelap / Terang & Markah', 'Ganti Dark/Light mode instan atau tampilkan Bilah Markah.', ['Ctrl+Shift+L', 'Ctrl+Shift+B']],
+          ['Jendela Samaran / Private / Tor', 'Samaran Bersih, Private Simpan Login, atau Rute Tor Pribadi.', ['Ctrl+Shift+N', 'Ctrl+Shift+P', 'Alt+Shift+N']],
+          ['Fokus Bilah Alamat & Zoom', 'Sorot URL cepat atau atur pembesaran halaman.', ['Ctrl+L', 'Ctrl++ / -', 'Ctrl+0']],
+          ['Task Manager RAM & Hapus Data', 'Pantau penggunaan RAM per tab atau hapus cache/cookie.', ['Shift+Esc', 'Ctrl+Shift+Del']]
+        ],
+        features: [
+          ['🔍 Skala UI 2K / 4K / 6K / 8K HiDPI', 'Menu, bilah tab, tombol kontrol, & font otomatis menyesuaikan DPI monitor atau bisa diatur manual (85% – 400%) lewat Pengaturan > Tampilan atau menu utama.'],
+          ['📑 Sidebar Tab Vertikal [◫]', 'Klik tombol [◫] di pojok kiri atas (sebelah cari tab) atau tekan Ctrl+Alt+V. Gunakan tombol ⇄ untuk memindah panel tab ke kiri/kanan & klik tengah untuk menutup tab.'],
+          ['🛡️ Adenix Shields & DNS Aman', 'Blokir iklan & pelacak langsung dari mesin browser, lengkap dengan DNS Terenkripsi (Cloudflare / Google / AdGuard / Quad9).'],
+          ['👤 Multi-Profil & Hemat RAM', 'Pisahkan sesi kerja/pribadi beserta kunci sandi opsional, Smart Tab Sleep otomatis, dan Auto-Discard saat tekanan RAM tinggi.']
+        ]
+      },
+      'en-US': {
+        docTitle: 'Help & Keyboard Shortcuts - Adenix Browser',
+        title: 'Adenix Browser Help & Keyboard Shortcuts',
+        sub: 'Complete reference for F1–F12 function keys, productivity shortcuts, HiDPI UI Scale (2K / 4K / 6K / 8K), and Vertical Sidebar Tabs.',
+        btnSettings: '⚙️ Settings & UI Scale',
+        btnWeb: '🌐 Official Website',
+        fnHeading: 'Browser Function Keys (F1 – F12)',
+        fnSub: 'Function keys work consistently whether focus is in a web page or the address bar.',
+        prodHeading: 'Tabs, Navigation & Productivity Shortcuts',
+        prodSub: 'Quick key combinations for tab management, privacy, screen capture, and layout controls.',
+        featHeading: 'Core Adenix Browser Features',
+        featSub: 'Lightweight built-in tools ready out of the box without extra extensions.',
+        badgeActive: 'Active',
+        badgePass: 'Pass-through',
+        fkeys: [
+          ['Open Help & Documentation', 'Instantly opens this adenix://help documentation page without blocking.', ['F1'], 'active'],
+          ['OS / Web App Pass-through', 'Not hijacked by browser — forwarded to web apps or Windows rename.', ['F2'], 'pass'],
+          ['Find in Page', 'Opens Find bar (like Ctrl+F) and jumps Next / Previous match.', ['F3', 'Shift+F3'], 'active'],
+          ['Close Window / Active Tab', 'Alt+F4 closes window; Ctrl+F4 closes active tab; plain F4 passes through.', ['Alt+F4', 'Ctrl+F4'], 'active'],
+          ['Reload Page / Hard Reload', 'F5 reloads normally; Ctrl+F5 or Shift+F5 bypasses cache.', ['F5', 'Ctrl+F5', 'Shift+F5'], 'active'],
+          ['Switch Focus Between Panels', 'Cycles keyboard focus cleanly between Address Bar and Web Content.', ['F6', 'Shift+F6'], 'active'],
+          ['Toggle Caret Browsing', 'Navigate & select page text using keyboard arrow keys + Shift.', ['F7'], 'active'],
+          ['Reserved for OS / Safe Mode', 'Ignored by browser and passed through safely.', ['F8'], 'pass'],
+          ['Toggle Reader Mode', 'Simplifies article layouts into a clean distraction-free reading view.', ['F9'], 'active'],
+          ['Open Browser Main Menu', 'Focuses and opens the main Adenix Browser menu cleanly.', ['F10'], 'active'],
+          ['Toggle Fullscreen Mode', 'Enter or exit fullscreen mode (Esc also exits).', ['F11'], 'active'],
+          ['Open Developer Tools', 'Launches Chromium Inspect Element, Console, and Network panel.', ['F12'], 'active']
+        ],
+        prod: [
+          ['New Tab / Close / Reopen', 'Create a tab, close current tab, or restore recently closed tabs.', ['Ctrl+T', 'Ctrl+W', 'Ctrl+Shift+T']],
+          ['Vertical Sidebar Tabs', 'Toggle vertical tab rail (or click [◫] button at top-left tab strip).', ['Ctrl+Alt+V']],
+          ['Split View (Side-by-Side)', 'Browse two tabs side-by-side in a single window.', ['Ctrl+Alt+S']],
+          ['Quick Tab Search', 'Search and jump directly across dozens of open tabs.', ['Ctrl+Shift+A']],
+          ['Reader Mode & PiP Video', 'Toggle distraction-free Reader View or pop out floating video.', ['Ctrl+Alt+R', 'Ctrl+Shift+M']],
+          ['Scrolling / Full Capture HUD', 'Capture visible area, scroll-limit, or full page screenshot.', ['Ctrl+Shift+S']],
+          ['Theme Switch & Bookmarks Bar', 'Instant Dark/Light toggle or Bookmarks Bar visibility.', ['Ctrl+Shift+L', 'Ctrl+Shift+B']],
+          ['Clean Incognito / Private / Tor', 'Isolated Clean Incognito, Private Keep-Logins, or Tor window.', ['Ctrl+Shift+N', 'Ctrl+Shift+P', 'Alt+Shift+N']],
+          ['Focus Address Bar & Zoom', 'Highlight URL bar or adjust page zoom level.', ['Ctrl+L', 'Ctrl++ / -', 'Ctrl+0']],
+          ['Browser Task Manager & Clear', 'Inspect per-tab RAM usage or clear browsing data.', ['Shift+Esc', 'Ctrl+Shift+Del']]
+        ],
+        features: [
+          ['🔍 2K / 4K / 6K / 8K HiDPI UI Scale', 'Menus, tab strip, toolbars, caption buttons, and fonts automatically adapt to HiDPI displays or can be overridden (85% – 400%) in Settings > Appearance or the main menu.'],
+          ['📑 1-Click Sidebar Tabs [◫]', 'Click the [◫] icon at top-left (next to Tab Search) or press Ctrl+Alt+V. Click ⇄ in the header to flip left/right, and middle-click any row to close tabs fast.'],
+          ['🛡️ Adenix Shields & Secure DNS', 'Native ad/tracker blocking paired with encrypted DNS (Cloudflare / Google / AdGuard / Quad9).'],
+          ['👤 Multi-Profile & Low RAM', 'Separate work/personal profiles with optional password lock, automatic Smart Tab Sleep, and Auto-Discard under high memory pressure.']
+        ]
+      },
+      'ms-MY': {
+        docTitle: 'Bantuan & Pintasan Papan Kekunci - Adenix Browser',
+        title: 'Bantuan & Pintasan Papan Kekunci Adenix Browser',
+        sub: 'Rujukan lengkap kekunci fungsi F1–F12, pintasan produktiviti, Skala UI paparan HiDPI (2K / 4K / 6K / 8K), dan Bar Sisi Tab Menegak.',
+        btnSettings: '⚙️ Tetapan & Skala UI',
+        btnWeb: '🌐 Laman Web Rasmi',
+        fnHeading: 'Kekunci Fungsi Piawai Pelayar (F1 – F12)',
+        fnSub: 'Semua kekunci fungsi berfungsi dengan konsisten sama ada fokus di halaman web atau bar alamat.',
+        prodHeading: 'Pintasan Tab, Navigasi & Alat Produktiviti',
+        prodSub: 'Kombinasi kekunci pantas untuk pengurusan tab, privasi, tangkapan skrin, dan kawalan paparan.',
+        featHeading: 'Ciri Utama Adenix Browser',
+        featSub: 'Alat terbina dalam yang ringan & jimat RAM tanpa sambungan tambahan.',
+        badgeActive: 'Aktif',
+        badgePass: 'Pass-through',
+        fkeys: [
+          ['Buka Bantuan & Dokumentasi', 'Membuka halaman dokumentasi adenix://help ini serta-merta tanpa sekatan.', ['F1'], 'active'],
+          ['Rename OS / Aplikasi Web', 'Tidak dirampas pelayar — diteruskan ke aplikasi web atau pengurus fail.', ['F2'], 'pass'],
+          ['Cari Perkataan di Halaman', 'Buka bar carian (seperti Ctrl+F), kemudian lompat padanan seterusnya/sebelumnya.', ['F3', 'Shift+F3'], 'active'],
+          ['Tutup Tetingkap / Tab Aktif', 'Alt+F4 menutup tetingkap; Ctrl+F4 menutup tab aktif; F4 tunggal dilepaskan.', ['Alt+F4', 'Ctrl+F4'], 'active'],
+          ['Muat Semula Halaman', 'F5 untuk muat semula biasa; Ctrl+F5 / Shift+F5 untuk abaikan cache.', ['F5', 'Ctrl+F5', 'Shift+F5'], 'active'],
+          ['Tukar Fokus Antara Panel', 'Alih fokus pantas antara Bar Alamat dan Kandungan Web.', ['F6', 'Shift+F6'], 'active'],
+          ['Caret Browsing (Kursor Teks)', 'Aktif/nyahaktifkan navigasi teks menggunakan kekunci anak panah & Shift.', ['F7'], 'active'],
+          ['Khusus OS / Mod Selamat', 'Dilepaskan ke laman web atau sistem operasi tanpa gangguan pelayar.', ['F8'], 'pass'],
+          ['Mod Bacaan (Reader View)', 'Membersihkan susun atur artikel untuk bacaan yang fokus dan selesa.', ['F9'], 'active'],
+          ['Buka Menu Utama Pelayar', 'Membuka atau memfokuskan menu utama Adenix di bahagian kanan atas.', ['F10'], 'active'],
+          ['Mod Skrin Penuh', 'Masuk atau keluar skrin penuh (tekan Esc juga boleh keluar).', ['F11'], 'active'],
+          ['Alat Pembangun (DevTools)', 'Membuka Inspector Element, Console, dan panel Network Chromium.', ['F12'], 'active']
+        ],
+        prod: [
+          ['Tab Baharu / Tutup / Pulih', 'Cipta tab baharu, tutup tab semasa, atau buka semula tab yang baru ditutup.', ['Ctrl+T', 'Ctrl+W', 'Ctrl+Shift+T']],
+          ['Bar Sisi Tab Menegak', 'Tukar paparan senarai tab menegak (atau klik ikon [◫] di kiri atas).', ['Ctrl+Alt+V']],
+          ['Paparan Terpisah (Split View)', 'Buka 2 laman web bersebelahan dalam satu tetingkap pelayar.', ['Ctrl+Alt+S']],
+          ['Carian Tab Pantas', 'Cari dan lompat terus ke mana-mana tab yang sedang dibuka.', ['Ctrl+Shift+A']],
+          ['Mod Bacaan & Video PiP', 'Aktifkan Mod Bacaan atau paparkan video terapung (PiP).', ['Ctrl+Alt+R', 'Ctrl+Shift+M']],
+          ['Tangkapan Skrin / Tatal Penuh', 'Tangkap kawasan kelihatan, had tatal, atau keseluruhan halaman.', ['Ctrl+Shift+S']],
+          ['Tema Gelap / Cerah & Penanda', 'Tukar mod Gelap/Cerah segera atau tunjukkan Bar Penanda Halaman.', ['Ctrl+Shift+L', 'Ctrl+Shift+B']],
+          ['Samaran / Peribadi / Tor', 'Tetingkap Samaran Bersih, Peribadi Simpan Log Masuk, atau rangkaian Tor.', ['Ctrl+Shift+N', 'Ctrl+Shift+P', 'Alt+Shift+N']],
+          ['Fokus Bar Alamat & Zum', 'Serlahkan URL pantas atau laraskan tahap zum halaman.', ['Ctrl+L', 'Ctrl++ / -', 'Ctrl+0']],
+          ['Pengurus Tugas RAM & Padam Data', 'Pantau penggunaan RAM setiap tab atau padam cache/kuki.', ['Shift+Esc', 'Ctrl+Shift+Del']]
+        ],
+        features: [
+          ['🔍 Skala UI 2K / 4K / 6K / 8K HiDPI', 'Menu, jalur tab, butang kawalan, & fon menyesuaikan DPI paparan secara automatik atau boleh dilaras manual (85% – 400%) di Tetapan > Paparan.'],
+          ['📑 Tab Bar Sisi Menegak [◫]', 'Klik ikon [◫] di penjuru kiri atas atau tekan Ctrl+Alt+V. Klik ⇄ untuk alih kiri/kanan & klik tengah untuk menutup tab.'],
+          ['🛡️ Adenix Shields & DNS Selamat', 'Penyekat iklan & penjejak terbina dalam bersama DNS Disulitkan (Cloudflare / Google / AdGuard / Quad9).'],
+          ['👤 Berbilang Profil & Jimat RAM', 'Asingkan profil kerja/peribadi dengan kunci kata laluan pilihan, Smart Tab Sleep automatik, dan Auto-Discard apabila RAM hampir penuh.']
+        ]
+      },
+      'es-ES': {
+        docTitle: 'Ayuda y atajos de teclado - Adenix Browser',
+        title: 'Ayuda y atajos de teclado de Adenix Browser',
+        sub: 'Guía completa de teclas de función F1–F12, atajos de productividad, escala de UI HiDPI (2K / 4K / 6K / 8K) y pestañas verticales.',
+        btnSettings: '⚙️ Configuración y escala de UI',
+        btnWeb: '🌐 Sitio web oficial',
+        fnHeading: 'Teclas de función del navegador (F1 – F12)',
+        fnSub: 'Las teclas de función funcionan de forma coherente tanto en la página web como en la barra de direcciones.',
+        prodHeading: 'Atajos de pestañas, navegación y productividad',
+        prodSub: 'Combinaciones rápidas para gestión de pestañas, privacidad, capturas de pantalla y diseño.',
+        featHeading: 'Funciones principales de Adenix Browser',
+        featSub: 'Herramientas ligeras integradas listas para usar sin extensiones adicionales.',
+        badgeActive: 'Activo',
+        badgePass: 'Pase directo',
+        fkeys: [
+          ['Abrir ayuda y documentación', 'Abre al instante esta página adenix://help sin bloqueos.', ['F1'], 'active'],
+          ['Pase directo al SO / app web', 'No se intercepta — se envía a aplicaciones web o al explorador de archivos.', ['F2'], 'pass'],
+          ['Buscar en la página', 'Abre la barra de búsqueda (como Ctrl+F) y salta a la coincidencia siguiente/anterior.', ['F3', 'Shift+F3'], 'active'],
+          ['Cerrar ventana / pestaña activa', 'Alt+F4 cierra la ventana; Ctrl+F4 cierra la pestaña activa; F4 solo pasa directo.', ['Alt+F4', 'Ctrl+F4'], 'active'],
+          ['Recargar / recarga forzada', 'F5 recarga normalmente; Ctrl+F5 o Shift+F5 omite la caché.', ['F5', 'Ctrl+F5', 'Shift+F5'], 'active'],
+          ['Cambiar foco entre paneles', 'Alterna el foco entre la barra de direcciones y el contenido web.', ['F6', 'Shift+F6'], 'active'],
+          ['Navegación por cursor (Caret)', 'Activa o desactiva la selección de texto con flechas y Shift.', ['F7'], 'active'],
+          ['Reservado para SO / modo seguro', 'Ignorado por el navegador y enviado de forma segura al sistema.', ['F8'], 'pass'],
+          ['Modo de lectura (Reader View)', 'Limpia el diseño del artículo para leer sin distracciones.', ['F9'], 'active'],
+          ['Abrir menú principal', 'Enfoca y abre el menú principal de Adenix Browser.', ['F10'], 'active'],
+          ['Pantalla completa', 'Entra o sale del modo pantalla completa (Esc también sale).', ['F11'], 'active'],
+          ['Herramientas de desarrollo', 'Abre el inspector de elementos, consola y red de Chromium.', ['F12'], 'active']
+        ],
+        prod: [
+          ['Nueva pestaña / Cerrar / Reabrir', 'Crea una pestaña, cierra la actual o restaura las cerradas recientemente.', ['Ctrl+T', 'Ctrl+W', 'Ctrl+Shift+T']],
+          ['Pestañas verticales', 'Muestra u oculta el panel vertical (o pulsa el icono [◫] arriba a la izquierda).', ['Ctrl+Alt+V']],
+          ['Vista dividida (Split View)', 'Navega en dos pestañas lado a lado en una misma ventana.', ['Ctrl+Alt+S']],
+          ['Búsqueda rápida de pestañas', 'Busca y salta directamente entre decenas de pestañas abiertas.', ['Ctrl+Shift+A']],
+          ['Modo lectura y video PiP', 'Activa la vista de lectura o abre video flotante (PiP).', ['Ctrl+Alt+R', 'Ctrl+Shift+M']],
+          ['Captura de pantalla / completa', 'Captura el área visible, hasta el límite de scroll o la página completa.', ['Ctrl+Shift+S']],
+          ['Tema claro/oscuro y marcadores', 'Cambia entre tema oscuro/claro o muestra la barra de marcadores.', ['Ctrl+Shift+L', 'Ctrl+Shift+B']],
+          ['Incógnito limpio / Privado / Tor', 'Abre incógnito limpio, privado con sesiones o ventana Tor.', ['Ctrl+Shift+N', 'Ctrl+Shift+P', 'Alt+Shift+N']],
+          ['Barra de direcciones y zoom', 'Resalta la URL rápidamente o ajusta el nivel de zoom.', ['Ctrl+L', 'Ctrl++ / -', 'Ctrl+0']],
+          ['Administrador de RAM y limpieza', 'Supervisa el uso de RAM por pestaña o borra datos de navegación.', ['Shift+Esc', 'Ctrl+Shift+Del']]
+        ],
+        features: [
+          ['🔍 Escala de UI HiDPI 2K / 4K / 6K / 8K', 'Menús, pestañas, botones y fuentes se ajustan automáticamente al DPI o manualmente (85% – 400%) en Configuración > Apariencia.'],
+          ['📑 Pestañas verticales [◫]', 'Pulsa el icono [◫] arriba a la izquierda o Ctrl+Alt+V. Usa ⇄ para cambiar de lado y clic central para cerrar rápido.'],
+          ['🛡️ Adenix Shields y DNS seguro', 'Bloqueo nativo de anuncios y rastreadores con DNS cifrado (Cloudflare / Google / AdGuard / Quad9).'],
+          ['👤 Multiprofil y bajo consumo de RAM', 'Separa perfiles personales/trabajo con bloqueo opcional, Smart Tab Sleep y Auto-Discard bajo presión de memoria.']
+        ]
+      },
+      'pt-BR': {
+        docTitle: 'Ajuda e atalhos de teclado - Adenix Browser',
+        title: 'Ajuda e atalhos de teclado do Adenix Browser',
+        sub: 'Guia completo das teclas F1–F12, atalhos de produtividade, escala de UI HiDPI (2K / 4K / 6K / 8K) e abas verticais.',
+        btnSettings: '⚙️ Configurações e escala de UI',
+        btnWeb: '🌐 Site oficial',
+        fnHeading: 'Teclas de função do navegador (F1 – F12)',
+        fnSub: 'As teclas de função funcionam de modo consistente tanto na página quanto na barra de endereços.',
+        prodHeading: 'Atalhos de abas, navegação e produtividade',
+        prodSub: 'Combinações rápidas para gerenciar abas, privacidade, capturas de tela e layout.',
+        featHeading: 'Principais recursos do Adenix Browser',
+        featSub: 'Ferramentas leves integradas, prontas para uso sem extensões extras.',
+        badgeActive: 'Ativo',
+        badgePass: 'Repasse',
+        fkeys: [
+          ['Abrir ajuda e documentação', 'Abre esta página adenix://help instantaneamente sem bloqueio.', ['F1'], 'active'],
+          ['Repasse para SO / app web', 'Não interceptado — encaminhado para apps web ou gerenciador de arquivos.', ['F2'], 'pass'],
+          ['Localizar na página', 'Abre a barra de busca (como Ctrl+F) e navega entre resultados.', ['F3', 'Shift+F3'], 'active'],
+          ['Fechar janela / aba ativa', 'Alt+F4 fecha a janela; Ctrl+F4 fecha a aba ativa; F4 simples é repassado.', ['Alt+F4', 'Ctrl+F4'], 'active'],
+          ['Recarregar / recarga forçada', 'F5 recarrega normalmente; Ctrl+F5 ou Shift+F5 ignora o cache.', ['F5', 'Ctrl+F5', 'Shift+F5'], 'active'],
+          ['Alternar foco entre painéis', 'Alterna o foco entre a barra de endereços e o conteúdo da página.', ['F6', 'Shift+F6'], 'active'],
+          ['Navegação por cursor (Caret)', 'Ativa/desativa navegação e seleção de texto com setas e Shift.', ['F7'], 'active'],
+          ['Reservado ao SO / modo seguro', 'Ignorado pelo navegador e repassado ao sistema com segurança.', ['F8'], 'pass'],
+          ['Modo leitura (Reader View)', 'Simplifica artigos para uma leitura limpa e sem distrações.', ['F9'], 'active'],
+          ['Abrir menu principal', 'Foca e abre o menu principal do Adenix Browser.', ['F10'], 'active'],
+          ['Tela cheia (Fullscreen)', 'Entra ou sai do modo tela cheia (Esc também sai).', ['F11'], 'active'],
+          ['Ferramentas do desenvolvedor', 'Abre o Inspetor de Elementos, Console e Rede do Chromium.', ['F12'], 'active']
+        ],
+        prod: [
+          ['Nova aba / Fechar / Reabrir', 'Cria nova aba, fecha a atual ou restaura abas fechadas recentemente.', ['Ctrl+T', 'Ctrl+W', 'Ctrl+Shift+T']],
+          ['Abas verticais na lateral', 'Alterna o painel lateral de abas (ou clique no ícone [◫] no topo esquerdo).', ['Ctrl+Alt+V']],
+          ['Tela dividida (Split View)', 'Use duas abas lado a lado na mesma janela do navegador.', ['Ctrl+Alt+S']],
+          ['Busca rápida de abas', 'Encontre e alterne rapidamente entre dezenas de abas abertas.', ['Ctrl+Shift+A']],
+          ['Modo leitura e vídeo PiP', 'Ativa o Modo Leitura ou abre vídeo flutuante (PiP).', ['Ctrl+Alt+R', 'Ctrl+Shift+M']],
+          ['Captura de tela / página inteira', 'Capture a área visível, limite de rolagem ou a página completa.', ['Ctrl+Shift+S']],
+          ['Tema escuro/claro e favoritos', 'Alterna entre Dark/Light mode ou exibe a barra de favoritos.', ['Ctrl+Shift+L', 'Ctrl+Shift+B']],
+          ['Anônima limpa / Privada / Tor', 'Abre anônima limpa, privada mantendo logins ou janela Tor.', ['Ctrl+Shift+N', 'Ctrl+Shift+P', 'Alt+Shift+N']],
+          ['Barra de endereços e zoom', 'Destaca a URL rapidamente ou ajusta o zoom da página.', ['Ctrl+L', 'Ctrl++ / -', 'Ctrl+0']],
+          ['Gerenciador de RAM e limpeza', 'Monitore o uso de RAM por aba ou limpe dados de navegação.', ['Shift+Esc', 'Ctrl+Shift+Del']]
+        ],
+        features: [
+          ['🔍 Escala de UI HiDPI 2K / 4K / 6K / 8K', 'Menus, abas, botões e fontes se adaptam automaticamente ao DPI ou manualmente (85% – 400%) em Configurações > Aparência.'],
+          ['📑 Abas verticais [◫]', 'Clique no ícone [◫] no canto superior esquerdo ou pressione Ctrl+Alt+V. Use ⇄ para trocar de lado e clique do meio para fechar.'],
+          ['🛡️ Adenix Shields e DNS seguro', 'Bloqueio nativo de anúncios e rastreadores com DNS criptografado (Cloudflare / Google / AdGuard / Quad9).'],
+          ['👤 Multiprofil e economia de RAM', 'Separe perfis de trabalho/pessoal com senha opcional, Smart Tab Sleep automático e Auto-Discard sob alta pressão de RAM.']
+        ]
+      },
+      'zh-CN': {
+        docTitle: '帮助与键盘快捷键 - Adenix Browser',
+        title: 'Adenix Browser 帮助与键盘快捷键',
+        sub: '完整介绍 F1–F12 功能键、效率快捷键、HiDPI 界面缩放（2K / 4K / 6K / 8K）以及垂直侧边标签页。',
+        btnSettings: '⚙️ 设置与界面缩放',
+        btnWeb: '🌐 官方网站',
+        fnHeading: '浏览器标准功能键（F1 – F12）',
+        fnSub: '无论焦点在网页内还是地址栏中，所有功能键均保持一致响应。',
+        prodHeading: '标签页、导航与效率快捷键',
+        prodSub: '用于标签页管理、隐私窗口、网页截图与界面布局的常用快捷键组合。',
+        featHeading: 'Adenix Browser 核心特性',
+        featSub: '无需额外扩展即可使用的轻量级内置功能。',
+        badgeActive: '已启用',
+        badgePass: '透传',
+        fkeys: [
+          ['打开帮助与文档', '立即打开当前 adenix://help 文档页面，不会阻塞操作。', ['F1'], 'active'],
+          ['系统 / 网页应用透传', '浏览器不拦截——直接交给网页应用或文件管理器处理。', ['F2'], 'pass'],
+          ['页内查找', '打开查找栏（等同 Ctrl+F），并跳转下一个或上一个匹配项。', ['F3', 'Shift+F3'], 'active'],
+          ['关闭窗口 / 当前标签页', 'Alt+F4 关闭窗口；Ctrl+F4 关闭当前标签页；单独按 F4 透传。', ['Alt+F4', 'Ctrl+F4'], 'active'],
+          ['刷新 / 强制刷新', 'F5 普通刷新；Ctrl+F5 或 Shift+F5 忽略缓存强制刷新。', ['F5', 'Ctrl+F5', 'Shift+F5'], 'active'],
+          ['在面板间切换焦点', '在地址栏和网页内容区域之间快速切换键盘焦点。', ['F6', 'Shift+F6'], 'active'],
+          ['光标浏览（Caret Browsing）', '开启或关闭使用方向键与 Shift 选择网页文本的功能。', ['F7'], 'active'],
+          ['保留给系统 / 安全模式', '浏览器忽略该按键并安全透传给系统或网页。', ['F8'], 'pass'],
+          ['阅读模式（Reader View）', '精简文章页面布局，带来专注舒适的阅读体验。', ['F9'], 'active'],
+          ['打开浏览器主菜单', '聚焦并打开右上角的 Adenix 主菜单。', ['F10'], 'active'],
+          ['全屏模式', '进入或退出全屏（也可按 Esc 退出）。', ['F11'], 'active'],
+          ['开发者工具（DevTools）', '打开 Chromium 元素审查、控制台与网络面板。', ['F12'], 'active']
+        ],
+        prod: [
+          ['新建 / 关闭 / 恢复标签页', '新建标签页、关闭当前标签页或恢复最近关闭的标签页。', ['Ctrl+T', 'Ctrl+W', 'Ctrl+Shift+T']],
+          ['垂直侧边标签页', '切换垂直标签栏（或点击左上角 [◫] 按钮）。', ['Ctrl+Alt+V']],
+          ['分屏视图（Split View）', '在单个浏览器窗口内并排浏览两个标签页。', ['Ctrl+Alt+S']],
+          ['快速搜索标签页', '在打开大量标签页时快速检索并跳转。', ['Ctrl+Shift+A']],
+          ['阅读模式与画中画视频', '切换无干扰阅读模式或弹出浮动视频窗口（PiP）。', ['Ctrl+Alt+R', 'Ctrl+Shift+M']],
+          ['可见区域 / 滚动长截图', '截取当前视口、滚动范围或整页长图。', ['Ctrl+Shift+S']],
+          ['深浅主题切换与书签栏', '即时切换深色/浅色主题或显示书签栏。', ['Ctrl+Shift+L', 'Ctrl+Shift+B']],
+          ['纯净无痕 / 隐私 / Tor 窗口', '隔离纯净无痕、保留登录隐私模式或 Tor 匿名窗口。', ['Ctrl+Shift+N', 'Ctrl+Shift+P', 'Alt+Shift+N']],
+          ['聚焦地址栏与页面缩放', '快速选中 URL 或调整网页缩放比例。', ['Ctrl+L', 'Ctrl++ / -', 'Ctrl+0']],
+          ['内存任务管理器与清除数据', '查看每个标签页的内存占用或清理缓存/Cookie。', ['Shift+Esc', 'Ctrl+Shift+Del']]
+        ],
+        features: [
+          ['🔍 2K / 4K / 6K / 8K HiDPI 界面缩放', '菜单、标签栏、工具栏与字体自动适配高分屏 DPI，也可在“设置 > 外观”中手动调节（85% – 400%）。'],
+          ['📑 一键垂直标签页 [◫]', '点击左上角 [◫] 或按 Ctrl+Alt+V。点击 ⇄ 可切换左右位置，中键点击可快速关闭标签页。'],
+          ['🛡️ Adenix Shields 与安全 DNS', '原生拦截广告与追踪器，并支持加密 DNS（Cloudflare / Google / AdGuard / Quad9）。'],
+          ['👤 多配置文件与低内存优化', '工作/个人配置隔离并支持可选密码锁，配合智能休眠与高内存压力自动丢弃（Auto-Discard）。']
+        ]
+      },
+      'ja-JP': {
+        docTitle: 'ヘルプとキーボードショートカット - Adenix Browser',
+        title: 'Adenix Browser ヘルプとキーボードショートカット',
+        sub: 'F1〜F12 ファンクションキー、生産性ショートカット、HiDPI UI スケール（2K / 4K / 6K / 8K）、垂直サイドバータブの完全ガイド。',
+        btnSettings: '⚙️ 設定と UI スケール',
+        btnWeb: '🌐 公式サイト',
+        fnHeading: 'ブラウザ標準ファンクションキー（F1 – F12）',
+        fnSub: 'Web ページ内でもアドレスバー内でも、ファンクションキーは一貫して動作します。',
+        prodHeading: 'タブ・ナビゲーション・生産性ショートカット',
+        prodSub: 'タブ管理、プライバシー、スクリーンショット、レイアウト操作のためのショートカット一覧です。',
+        featHeading: 'Adenix Browser の主な機能',
+        featSub: '拡張機能なしでそのまま使える軽量な内蔵機能です。',
+        badgeActive: '有効',
+        badgePass: 'パススルー',
+        fkeys: [
+          ['ヘルプとドキュメントを開く', 'この adenix://help ドキュメントをブロックせず即座に開きます。', ['F1'], 'active'],
+          ['OS / Web アプリへパススルー', 'ブラウザで横取りせず、Web アプリやエクスプローラーへそのまま渡します。', ['F2'], 'pass'],
+          ['ページ内検索', '検索バー（Ctrl+F と同様）を開き、次 / 前の一致箇所へ移動します。', ['F3', 'Shift+F3'], 'active'],
+          ['ウィンドウ / タブを閉じる', 'Alt+F4 でウィンドウを閉じ、Ctrl+F4 で現在のタブを閉じます。単体の F4 は通過します。', ['Alt+F4', 'Ctrl+F4'], 'active'],
+          ['再読み込み / スーパーリロード', 'F5 で通常更新、Ctrl+F5 または Shift+F5 でキャッシュを無視して更新します。', ['F5', 'Ctrl+F5', 'Shift+F5'], 'active'],
+          ['パネル間のフォーカス移動', 'アドレスバーと Web コンテンツ間でキーボードフォーカスを素早く切り替えます。', ['F6', 'Shift+F6'], 'active'],
+          ['キャレットブラウジング', '矢印キーと Shift キーでページ内のテキスト選択・移動を切り替えます。', ['F7'], 'active'],
+          ['OS / セーフモード予約', 'ブラウザでは処理せず安全に OS または Web サイトへ渡します。', ['F8'], 'pass'],
+          ['リーダービュー切り替え', '記事ページの余分な要素を整え、読みやすい表示に切り替えます。', ['F9'], 'active'],
+          ['メインメニューを開く', '右上の Adenix メインメニューにフォーカスして開きます。', ['F10'], 'active'],
+          ['全画面表示（フルスクリーン）', '全画面表示の開始・終了を切り替えます（Esc でも解除可能）。', ['F11'], 'active'],
+          ['開発者ツール（DevTools）', 'Chromium の要素検証・コンソール・ネットワークパネルを開きます。', ['F12'], 'active']
+        ],
+        prod: [
+          ['新規タブ / 閉じる / 復元', '新しいタブの作成、現在のタブを閉じる、閉じたタブの復元を行います。', ['Ctrl+T', 'Ctrl+W', 'Ctrl+Shift+T']],
+          ['垂直サイドバータブ', '垂直タブバーの表示を切り替えます（左上の [◫] ボタンでも可）。', ['Ctrl+Alt+V']],
+          ['分割ビュー（Split View）', '1 つのウィンドウ内で 2 つのタブを並べて表示します。', ['Ctrl+Alt+S']],
+          ['タブをすばやく検索', '多数のタブを開いていても目的のタブへ即座にジャンプします。', ['Ctrl+Shift+A']],
+          ['リーダーモードと PiP 動画', 'リーダー表示やフローティング動画（PiP）を切り替えます。', ['Ctrl+Alt+R', 'Ctrl+Shift+M']],
+          ['スクリーンショット / フルページ', '表示範囲、スクロール範囲、またはページ全体をキャプチャします。', ['Ctrl+Shift+S']],
+          ['ダーク/ライト切替・ブックマーク', 'テーマの即時切替やブックマークバーの表示を切り替えます。', ['Ctrl+Shift+L', 'Ctrl+Shift+B']],
+          ['クリーンシークレット / プライベート / Tor', '完全分離シークレット、ログイン維持プライベート、Tor ウィンドウを開きます。', ['Ctrl+Shift+N', 'Ctrl+Shift+P', 'Alt+Shift+N']],
+          ['アドレスバー選択・ズーム', 'URL バーへフォーカス、またはページの拡大率を調整します。', ['Ctrl+L', 'Ctrl++ / -', 'Ctrl+0']],
+          ['メモリタスク管理・データ削除', 'タブごとの RAM 使用量確認やキャッシュ/Cookie の削除を行います。', ['Shift+Esc', 'Ctrl+Shift+Del']]
+        ],
+        features: [
+          ['🔍 2K / 4K / 6K / 8K HiDPI UI スケール', 'メニュー・タブバー・フォントを高 DPI モニターへ自動最適化。設定 > 外観から 85%〜400% の手動調整も可能です。'],
+          ['📑 ワンクリック垂直タブ [◫]', '左上の [◫] または Ctrl+Alt+V で開閉。⇄ で左右を反転でき、中クリックでタブを素早く閉じられます。'],
+          ['🛡️ Adenix Shields と安全な DNS', '広告・トラッカーをネイティブで遮断し、暗号化 DNS（Cloudflare / Google / AdGuard / Quad9）に対応します。'],
+          ['👤 マルチプロファイル・省メモリ', 'パスワードロック対応のプロファイル分離に加え、スマートタブスリープと高負荷時の Auto-Discard を搭載。']
+        ]
+      }
+    };
+
+    function normalizeLang(lang) {
+      if (!lang) return 'id-ID';
+      if (SUPPORTED_LANGS.includes(lang)) return lang;
+      const lower = String(lang).toLowerCase();
+      if (lower.startsWith('id')) return 'id-ID';
+      if (lower.startsWith('en')) return 'en-US';
+      if (lower.startsWith('ms')) return 'ms-MY';
+      if (lower.startsWith('es')) return 'es-ES';
+      if (lower.startsWith('pt')) return 'pt-BR';
+      if (lower.startsWith('zh')) return 'zh-CN';
+      if (lower.startsWith('ja')) return 'ja-JP';
+      return 'en-US';
+    }
+
+    function renderAll(lang) {
+      const code = normalizeLang(lang);
+      const d = DATA[code] || DATA['en-US'];
+      document.documentElement.setAttribute('lang', code);
+      document.title = d.docTitle;
+      const sel = document.getElementById('helpLangSelect');
+      if (sel && sel.value !== code) sel.value = code;
+
+      document.getElementById('helpTitle').textContent = d.title;
+      document.getElementById('helpSub').textContent = d.sub;
+      document.getElementById('btnOpenSettings').textContent = d.btnSettings;
+      document.getElementById('btnOfficialWeb').textContent = d.btnWeb;
+      document.getElementById('fnHeading').textContent = d.fnHeading;
+      document.getElementById('fnSub').textContent = d.fnSub;
+      document.getElementById('prodHeading').textContent = d.prodHeading;
+      document.getElementById('prodSub').textContent = d.prodSub;
+      document.getElementById('featHeading').textContent = d.featHeading;
+      document.getElementById('featSub').textContent = d.featSub;
+
+      const makeItem = ([t, desc, keys, badgeKind]) => {
+        const badgeText = badgeKind === 'pass' ? d.badgePass : (badgeKind === 'active' ? d.badgeActive : '');
+        const badgeHtml = badgeText
+          ? `<span class="badge-pass ${badgeKind === 'pass' ? 'neutral' : ''}">${badgeText}</span>`
+          : '';
+        return `
+        <div class="item">
+          <div>
+            <div class="item-title">${t}${badgeHtml}</div>
+            <div class="item-desc">${desc}</div>
+          </div>
+          <div class="keys">${keys.map(k => `<kbd>${k}</kbd>`).join('')}</div>
+        </div>`;
+      };
+
+      document.getElementById('fnGrid').innerHTML = d.fkeys.map(makeItem).join('');
+      document.getElementById('prodGrid').innerHTML = d.prod.map(makeItem).join('');
+      document.getElementById('featGrid').innerHTML = d.features.map(([t, p]) => `
+        <div class="feature-box">
+          <h3>${t}</h3>
+          <p>${p}</p>
+        </div>`).join('');
+    }
+
+    function onHelpLangSelect(lang) {
+      renderAll(lang);
+    }
+
+    function applyHostMessage(raw) {
+      try {
+        const msg = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (!msg) return;
+        const theme = msg.theme || (msg.data && msg.data.theme);
+        if (theme) document.documentElement.setAttribute('data-theme', theme);
+        const lang = msg.language || msg.lang || (msg.data && (msg.data.language || msg.data.lang));
+        if (msg.type === 'languageStateResult' || msg.type === 'settingsLoaded' || msg.type === 'settings') {
+          if (lang) renderAll(lang);
+        }
+      } catch (e) {}
+    }
+
+    let initialLang = 'id-ID';
+    try {
+      const q = new URLSearchParams(location.search || '').get('lang');
+      const saved = q || localStorage.getItem('adenix_lang');
+      if (saved) initialLang = normalizeLang(saved);
+    } catch (e) {}
+    renderAll(initialLang);
+
+    window.addEventListener('message', (ev) => applyHostMessage(ev.data));
+
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.addEventListener('message', (ev) => applyHostMessage(ev.data));
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'getLanguage' }));
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'getSettings' }));
+    }
+  </script>
+</body>
+</html>
