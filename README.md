@@ -65,9 +65,14 @@ See [`scripts/build_linux.sh`](scripts/build_linux.sh) and [`packaging/`](packag
 
 ---
 
-## Code Signing & Integrity
+## Code signing policy
 
-Official signed Windows builds are built reproducibly via GitHub Actions (`.github/workflows/windows-release.yml`). Free code signing for official releases is being pursued through the [SignPath Foundation](https://signpath.org/open-source) open-source program.
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+- **Authors / Committers & Reviewers:** [adenix-id](https://github.com/adenix-id)
+- **Approvers:** [adenix-id](https://github.com/adenix-id)
+- **Privacy policy:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+- Official Windows binaries are built reproducibly via GitHub Actions (`.github/workflows/windows-release.yml`) from this public repository.
 
 ---
 
