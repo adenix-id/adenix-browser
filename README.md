@@ -67,7 +67,7 @@ See [`scripts/build_linux.sh`](scripts/build_linux.sh) and [`packaging/`](packag
 
 ## Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+Official Windows releases are currently **unsigned**. We plan to reapply for free open-source code signing via [SignPath.io](https://about.signpath.io/) / [SignPath Foundation](https://signpath.org/) once the repository establishes broader community adoption.
 
 - **Authors / Committers & Reviewers:** [adenix-id](https://github.com/adenix-id)
 - **Approvers:** [adenix-id](https://github.com/adenix-id)
