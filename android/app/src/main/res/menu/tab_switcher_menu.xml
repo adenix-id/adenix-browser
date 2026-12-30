@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/menu_ts_new_tab"
+        android:title="@string/new_tab"
+        android:icon="@drawable/ic_plus" />
+    <item
+        android:id="@+id/menu_ts_new_private_tab"
+        android:title="@string/new_private_tab"
+        android:icon="@drawable/ic_mask" />
+    <item
+        android:id="@+id/menu_ts_clean_incognito"
+        android:title="@string/clean_incognito_tab"
+        android:icon="@drawable/ic_shield" />
+    <item
+        android:id="@+id/menu_ts_close_all"
+        android:title="@string/close_all_tabs"
+        android:icon="@drawable/ic_close" />
+    <item
+        android:id="@+id/menu_ts_clear_data"
+        android:title="@string/destroy_site_data"
+        android:icon="@drawable/ic_trash" />
+    <item
+        android:id="@+id/menu_ts_settings"
+        android:title="@string/menu_settings" />
+</menu>
+

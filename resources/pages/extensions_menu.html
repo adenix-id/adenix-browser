@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Extensions Menu</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    :root {
+      --bg: #ffffff;
+      --border: #e2e8f0;
+      --text: #1f2937;
+      --text-sub: #64748b;
+      --hover: #f1f5f9;
+      --active: #e2e8f0;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      --menu-bg: #ffffff;
+      --menu-border: #cbd5e1;
+      --accent: #0284c7;
+      --danger: #ef4444;
+    }
+    html.dark {
+      --bg: #1e2022;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-sub: #94a3b8;
+      --hover: #2d3139;
+      --active: #373c46;
+      --shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      --menu-bg: #25282e;
+      --menu-border: #475569;
+      --accent: #38bdf8;
+      --danger: #f87171;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      overflow-x: hidden;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      min-height: 160px;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px 8px 16px;
+    }
+    .header-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.2px;
+    }
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .close-btn:hover {
+      background: var(--hover);
+      color: var(--text);
+    }
+
+    /* Subheader */
+    .subheader {
+      padding: 0 16px 10px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .subheader-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .subheader-desc {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      line-height: 1.35;
+    }
+
+    /* Extension list */
+    .ext-list {
+      flex: 1;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .ext-row {
+      display: flex;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+      gap: 10px;
+      position: relative;
+    }
+    .ext-row:hover {
+      background: var(--hover);
+    }
+    .ext-row:active {
+      background: var(--active);
+    }
+    .ext-icon-wrapper {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: rgba(148, 163, 184, 0.12);
+    }
+    .ext-icon-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .ext-icon-fallback {
+      font-size: 14px;
+    }
+    .ext-details {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .ext-name {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ext-subinfo {
+      font-size: 11px;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Action buttons in row */
+    .ext-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .action-btn {
+      background: transparent;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-sub);
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.15s, color 0.15s, transform 0.1s;
+    }
+    .action-btn:hover {
+      background: var(--active);
+      color: var(--text);
+    }
+    .action-btn.pinned {
+      color: var(--accent);
+    }
+
+    /* Three Dots Context Menu */
+    .context-menu {
+      position: absolute;
+      top: 40px;
+      right: 10px;
+      background: var(--menu-bg);
+      border: 1px solid var(--menu-border);
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+      width: 220px;
+      display: none;
+      flex-direction: column;
+      padding: 6px 0;
+      animation: fadeIn 0.15s ease-out;
+    }
+    .context-menu.active {
+      display: flex;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .ctx-header {
+      padding: 8px 14px 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+    .ctx-header img {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+    }
+    .ctx-item {
+      padding: 7px 14px;
+      font-size: 12px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .ctx-item:hover {
+      background: var(--hover);
+    }
+    .ctx-item.danger {
+      color: var(--danger);
+    }
+    .ctx-separator {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: auto;
+      flex-shrink: 0;
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--bg);
+    }
+    .footer-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s;
+      width: 100%;
+    }
+    .footer-btn:hover {
+      background: var(--hover);
+    }
+
+    /* Empty state */
+    .empty-state {
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--text-sub);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .empty-state-icon {
+      font-size: 28px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div class="header-title" id="headerTitle" data-i18n="extensionsMenu.title">Extensions</div>
+    <button class="close-btn" onclick="closeMenu()" data-i18n-title="extensionsMenu.closeTitle" title="Close">✕</button>
+  </div>
+
+  <!-- Subheader -->
+  <div class="subheader">
+    <div class="subheader-label" id="subLabel" data-i18n="extensionsMenu.subLabel">Full access</div>
+    <div class="subheader-desc" id="subDesc" data-i18n="extensionsMenu.subDesc">These extensions can see and change information on this site.</div>
+  </div>
+
+  <!-- Extensions List -->
+  <div class="ext-list" id="extList">
+    <!-- Rendered dynamically -->
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <button class="footer-btn" onclick="openExtensionsPage()">
+      <span style="font-size: 14px;">⚙️</span>
+      <span id="manageText" data-i18n="extensionsMenu.manageText">Manage extensions</span>
+    </button>
+    <button class="footer-btn" onclick="openWebStore()">
+      <span style="font-size: 14px;">🛍️</span>
+      <span id="storeText" data-i18n="extensionsMenu.storeText">Visit Chrome Web Store</span>
+    </button>
+  </div>
+
+  <!-- Global context menu popover -->
+  <div class="context-menu" id="ctxMenu">
+    <div class="ctx-header" id="ctxHeader">
+      <span id="ctxIcon">🧩</span>
+      <span id="ctxTitle" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Extensions</span>
+    </div>
+    <div class="ctx-item" onclick="handleCtxAction('openTab')">
+      <span id="ctxOpenTab" data-i18n="extensionsMenu.ctxOpenTab">Open in full tab</span>
+    </div>
+    <div class="ctx-item" onclick="handleCtxAction('manage')">
+      <span id="ctxManage" data-i18n="extensionsMenu.ctxManage">Manage extension</span>
+    </div>
+    <div class="ctx-separator"></div>
+    <div class="ctx-item danger" onclick="handleCtxAction('remove')">
+      <span id="ctxRemove" data-i18n="extensionsMenu.ctxRemove">Remove from Adenix</span>
+    </div>
+  </div>
+
+  <script>
+    let currentExtensions = [];
+    let pinnedIds = new Set();
+    let isIndo = true;
+    let activeCtxExtId = null;
+
+    function tExm(key, fb) {
+      return (window.AdenixI18n && window.AdenixI18n.t) ? window.AdenixI18n.t('extensionsMenu.' + key, fb) : fb;
+    }
+
+    function applyTheme(isDark) {
+      if (isDark) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function setLanguage(indo) {
+      isIndo = indo;
+    }
+
+    function renderList() {
+      const container = document.getElementById('extList');
+      closeCtxMenu();
+
+      if (!currentExtensions || currentExtensions.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">🧩</div>
+            <div style="font-size: 13px; font-weight: 500;">${escapeHtml(tExm('emptyTitle', 'No extensions installed'))}</div>
+            <div style="font-size: 11.5px;">${escapeHtml(tExm('emptyDesc', 'Install extensions from Chrome Web Store in 1 click.'))}</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = currentExtensions.map(ext => {
+        const isPinned = pinnedIds.has(ext.id);
+        const safeIcon = sanitizeUrl(ext.iconUrl);
+        const iconHtml = safeIcon
+          ? `<img src="${escapeHtml(safeIcon)}" class="ext-icon-img" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"><span class="ext-icon-fallback" style="display:none;">🌐</span>`
+          : `<span class="ext-icon-fallback">🌐</span>`;
+
+        return `
+          <div class="ext-row" data-menu-act="launch" data-id="${escapeHtml(ext.id)}" data-popup="${escapeHtml(ext.popupUrl || '')}">
+            <div class="ext-icon-wrapper">
+              ${iconHtml}
+            </div>
+            <div class="ext-details">
+              <div class="ext-name" title="${escapeHtml(ext.name)}">${escapeHtml(ext.name)}</div>
+              <div class="ext-subinfo">${escapeHtml(ext.isEnabled === false ? tExm('disabledSub', 'Disabled in this profile') : tExm('enabledSub', 'Has access to this site'))}</div>
+            </div>
+            <div class="ext-actions">
+              <button class="action-btn ${isPinned ? 'pinned' : ''}" data-menu-act="pin" data-id="${escapeHtml(ext.id)}" title="${escapeHtml(isPinned ? tExm('unpin', 'Unpin') : tExm('pinToolbar', 'Pin to toolbar'))}">
+                ${isPinned ? '📌' : '📍'}
+              </button>
+              <button class="action-btn" data-menu-act="ctx" data-id="${escapeHtml(ext.id)}" title="${escapeHtml(tExm('moreActions', 'More actions'))}">
+                ⋮
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function sanitizeUrl(u) {
+      if (!u) return '';
+      const s = String(u).trim();
+      if (/^(chrome-extension|adenix-ext|https?|data:image\/(png|jpeg|jpg|webp|gif|svg\+xml))/i.test(s)) return s;
+      return '';
+    }
+
+    document.getElementById('extList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-menu-act]');
+      if (!btn) return;
+      const act = btn.dataset.menuAct;
+      const id = btn.dataset.id || '';
+      if (act === 'pin') {
+        e.stopPropagation();
+        togglePin(id);
+      } else if (act === 'ctx') {
+        e.stopPropagation();
+        openCtxMenu(id, { stopPropagation(){}, currentTarget: btn });
+      } else if (act === 'launch') {
+        launchExtension(id, btn.dataset.popup || '', e);
+      }
+    });
+
+    function launchExtension(id, popupUrl, event) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'launchExtensionAction',
+          id: id,
+          popupUrl: popupUrl
+        }));
+      }
+    }
+
+    function togglePin(id) {
+      if (pinnedIds.has(id)) {
+        pinnedIds.delete(id);
+      } else {
+        pinnedIds.add(id);
+      }
+      renderList();
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'togglePinExtension',
+          id: id,
+          isPinned: pinnedIds.has(id)
+        }));
+      }
+    }
+
+    function openCtxMenu(id, event) {
+      event.stopPropagation();
+      activeCtxExtId = id;
+      const ext = currentExtensions.find(e => e.id === id);
+      if (!ext) return;
+
+      const menu = document.getElementById('ctxMenu');
+      document.getElementById('ctxTitle').textContent = ext.name;
+      const ctxIcon = document.getElementById('ctxIcon');
+      const safeCtxIcon = sanitizeUrl(ext.iconUrl);
+      if (safeCtxIcon) {
+        ctxIcon.innerHTML = `<img src="${escapeHtml(safeCtxIcon)}" style="width:16px;height:16px;border-radius:4px;object-fit:contain;">`;
+      } else {
+        ctxIcon.textContent = '🌐';
+      }
+
+      // Position menu relative to button
+      const rect = event.currentTarget.getBoundingClientRect();
+      menu.style.top = `${rect.bottom + 4}px`;
+      menu.style.right = `${window.innerWidth - rect.right}px`;
+      menu.classList.add('active');
+    }
+
+    function closeCtxMenu() {
+      const menu = document.getElementById('ctxMenu');
+      if (menu) menu.classList.remove('active');
+      activeCtxExtId = null;
+    }
+
+    function handleCtxAction(actionType) {
+      const id = activeCtxExtId;
+      closeCtxMenu();
+      if (!id) return;
+
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'extensionCtxAction',
+          actionType: actionType,
+          id: id
+        }));
+      }
+    }
+
+    function closeMenu() {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'closeExtensionsMenu' }));
+      }
+    }
+
+    function openExtensionsPage() {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'openExtensionsPage' }));
+      }
+    }
+
+    function openWebStore() {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'openWebStore' }));
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Called from C++ host
+    window.setExtensionsList = function(data) {
+      if (typeof data === 'string') {
+        try { data = JSON.parse(data); } catch(e) {}
+      }
+      if (data) {
+        if (data.isDark !== undefined) applyTheme(data.isDark);
+        if (data.lang && window.AdenixI18n) window.AdenixI18n.load(data.lang);
+        if (data.isIndo !== undefined) setLanguage(data.isIndo);
+        if (data.pinnedIds) pinnedIds = new Set(data.pinnedIds);
+        currentExtensions = data.extensions || [];
+        renderList();
+      }
+    };
+
+    window.addEventListener('adenix_locale_loaded', () => {
+      renderList();
+    });
+
+    // Close context menu on outside click
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('ctxMenu');
+      if (menu && menu.classList.contains('active')) {
+        if (!menu.contains(e.target)) {
+          closeCtxMenu();
+        }
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'extensionsMenuReady' }));
+      }
+    });
+  </script>
+  <script src="adenix-i18n.js"></script>
+</body>
+</html>
+

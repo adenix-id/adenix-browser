@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tab Baru</title>
+  <style>
+    :root {
+      --bg: #090e1a;
+      --card-bg: rgba(30, 41, 59, 0.72);
+      --card-inner: rgba(15, 23, 42, 0.6);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-glow: rgba(14, 165, 233, 0.28);
+      --stat-orange: #f97316;
+      --stat-cyan: #06b6d4;
+      --stat-white: #ffffff;
+      --modal-overlay: rgba(0, 0, 0, 0.72);
+    }
+    body.private-mode {
+      --bg: #140b24;
+      --card-bg: rgba(36, 25, 56, 0.75);
+      --card-inner: rgba(22, 14, 38, 0.65);
+      --card-border: rgba(168, 85, 247, 0.2);
+      --text-main: #f5f3ff;
+      --text-sub: #c4b5fd;
+      --accent: #a855f7;
+      --accent-glow: rgba(168, 85, 247, 0.35);
+      --stat-orange: #fb923c;
+      --stat-cyan: #c084fc;
+      --modal-overlay: rgba(12, 6, 22, 0.82);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1rem 1rem 2rem 1rem;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow-x: hidden;
+    }
+
+    /* Normal Mode Brand Header */
+    .header-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 0.5rem;
+      margin-bottom: 0.8rem;
+    }
+    .header-logo img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 16px var(--accent-glow));
+    }
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      margin-top: 0.35rem;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Private Mode Hero */
+    .private-hero {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 0.5rem;
+      margin-bottom: 0.8rem;
+      text-align: center;
+    }
+    body.private-mode .private-hero {
+      display: flex;
+    }
+    body.private-mode .header-logo {
+      display: none;
+    }
+    .private-mask-badge {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.35);
+      margin-bottom: 0.45rem;
+    }
+    .private-hero-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #f5f3ff;
+      margin-bottom: 0.2rem;
+    }
+    .private-hero-desc {
+      font-size: 0.76rem;
+      color: #c4b5fd;
+      max-width: 320px;
+      line-height: 1.35;
+    }
+
+    /* Clock & Date */
+    .clock-display {
+      font-size: 2.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.1rem;
+    }
+    .date-display {
+      font-size: 0.84rem;
+      color: var(--text-sub);
+      margin-bottom: 1.25rem;
+    }
+
+    /* Search Box */
+    .search-container {
+      width: 100%;
+      max-width: 440px;
+      position: relative;
+      margin-bottom: 1.25rem;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 9999px;
+      padding: 0.8rem 3.4rem 0.8rem 1.25rem;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      outline: none;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15);
+      transition: all 0.2s ease;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+    .search-btn {
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .search-btn svg {
+      width: 17px;
+      height: 17px;
+      fill: #ffffff;
+    }
+
+    /* Status Privasi Dashboard Widget (Screenshot 1) */
+    .privacy-dashboard-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 1.2rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      transition: all 0.25s ease;
+    }
+    .privacy-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .privacy-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.02em;
+    }
+    .privacy-shield-icon {
+      width: 17px;
+      height: 17px;
+      stroke: var(--accent);
+    }
+    .btn-toggle-eye {
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      border-radius: 8px;
+      transition: color 0.15s ease;
+    }
+    .btn-toggle-eye:active {
+      color: var(--text-main);
+    }
+    .privacy-stats-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .stat-col {
+      flex: 1;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .stat-number {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+    .color-orange { color: var(--stat-orange); }
+    .color-cyan { color: var(--stat-cyan); }
+    .color-white { color: var(--stat-white); }
+    .stat-label {
+      font-size: 0.68rem;
+      color: var(--text-sub);
+      margin-top: 4px;
+      line-height: 1.25;
+      font-weight: 500;
+    }
+    .stat-divider {
+      width: 1px;
+      height: 38px;
+      background: var(--card-border);
+      align-self: center;
+    }
+
+    /* Speed Dials Card Container (Screenshot 1) */
+    .speed-dials-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      border-radius: 20px;
+      padding: 16px 12px;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+    .shortcuts-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.1rem 0.6rem;
+      width: 100%;
+    }
+    .shortcut-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .shortcut-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: var(--text-main);
+      gap: 0.45rem;
+      width: 100%;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .shortcut-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--card-inner);
+      border: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .shortcut-item:active .shortcut-icon {
+      transform: scale(0.92);
+      border-color: var(--accent);
+    }
+    .shortcut-icon img.favicon-img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+    .shortcut-icon .avatar-letter {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .shortcut-label {
+      font-size: 0.72rem;
+      color: var(--text-sub);
+      text-align: center;
+      max-width: 76px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+
+    /* Add Tile */
+    .add-icon-btn {
+      border: 1.5px dashed var(--card-border);
+      background: transparent;
+      color: var(--accent);
+      font-size: 1.6rem;
+      cursor: pointer;
+    }
+    .add-icon-btn:active {
+      background: var(--card-inner);
+    }
+
+    /* Bottom Status Pill */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid #10b981;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      color: #10b981;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-top: auto;
+    }
+    body.private-mode .status-badge {
+      background: rgba(168, 85, 247, 0.14);
+      border-color: #a855f7;
+      color: #c084fc;
+    }
+
+    /* Speed Dial Long-Press Context Menu (Screenshot 2) */
+    .context-menu-backdrop {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--modal-overlay);
+      backdrop-filter: blur(5px);
+      z-index: 1000;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .context-menu-sheet {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px 24px 0 0;
+      width: 100%;
+      max-width: 480px;
+      padding: 1.25rem 1rem 1.75rem 1rem;
+      box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.5);
+      animation: slideUp 0.22s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .context-menu-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 0.5rem 0.85rem 0.5rem;
+    }
+    .context-header-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--card-inner);
+      border: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .context-header-info {
+      overflow: hidden;
+    }
+    .context-header-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .context-header-url {
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .context-menu-divider {
+      height: 1px;
+      background: var(--card-border);
+      margin-bottom: 0.5rem;
+    }
+    .context-menu-items {
+      display: flex;
+      flex-direction: column;
+    }
+    .ctx-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .ctx-item:active {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .ctx-item-icon {
+      font-size: 1.15rem;
+      width: 24px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .ctx-item.text-danger {
+      color: #ef4444;
+    }
+
+    /* Modal Dialog: Add / Edit Shortcut */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--modal-overlay);
+      backdrop-filter: blur(4px);
+      z-index: 1100;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 360px;
+      padding: 1.5rem;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .modal-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .modal-input:focus {
+      border-color: var(--accent);
+    }
+    .modal-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .btn-modal {
+      flex: 1;
+      padding: 0.75rem;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-modal.primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-modal.danger {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid #ef4444;
+      color: #ef4444;
+    }
+    .btn-modal.cancel {
+      background: var(--card-border);
+      color: var(--text-sub);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Normal Mode Header -->
+  <div class="header-logo">
+    <picture>
+      <source srcset="../icons/adenix_logo_light.png" media="(prefers-color-scheme: light)">
+      <img src="../icons/adenix_logo_dark.png" alt="Adenix">
+    </picture>
+    <div class="brand-title">ADENIX BROWSER</div>
+  </div>
+
+  <!-- Dedicated Private Browsing Hero -->
+  <div class="private-hero">
+    <div class="private-mask-badge">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" fill="#ffffff" opacity="0.15"/>
+        <path d="M4 10C4 6.5 8 5.5 10 7C11 8 13 8 14 7C16 5.5 20 6.5 20 10C20 14.5 15 18 12 18C9 18 4 14.5 4 10Z" fill="#ffffff"/>
+        <ellipse cx="8.5" cy="11" rx="2" ry="1.5" fill="#7C3AED" transform="rotate(-15 8.5 11)"/>
+        <ellipse cx="15.5" cy="11" rx="2" ry="1.5" fill="#7C3AED" transform="rotate(15 15.5 11)"/>
+      </svg>
+    </div>
+    <div class="private-hero-title">ADENIX PRIVATE BROWSING</div>
+    <div class="private-hero-desc">Mode Privat Aktif • Riwayat, kuki, dan data situs dihapus otomatis saat tab ditutup.</div>
+  </div>
+
+  <div class="clock-display" id="clock">13:05</div>
+  <div class="date-display" id="date">Selasa, 10 November</div>
+
+  <!-- Search Input Container -->
+  <div class="search-container">
+    <input type="text" class="search-input" id="searchBox" placeholder="Search Google or type a URL..." autocomplete="off" />
+    <button class="search-btn" onclick="doSearch()" aria-label="Search">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    </button>
+  </div>
+
+  <!-- Status Privasi Dashboard Widget (Screenshot 1) -->
+  <div class="privacy-dashboard-card" id="privacyCard">
+    <div class="privacy-card-header">
+      <div class="privacy-title-group">
+        <svg class="privacy-shield-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <span id="privacyStatusTitle">Privacy Status</span>
+      </div>
+      <button class="btn-toggle-eye" id="btnTogglePrivacy" onclick="togglePrivacyWidget()" title="Toggle Widget">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
+    <div class="privacy-stats-row" id="privacyStatsContent">
+      <div class="stat-col">
+        <div class="stat-number color-orange" id="statBlocked">144K</div>
+        <div class="stat-label" id="labelBlocked">Trackers &amp; Ads Blocked</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-col">
+        <div class="stat-number color-cyan" id="statBandwidth">3.22 GB</div>
+        <div class="stat-label" id="labelBandwidth">Est. Data Saved</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-col">
+        <div class="stat-number color-white" id="statTime">2h</div>
+        <div class="stat-label" id="labelTime">Est. Time Saved</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Speed Dials Card Container (Screenshot 1) -->
+  <div class="speed-dials-card">
+    <div class="shortcuts-grid" id="shortcutsGrid"></div>
+  </div>
+
+  <!-- Bottom Protection Badge -->
+  <div class="status-badge" id="statusBadge">
+    <span>🛡️</span>
+    <span id="statusText">Adenix Shields & Anti-Blokir: AKTIF</span>
+  </div>
+
+  <!-- Speed Dial Context Menu Modal (Screenshot 2) -->
+  <div class="context-menu-backdrop" id="contextMenuModal" onclick="closeContextMenuOnBackdrop(event)">
+    <div class="context-menu-sheet">
+      <div class="context-menu-header">
+        <div class="context-header-icon" id="ctxIcon"></div>
+        <div class="context-header-info">
+          <div class="context-header-title" id="ctxTitle">Google</div>
+          <div class="context-header-url" id="ctxUrl">google.com</div>
+        </div>
+      </div>
+      <div class="context-menu-divider"></div>
+      <div class="context-menu-items">
+        <div class="ctx-item" onclick="ctxActionAdd()">
+          <span class="ctx-item-icon">➕</span>
+          <span class="ctx-item-text">Tambahkan situs</span>
+        </div>
+        <div class="ctx-item" onclick="ctxActionOpenNewTab()">
+          <span class="ctx-item-icon">🗂️</span>
+          <span class="ctx-item-text">Buka di tab baru</span>
+        </div>
+        <div class="ctx-item" onclick="ctxActionOpenPrivateTab()">
+          <span class="ctx-item-icon">🎭</span>
+          <span class="ctx-item-text">Buka di tab Privat</span>
+        </div>
+        <div class="ctx-item" onclick="ctxActionDownload()">
+          <span class="ctx-item-icon">⬇️</span>
+          <span class="ctx-item-text">Download link</span>
+        </div>
+        <div class="ctx-item text-danger" onclick="ctxActionDelete()">
+          <span class="ctx-item-icon">🗑️</span>
+          <span class="ctx-item-text">Hapus</span>
+        </div>
+        <div class="ctx-item" onclick="ctxActionPin()">
+          <span class="ctx-item-icon">📌</span>
+          <span class="ctx-item-text" id="ctxPinText">Sematkan pintasan ini</span>
+        </div>
+        <div class="ctx-item" onclick="ctxActionToggleRecents()">
+          <span class="ctx-item-icon">🕒</span>
+          <span class="ctx-item-text">Tampilkan situs yang sering dikunjungi</span>
+        </div>
+        <div class="ctx-item" onclick="ctxActionHideWidget()">
+          <span class="ctx-item-icon">👁️</span>
+          <span class="ctx-item-text">Sembunyikan widget</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Dialog: Add / Edit Shortcut -->
+  <div class="modal-backdrop" id="shortcutModal">
+    <div class="modal-card">
+      <div class="modal-title" id="modalTitle">Tambah Pintasan</div>
+      <input type="text" class="modal-input" id="modalName" placeholder="Nama Situs (cth: Kompas)" />
+      <input type="text" class="modal-input" id="modalUrl" placeholder="URL Situs (cth: kompas.com)" />
+      <div class="modal-actions">
+        <button class="btn-modal danger" id="btnDeleteShortcut" style="display:none;" onclick="deleteActiveShortcut()">Hapus</button>
+        <button class="btn-modal cancel" onclick="closeModal()">Batal</button>
+        <button class="btn-modal primary" onclick="saveActiveShortcut()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. Detect Mode (Normal / Private / Clean Incognito)
+    const appLang = (window.AdenixApp && typeof window.AdenixApp.getLanguage === 'function')
+      ? window.AdenixApp.getLanguage()
+      : 'en';
+    const isIndo = appLang === 'id';
+    const urlParams = new URLSearchParams(window.location.search);
+    const modeParam = urlParams.get('mode');
+    const isCleanIncognito = modeParam === 'clean_incognito';
+    const isPrivate = modeParam === 'private' || isCleanIncognito;
+    if (isPrivate) {
+      document.body.classList.add('private-mode');
+      if (isCleanIncognito) {
+        const titleEl = document.querySelector('.private-hero-title');
+        const descEl = document.querySelector('.private-hero-desc');
+        if (titleEl) titleEl.textContent = 'ADENIX CLEAN INCOGNITO';
+        if (descEl) {
+          descEl.textContent = isIndo
+            ? 'Incognito Bersih Aktif • Cookie, cache, dan penyimpanan terisolasi 100% & dihapus total saat ditutup.'
+            : 'Clean Incognito Active • Cookies, cache, and storage are 100% isolated & wiped completely on close.';
+        }
+        document.getElementById('searchBox').placeholder = isIndo
+          ? 'Incognito Bersih • Cari di Google atau ketik URL...'
+          : 'Clean Incognito • Search Google or type a URL...';
+        document.getElementById('statusText').textContent = isIndo
+          ? 'Incognito Bersih: Cookie & Cache Terisolasi'
+          : 'Clean Incognito: Cookies & Cache Isolated';
+      } else {
+        const titleEl = document.querySelector('.private-hero-title');
+        const descEl = document.querySelector('.private-hero-desc');
+        if (titleEl) titleEl.textContent = 'ADENIX PRIVATE BROWSING';
+        if (descEl) {
+          descEl.textContent = isIndo
+            ? 'Mode Privat Aktif • Riwayat penjelajahan tidak disimpan otomatis saat tab ditutup.'
+            : 'Private Mode Active • Browsing history is not saved automatically when the tab closes.';
+        }
+        document.getElementById('searchBox').placeholder = isIndo
+          ? 'Mode Privat • Cari di Google atau ketik URL...'
+          : 'Private Mode • Search Google or type a URL...';
+        document.getElementById('statusText').textContent = isIndo
+          ? 'Mode Privat: Riwayat Tidak Disimpan'
+          : 'Private Mode: History Not Saved';
+      }
+    }
+
+    // 2. Clock & Date
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('clock').textContent = `${h}:${m}`;
+      const options = { weekday: 'long', day: 'numeric', month: 'long' };
+      document.getElementById('date').textContent = now.toLocaleDateString('id-ID', options);
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // 3. Search Engine Handler
+    function doSearch() {
+      const query = document.getElementById('searchBox').value.trim();
+      if (!query) return;
+      if (query.includes('.') && !query.includes(' ') && !query.startsWith('http')) {
+        window.location.href = 'https://' + query;
+      } else if (query.startsWith('http://') || query.startsWith('https://')) {
+        window.location.href = query;
+      } else {
+        window.location.href = 'https://www.google.com/search?q=' + encodeURIComponent(query);
+      }
+    }
+    document.getElementById('searchBox').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') doSearch();
+    });
+
+    // 4. Privacy Stats Dashboard Widget Logic
+    function loadPrivacyStats() {
+      // Check hidden state
+      const isHidden = localStorage.getItem('adenix_privacy_widget_hidden') === 'true';
+      const card = document.getElementById('privacyCard');
+      const content = document.getElementById('privacyStatsContent');
+      if (isHidden) {
+        content.style.display = 'none';
+      } else {
+        content.style.display = 'flex';
+      }
+
+      // Dynamic Localization based on app language
+      try {
+        const lang = (window.AdenixApp && typeof window.AdenixApp.getLanguage === 'function')
+          ? window.AdenixApp.getLanguage()
+          : 'en';
+        const searchBox = document.getElementById('searchBox');
+        const titleEl = document.getElementById('privacyStatusTitle');
+        const lblBlocked = document.getElementById('labelBlocked');
+        const lblBandwidth = document.getElementById('labelBandwidth');
+        const lblTime = document.getElementById('labelTime');
+        if (lang === 'id') {
+          if (searchBox && !isPrivate) searchBox.placeholder = 'Cari di Google atau ketik URL...';
+          if (titleEl) titleEl.textContent = 'Status Privasi';
+          if (lblBlocked) lblBlocked.textContent = 'Pelacak & Iklan Diblokir';
+          if (lblBandwidth) lblBandwidth.textContent = 'Perkiraan Data Dihemat';
+          if (lblTime) lblTime.textContent = 'Est. Penghematan Waktu';
+        } else {
+          if (searchBox && !isPrivate) searchBox.placeholder = 'Search Google or type a URL...';
+          if (titleEl) titleEl.textContent = 'Privacy Status';
+          if (lblBlocked) lblBlocked.textContent = 'Trackers & Ads Blocked';
+          if (lblBandwidth) lblBandwidth.textContent = 'Est. Data Saved';
+          if (lblTime) lblTime.textContent = 'Est. Time Saved';
+        }
+      } catch (e) {}
+
+      // Live Stats from native Android AdenixApp
+      if (window.AdenixApp && typeof window.AdenixApp.getPrivacyStats === 'function') {
+        try {
+          const stats = JSON.parse(window.AdenixApp.getPrivacyStats());
+          if (stats.blocked) document.getElementById('statBlocked').textContent = stats.blocked;
+          if (stats.dataSaved) document.getElementById('statBandwidth').textContent = stats.dataSaved;
+          if (stats.timeSaved) document.getElementById('statTime').textContent = stats.timeSaved;
+        } catch (e) {}
+      }
+    }
+
+    function togglePrivacyWidget() {
+      const content = document.getElementById('privacyStatsContent');
+      const isHidden = content.style.display === 'none';
+      content.style.display = isHidden ? 'flex' : 'none';
+      localStorage.setItem('adenix_privacy_widget_hidden', String(!isHidden));
+    }
+
+    // 5. Built-in High Quality SVGs for major brands
+    const BRAND_ICONS = {
+      google: `<svg viewBox="0 0 24 24" width="28" height="28"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>`,
+      youtube: `<svg viewBox="0 0 24 24" width="28" height="28"><path fill="#FF0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"/><path fill="#FFFFFF" d="M9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`,
+      chatgpt: `<svg viewBox="0 0 24 24" width="28" height="28" fill="#10A37F"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>`,
+      reddit: `<svg viewBox="0 0 512 512" width="28" height="28"><circle cx="256" cy="256" r="256" fill="#FF4500"/><path d="M304.6 119a39.8 39.8 0 10-.3-17.3 64.2 64.2 0 00-57.2 63.8v.2a191 191 0 00-92.3 27.1A55.7 55.7 0 1097 287.4c1.8 64.7 72.3 116.7 159 116.7s157.3-52 159-116.8a55.7 55.7 0 10-57.8-94.5A191.4 191.4 0 00264 165.7v-.2a47 47 0 0140.5-46.5zm-152 153.3c.9-20.2 14.3-35.7 30-35.7 15.5 0 27.4 16.4 26.5 36.6-1 20.2-12.6 27.5-28.2 27.5s-29.3-8.2-28.4-28.4zm177.2-35.7c15.6 0 29 15.5 30 35.7.9 20.2-12.8 28.4-28.4 28.4-15.6 0-27.3-7.3-28.2-27.5-1-20.2 11-36.6 26.6-36.6zM311.2 319c3 .3 4.8 3.3 3.7 6a63.6 63.6 0 01-117.5 0 4.4 4.4 0 013.7-6 550.7 550.7 0 01110.1 0z" fill="#FFF"/></svg>`,
+      github: `<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>`,
+      wikipedia: `<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M12.09 13.119c-.936 1.932-2.217 4.548-2.853 5.728-.616 1.074-1.127.931-1.532.029-1.406-3.321-4.293-9.144-5.651-12.409-.251-.601-.441-.987-.619-1.139-.181-.15-.554-.24-1.122-.271C.103 5.033 0 4.982 0 4.898v-.455l.052-.045c.924-.005 5.401 0 5.401 0l.051.045v.434c0 .119-.075.176-.225.176l-.564.031c-.485.029-.727.164-.727.436 0 .135.053.33.166.601 1.082 2.646 4.818 10.521 4.818 10.521l.136.046 2.411-4.81-.482-1.067-1.658-3.264s-.318-.654-.428-.872c-.728-1.443-.712-1.518-1.447-1.617-.207-.023-.313-.05-.313-.149v-.468l.06-.045h4.292l.113.037v.451c0 .105-.076.15-.227.15l-.308.047c-.792.061-.661.381-.136 1.422l1.582 3.252 1.758-3.504c.293-.64.233-.801.111-.947-.07-.084-.305-.22-.812-.24l-.201-.021c-.052 0-.098-.015-.145-.051-.045-.031-.067-.076-.067-.129v-.427l.061-.045c1.247-.008 4.043 0 4.043 0l.059.045v.436c0 .121-.059.178-.193.178-.646.03-.782.095-1.023.439-.12.186-.375.589-.646 1.039l-2.301 4.273-.065.135 2.792 5.712.17.048 4.396-10.438c.154-.422.129-.722-.064-.895-.197-.172-.346-.273-.857-.295l-.42-.016c-.061 0-.105-.014-.152-.045-.043-.029-.072-.075-.072-.119v-.436l.059-.045h4.961l.041.045v.437c0 .119-.074.18-.209.18-.648.03-1.127.18-1.443.421-.314.255-.557.616-.736 1.067 0 0-4.043 9.258-5.426 12.339-.525 1.007-1.053.917-1.503-.031-.571-1.171-1.773-3.786-2.646-5.71l.053-.036z"/></svg>`,
+      detik: `<svg viewBox="0 0 100 100" width="30" height="30"><rect width="100" height="100" rx="22" fill="#00529C"/><text x="50" y="73" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="66" font-weight="900" fill="#FFFFFF" text-anchor="middle">d</text></svg>`,
+      adenix: `<picture><source srcset="../icons/adenix_logo_light.png" media="(prefers-color-scheme: light)"><img src="../icons/adenix_logo_dark.png" alt="Adenix" style="width:30px;height:30px;object-fit:contain;"></picture>`,
+      x: `<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>`,
+      whatsapp: `<svg viewBox="0 0 24 24" width="28" height="28" fill="#25D366"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 012.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 01-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24z"/></svg>`,
+      facebook: `<svg viewBox="0 0 24 24" width="28" height="28" fill="#1877F2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>`,
+      kompas: `<svg viewBox="0 0 100 100" width="30" height="30"><rect width="100" height="100" rx="22" fill="#0D47A1"/><text x="50" y="73" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="64" font-weight="900" fill="#FFFFFF" text-anchor="middle">K</text></svg>`
+    };
+
+    // 6. Default Speed Dials List
+    const DEFAULT_SPEED_DIALS = [
+      { id: 'google', name: 'Google', url: 'https://www.google.com' },
+      { id: 'youtube', name: 'YouTube', url: 'https://www.youtube.com' },
+      { id: 'chatgpt', name: 'ChatGPT', url: 'https://chatgpt.com' },
+      { id: 'reddit', name: 'Reddit', url: 'https://www.reddit.com' },
+      { id: 'github', name: 'GitHub', url: 'https://github.com' },
+      { id: 'wikipedia', name: 'Wikipedia', url: 'https://id.wikipedia.org' },
+      { id: 'detik', name: 'Detik', url: 'https://www.detik.com' },
+      { id: 'adenix', name: 'Adenix', url: 'https://adenix.biz.id' }
+    ];
+
+    let speedDials = [];
+    function loadSpeedDials() {
+      try {
+        const stored = localStorage.getItem('adenix_speed_dials');
+        if (stored) {
+          speedDials = JSON.parse(stored);
+        }
+      } catch (e) {
+        speedDials = [];
+      }
+      if (!Array.isArray(speedDials) || speedDials.length === 0) {
+        speedDials = JSON.parse(JSON.stringify(DEFAULT_SPEED_DIALS));
+      }
+    }
+
+    function saveSpeedDials() {
+      try {
+        localStorage.setItem('adenix_speed_dials', JSON.stringify(speedDials));
+      } catch (e) {}
+    }
+
+    function getDomain(urlStr) {
+      try {
+        let u = urlStr;
+        if (!u.startsWith('http://') && !u.startsWith('https://')) u = 'https://' + u;
+        return new URL(u).hostname.replace(/^www\./, '');
+      } catch (e) {
+        return urlStr.replace(/^https?:\/\//, '').split('/')[0].replace(/^www\./, '');
+      }
+    }
+
+    function getShortcutVisual(name, url) {
+      const normName = (name || '').toLowerCase();
+      const normUrl = (url || '').toLowerCase();
+
+      for (const [key, svg] of Object.entries(BRAND_ICONS)) {
+        if (normName.includes(key) || normUrl.includes(key)) {
+          return { type: 'svg', html: svg };
+        }
+      }
+
+      const domain = getDomain(url);
+      const initial = (name || domain || 'W').charAt(0).toUpperCase();
+      const favUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`;
+      const fallbackFav = `https://icons.duckduckgo.com/ip3/${encodeURIComponent(domain)}.ico`;
+
+      return {
+        type: 'img',
+        favUrl: favUrl,
+        fallbackFav: fallbackFav,
+        initial: initial,
+        domain: domain
+      };
+    }
+
+    // 7. Render Speed Dials Grid
+    function renderSpeedDials() {
+      const grid = document.getElementById('shortcutsGrid');
+      grid.innerHTML = '';
+
+      speedDials.forEach((item, index) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'shortcut-wrapper';
+
+        const a = document.createElement('a');
+        a.className = 'shortcut-item';
+        a.href = item.url.startsWith('http') ? item.url : 'https://' + item.url;
+
+        const iconDiv = document.createElement('div');
+        iconDiv.className = 'shortcut-icon';
+
+        const visual = getShortcutVisual(item.name, item.url);
+        if (visual.type === 'svg') {
+          iconDiv.innerHTML = visual.html;
+        } else {
+          const img = document.createElement('img');
+          img.className = 'favicon-img';
+          img.src = visual.favUrl;
+          img.alt = item.name;
+          img.onerror = function() {
+            if (this.src !== visual.fallbackFav) {
+              this.src = visual.fallbackFav;
+            } else {
+              iconDiv.innerHTML = `<span class="avatar-letter" style="color:var(--accent)">${visual.initial}</span>`;
+            }
+          };
+          iconDiv.appendChild(img);
+        }
+
+        const label = document.createElement('div');
+        label.className = 'shortcut-label';
+        label.textContent = item.name;
+
+        a.appendChild(iconDiv);
+        a.appendChild(label);
+        wrap.appendChild(a);
+
+        // Long Press to trigger Speed Dial Context Menu (Image 2)
+        let pressTimer = null;
+        let isLongPress = false;
+
+        wrap.addEventListener('touchstart', (e) => {
+          isLongPress = false;
+          pressTimer = setTimeout(() => {
+            isLongPress = true;
+            openContextMenu(index);
+          }, 500);
+        }, { passive: true });
+
+        wrap.addEventListener('touchend', (e) => {
+          if (pressTimer) clearTimeout(pressTimer);
+          if (isLongPress) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        });
+
+        wrap.addEventListener('touchmove', () => {
+          if (pressTimer) clearTimeout(pressTimer);
+        });
+
+        // Right-click support on desktop/mouse
+        wrap.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          openContextMenu(index);
+        });
+
+        grid.appendChild(wrap);
+      });
+
+      // (+) Tambahkan baru button (Image 1)
+      const addWrap = document.createElement('div');
+      addWrap.className = 'shortcut-wrapper';
+      addWrap.innerHTML = `
+        <div class="shortcut-item" onclick="openAddModal()">
+          <div class="shortcut-icon add-icon-btn">+</div>
+          <div class="shortcut-label">Tambahkan baru</div>
+        </div>
+      `;
+      grid.appendChild(addWrap);
+    }
+
+    // 8. Speed Dial Context Menu Actions (Screenshot 2)
+    let activeCtxIndex = -1;
+
+    function openContextMenu(index) {
+      activeCtxIndex = index;
+      const item = speedDials[index];
+      const domain = getDomain(item.url);
+
+      document.getElementById('ctxTitle').textContent = item.name;
+      document.getElementById('ctxUrl').textContent = domain;
+
+      const visual = getShortcutVisual(item.name, item.url);
+      const iconWrap = document.getElementById('ctxIcon');
+      if (visual.type === 'svg') {
+        iconWrap.innerHTML = visual.html;
+      } else {
+        iconWrap.innerHTML = `<img src="${visual.favUrl}" style="width:24px;height:24px;object-fit:contain;" onerror="this.src='${visual.fallbackFav}'"/>`;
+      }
+
+      document.getElementById('contextMenuModal').style.display = 'flex';
+    }
+
+    function closeContextMenu() {
+      document.getElementById('contextMenuModal').style.display = 'none';
+      activeCtxIndex = -1;
+    }
+
+    function closeContextMenuOnBackdrop(e) {
+      if (e.target.id === 'contextMenuModal') {
+        closeContextMenu();
+      }
+    }
+
+    function ctxActionAdd() {
+      closeContextMenu();
+      openAddModal();
+    }
+
+    function ctxActionOpenNewTab() {
+      if (activeCtxIndex < 0) return;
+      const url = speedDials[activeCtxIndex].url;
+      closeContextMenu();
+      if (window.AdenixApp && typeof window.AdenixApp.openInNewTab === 'function') {
+        window.AdenixApp.openInNewTab(url, false);
+      } else {
+        window.open(url, '_blank');
+      }
+    }
+
+    function ctxActionOpenPrivateTab() {
+      if (activeCtxIndex < 0) return;
+      const url = speedDials[activeCtxIndex].url;
+      closeContextMenu();
+      if (window.AdenixApp && typeof window.AdenixApp.openInNewTab === 'function') {
+        window.AdenixApp.openInNewTab(url, true);
+      } else {
+        window.location.href = url;
+      }
+    }
+
+    function ctxActionDownload() {
+      if (activeCtxIndex < 0) return;
+      const url = speedDials[activeCtxIndex].url;
+      closeContextMenu();
+      if (window.AdenixApp && typeof window.AdenixApp.downloadUrl === 'function') {
+        window.AdenixApp.downloadUrl(url);
+      } else {
+        window.location.href = url;
+      }
+    }
+
+    function ctxActionDelete() {
+      if (activeCtxIndex < 0) return;
+      speedDials.splice(activeCtxIndex, 1);
+      saveSpeedDials();
+      renderSpeedDials();
+      closeContextMenu();
+    }
+
+    function ctxActionPin() {
+      if (activeCtxIndex < 0) return;
+      // Move this item to front of the speed dials
+      const item = speedDials.splice(activeCtxIndex, 1)[0];
+      speedDials.unshift(item);
+      saveSpeedDials();
+      renderSpeedDials();
+      closeContextMenu();
+    }
+
+    function ctxActionToggleRecents() {
+      closeContextMenu();
+      // Inform user or show toast
+      alert('Situs yang sering dikunjungi diperbarui secara otomatis.');
+    }
+
+    function ctxActionHideWidget() {
+      closeContextMenu();
+      togglePrivacyWidget();
+    }
+
+    // 9. Add / Edit Modal Logic
+    let activeEditIndex = -1;
+
+    function openAddModal() {
+      activeEditIndex = -1;
+      document.getElementById('modalTitle').textContent = 'Tambah Pintasan Baru';
+      document.getElementById('modalName').value = '';
+      document.getElementById('modalUrl').value = '';
+      document.getElementById('btnDeleteShortcut').style.display = 'none';
+      document.getElementById('shortcutModal').style.display = 'flex';
+      document.getElementById('modalName').focus();
+    }
+
+    function closeModal() {
+      document.getElementById('shortcutModal').style.display = 'none';
+      activeEditIndex = -1;
+    }
+
+    function saveActiveShortcut() {
+      const name = document.getElementById('modalName').value.trim();
+      let url = document.getElementById('modalUrl').value.trim();
+      if (!name || !url) {
+        alert('Harap isi nama dan URL situs!');
+        return;
+      }
+      if (!url.startsWith('http://') && !url.startsWith('https://')) {
+        url = 'https://' + url;
+      }
+
+      if (activeEditIndex >= 0) {
+        speedDials[activeEditIndex] = { id: 'sd_' + Date.now(), name: name, url: url };
+      } else {
+        speedDials.push({ id: 'sd_' + Date.now(), name: name, url: url });
+      }
+
+      saveSpeedDials();
+      renderSpeedDials();
+      closeModal();
+    }
+
+    function deleteActiveShortcut() {
+      if (activeEditIndex >= 0) {
+        speedDials.splice(activeEditIndex, 1);
+        saveSpeedDials();
+        renderSpeedDials();
+        closeModal();
+      }
+    }
+
+    // Initialize
+    loadSpeedDials();
+    renderSpeedDials();
+    loadPrivacyStats();
+  </script>
+</body>
+</html>

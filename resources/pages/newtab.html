@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Tab - Adenix Browser</title>
+  <link rel="icon" type="image/x-icon" href="../icons/adenix.ico">
+  <style>
+    :root {
+      --bg-dark: #1d212b;
+      --body-bg: radial-gradient(circle at 50% 15%, #232836 0%, #1a1e28 80%);
+      --ambient-bg: radial-gradient(circle, rgba(108, 154, 239, 0.08) 0%, rgba(139, 120, 224, 0.05) 50%, transparent 70%);
+      --card-bg: rgba(37, 42, 55, 0.88);
+      --card-hover: #2d3343;
+      --card-border: #333a4b;
+      --text-main: #e2e6ee;
+      --text-sub: #949eb2;
+      --adenix-cyan: #7ca5f0;
+      --adenix-cyan-hover: #9abaf5;
+      --adenix-blue: #3d6bc5;
+      --adenix-purple: #a594eb;
+      --adenix-green: #72c299;
+      --adenix-glow: rgba(108, 154, 239, 0.16);
+      --search-bg: rgba(27, 31, 41, 0.92);
+
+      --menu-bg: #232834;
+      --menu-border: #343b4e;
+      --menu-text: #e2e6ee;
+      --menu-hover: rgba(108, 154, 239, 0.13);
+      --menu-hover-text: #8eb4f5;
+      --menu-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --menu-danger: #df7676;
+      --menu-danger-hover-bg: rgba(223, 118, 118, 0.14);
+      --menu-danger-hover-text: #eba0a0;
+
+      --modal-bg: #252a37;
+      --modal-border: #343b4e;
+      --modal-title: #e2e6ee;
+      --modal-label: #949eb2;
+      --modal-input-bg: #1b1f29;
+      --modal-input-border: #343b4e;
+      --modal-input-text: #e2e6ee;
+      --modal-btn-cancel-text: #949eb2;
+      --modal-btn-cancel-hover-bg: rgba(255, 255, 255, 0.07);
+      --modal-btn-save-bg: #3d6bc5;
+      --modal-btn-save-text: #f5f7fb;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    /* Modern Rounded Scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background-color: rgba(255, 255, 255, 0.25);
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+      min-height: 24px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(255, 255, 255, 0.45);
+    }
+    body {
+      background: var(--body-bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.5rem 3.5rem;
+      position: relative;
+      overflow-x: hidden;
+      user-select: none;
+    }
+    /* Subtle Ambient Backdrop */
+    body::before {
+      content: '';
+      position: absolute;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 450px;
+      background: var(--ambient-bg);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      width: 100%;
+      z-index: 10;
+    }
+
+    /* Adenix Stats Widget */
+    .stats-widget {
+      display: flex;
+      gap: 2.2rem;
+    }
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .stat-value {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .stat-value.cyan { color: var(--adenix-cyan); }
+    .stat-value.purple { color: #a78bfa; }
+    .stat-value.green { color: var(--adenix-green); }
+    .stat-value.blue { color: #60a5fa; }
+
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Shields pill */
+    .shields-widget {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 0.6rem 1.1rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.20);
+    }
+    .shields-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--adenix-cyan);
+      box-shadow: 0 0 10px var(--adenix-cyan);
+    }
+
+    /* Center Content */
+    .center-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      z-index: 10;
+      gap: 1.6rem;
+    }
+
+    /* Brand Logo & Clock */
+    .brand-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .brand-logo-picture {
+      display: inline-block;
+      line-height: 0;
+    }
+    .brand-logo-img {
+      width: 76px;
+      height: 76px;
+      filter: drop-shadow(0 4px 16px rgba(108, 154, 239, 0.24));
+      transition: transform 0.3s ease;
+      object-fit: contain;
+    }
+    .brand-logo-img:hover {
+      transform: scale(1.06) rotate(2deg);
+    }
+    .brand-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #8cb4f5, #a594eb);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-top: -0.2rem;
+    }
+
+    .clock-widget {
+      text-align: center;
+      margin-bottom: 0.3rem;
+    }
+    .time-text {
+      font-size: 4.6rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      text-shadow: 0 4px 24px rgba(0,0,0,0.6);
+    }
+    .date-text {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--text-sub);
+      margin-top: 0.4rem;
+    }
+
+    /* Search Container */
+    .search-container {
+      width: 100%;
+      position: relative;
+    }
+    .search-box {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      background: var(--search-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 9999px;
+      padding: 0.35rem 0.6rem 0.35rem 1.4rem;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
+    }
+    .search-box:focus-within {
+      border-color: var(--adenix-cyan);
+      box-shadow: 0 0 0 3px var(--adenix-glow), 0 10px 28px rgba(0, 0, 0, 0.28);
+      transform: translateY(-2px);
+    }
+    .search-icon {
+      font-size: 1.25rem;
+      margin-right: 0.85rem;
+      color: var(--adenix-cyan);
+    }
+    .search-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 1.1rem;
+      color: var(--text-main);
+      padding: 0.75rem 0;
+    }
+    .search-input::placeholder {
+      color: var(--text-sub);
+    }
+    .search-btn {
+      background: var(--adenix-blue);
+      color: #f5f7fb;
+      border: none;
+      padding: 0.7rem 1.4rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 2px 10px rgba(35, 41, 54, 0.18);
+    }
+    .search-btn:hover {
+      opacity: 0.92;
+      transform: scale(1.02);
+    }
+
+    /* Search Engine Selector */
+    .engine-pills {
+      display: flex;
+      gap: 0.6rem;
+      justify-content: center;
+      margin-top: -0.4rem;
+    }
+    .engine-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .engine-pill.active {
+      color: var(--text-main);
+      background: rgba(108, 154, 239, 0.16);
+      border-color: var(--adenix-cyan);
+    }
+
+    /* Speed Dials */
+    .speed-dials {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.2rem;
+      width: 100%;
+      margin-top: 1rem;
+    }
+    .tile-wrapper {
+      position: relative;
+      display: flex;
+    }
+    .tile {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      padding: 1.2rem 1rem;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      text-decoration: none;
+      color: var(--text-main);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+      cursor: pointer;
+      user-select: none;
+    }
+    .tile:hover {
+      background: var(--card-hover);
+      border-color: var(--adenix-cyan);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+    }
+    .tile-menu-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.38);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s, background 0.2s, transform 0.2s, color 0.2s;
+      cursor: pointer;
+      z-index: 5;
+      font-size: 14px;
+      line-height: 1;
+    }
+    body.light-theme .tile-menu-btn {
+      background: rgba(35, 41, 54, 0.08);
+    }
+    .tile-wrapper:hover .tile-menu-btn,
+    .tile-menu-btn.active {
+      opacity: 1;
+    }
+    .tile-menu-btn:hover {
+      background: rgba(108, 154, 239, 0.22);
+      transform: scale(1.08);
+      color: var(--adenix-cyan);
+    }
+    .tile-add {
+      border: 2px dashed var(--card-border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .tile-add:hover {
+      border-color: var(--adenix-cyan);
+      background: rgba(108, 154, 239, 0.06);
+      transform: translateY(-3px);
+    }
+    .tile-icon-add {
+      background: rgba(108, 154, 239, 0.13);
+      color: var(--adenix-cyan);
+      font-size: 24px;
+      font-weight: 300;
+    }
+    .tile-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-main);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      overflow: hidden;
+    }
+    .tile:hover .tile-icon {
+      transform: scale(1.08);
+    }
+    .tile-icon svg {
+      display: block;
+    }
+    .tile-icon-img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+    .tile-icon-letter {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #f5f7fb;
+      background: linear-gradient(135deg, #4f7ad3 0%, #3d6bc5 100%);
+    }
+    .tile-icon-mono {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+    }
+    .tile-icon-mono svg {
+      fill: currentColor;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) .tile-icon-mono {
+        background: rgba(35, 41, 54, 0.07) !important;
+        color: #232936 !important;
+      }
+    }
+    [data-theme="light"] .tile-icon-mono,
+    body.light-theme .tile-icon-mono {
+      background: rgba(35, 41, 54, 0.07) !important;
+      color: #232936 !important;
+    }
+    .tile-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Context Menu */
+    .tile-context-menu {
+      position: fixed;
+      background: var(--menu-bg);
+      border: 1px solid var(--menu-border);
+      border-radius: 12px;
+      box-shadow: var(--menu-shadow);
+      padding: 6px;
+      z-index: 999;
+      display: none;
+      min-width: 140px;
+    }
+    .tile-context-menu.active {
+      display: block;
+    }
+    .tile-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: var(--menu-text);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tile-menu-item:hover {
+      background: var(--menu-hover);
+      color: var(--menu-hover-text);
+    }
+    .tile-menu-item.danger {
+      color: var(--menu-danger);
+    }
+    .tile-menu-item.danger:hover {
+      background: var(--menu-danger-hover-bg);
+      color: var(--menu-danger-hover-text);
+    }
+
+    /* Modal Overlay & Card */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-card {
+      background: var(--modal-bg);
+      border: 1px solid var(--modal-border);
+      border-radius: 20px;
+      width: 90%;
+      max-width: 400px;
+      padding: 1.8rem;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4), 0 0 30px rgba(0, 242, 254, 0.08);
+      transform: scale(0.95);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-overlay.active .modal-card {
+      transform: scale(1);
+    }
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+      color: var(--modal-title);
+    }
+    .modal-group {
+      margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .modal-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--modal-label);
+    }
+    .modal-input {
+      padding: 0.75rem 1rem;
+      background: var(--modal-input-bg);
+      border: 1px solid var(--modal-input-border);
+      border-radius: 12px;
+      color: var(--modal-input-text);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .modal-input:focus {
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+    .modal-btn {
+      padding: 0.65rem 1.2rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .modal-btn-cancel {
+      background: transparent;
+      color: var(--modal-btn-cancel-text);
+    }
+    .modal-btn-cancel:hover {
+      background: var(--modal-btn-cancel-hover-bg);
+      color: var(--modal-title);
+    }
+    .modal-btn-save {
+      background: var(--modal-btn-save-bg);
+      color: var(--modal-btn-save-text);
+    }
+    .modal-btn-save:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+    }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      z-index: 10;
+    }
+    .footer a {
+      color: var(--text-sub);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer a:hover {
+      color: var(--text-main);
+    }
+
+    /* Light Theme Adaptation (Eye-Comfort Soft Alabaster) */
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg-dark: #f3f5f8;
+        --body-bg: radial-gradient(circle at 50% 15%, #f7f9fb 0%, #eef1f6 80%);
+        --ambient-bg: radial-gradient(circle, rgba(61, 107, 197, 0.06) 0%, rgba(118, 92, 214, 0.04) 50%, transparent 70%);
+        --card-bg: #fafbfc;
+        --card-hover: #ffffff;
+        --card-border: #dce2ea;
+        --text-main: #232936;
+        --text-sub: #5c677a;
+        --adenix-cyan: #3d6bc5;
+        --adenix-cyan-hover: #3159a8;
+        --adenix-blue: #3d6bc5;
+        --adenix-purple: #6b52c4;
+        --adenix-green: #2d7656;
+        --adenix-glow: rgba(61, 107, 197, 0.14);
+        --search-bg: #fafbfc;
+
+        --menu-bg: #fafbfc;
+        --menu-border: #cfd6e2;
+        --menu-text: #232936;
+        --menu-hover: #eaeff5;
+        --menu-hover-text: #2f5ab0;
+        --menu-shadow: 0 10px 28px rgba(35, 41, 54, 0.10);
+        --menu-danger: #b84545;
+        --menu-danger-hover-bg: #f8eaea;
+        --menu-danger-hover-text: #9e3535;
+
+        --modal-bg: #fafbfc;
+        --modal-border: #cfd6e2;
+        --modal-title: #232936;
+        --modal-label: #5c677a;
+        --modal-input-bg: #f3f5f8;
+        --modal-input-border: #cfd6e2;
+        --modal-input-text: #232936;
+        --modal-btn-cancel-text: #5c677a;
+        --modal-btn-cancel-hover-bg: #eaeff5;
+        --modal-btn-save-bg: #3d6bc5;
+        --modal-btn-save-text: #fafbfc;
+      }
+      :root:not([data-theme="dark"]) .stat-value.cyan { color: #3d6bc5; }
+      :root:not([data-theme="dark"]) .stat-value.purple { color: #6b52c4; }
+      :root:not([data-theme="dark"]) .stat-value.green { color: #2d7656; }
+      :root:not([data-theme="dark"]) .stat-value.blue { color: #355ea8; }
+      :root:not([data-theme="dark"]) .shields-widget {
+        box-shadow: 0 2px 10px rgba(35, 41, 54, 0.04);
+      }
+      :root:not([data-theme="dark"]) .brand-title {
+        background: linear-gradient(135deg, #2f5ab0, #5c49b5);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      :root:not([data-theme="dark"]) .time-text { text-shadow: none; }
+      :root:not([data-theme="dark"]) .search-box {
+        box-shadow: 0 4px 18px rgba(35, 41, 54, 0.06);
+      }
+      :root:not([data-theme="dark"]) .search-box:focus-within {
+        box-shadow: 0 0 0 3px rgba(61, 107, 197, 0.14), 0 8px 24px rgba(35, 41, 54, 0.08);
+      }
+      :root:not([data-theme="dark"]) .engine-pill:hover {
+        background: #eaeff5;
+        color: #232936;
+      }
+      :root:not([data-theme="dark"]) .engine-pill.active {
+        color: #2f5ab0;
+        background: rgba(61, 107, 197, 0.10);
+        border-color: #3d6bc5;
+      }
+      :root:not([data-theme="dark"]) .tile {
+        box-shadow: 0 2px 8px rgba(35, 41, 54, 0.04);
+      }
+      :root:not([data-theme="dark"]) .tile:hover {
+        box-shadow: 0 8px 20px rgba(35, 41, 54, 0.08);
+      }
+      :root:not([data-theme="dark"]) .tile-icon {
+        background: #eceff4;
+        color: #232936;
+      }
+      :root:not([data-theme="dark"]) .tile-menu-btn {
+        background: rgba(35, 41, 54, 0.07);
+        color: #5c677a;
+      }
+      :root:not([data-theme="dark"]) .tile-add {
+        background: rgba(250, 251, 252, 0.75);
+      }
+    }
+
+    body.light-theme,
+    [data-theme="light"] {
+      --bg-dark: #f3f5f8;
+      --body-bg: radial-gradient(circle at 50% 15%, #f7f9fb 0%, #eef1f6 80%);
+      --ambient-bg: radial-gradient(circle, rgba(61, 107, 197, 0.06) 0%, rgba(118, 92, 214, 0.04) 50%, transparent 70%);
+      --card-bg: #fafbfc;
+      --card-hover: #ffffff;
+      --card-border: #dce2ea;
+      --text-main: #232936;
+      --text-sub: #5c677a;
+      --adenix-cyan: #3d6bc5;
+      --adenix-cyan-hover: #3159a8;
+      --adenix-blue: #3d6bc5;
+      --adenix-purple: #6b52c4;
+      --adenix-green: #2d7656;
+      --adenix-glow: rgba(61, 107, 197, 0.14);
+      --search-bg: #fafbfc;
+
+      --menu-bg: #fafbfc;
+      --menu-border: #cfd6e2;
+      --menu-text: #232936;
+      --menu-hover: #eaeff5;
+      --menu-hover-text: #2f5ab0;
+      --menu-shadow: 0 10px 28px rgba(35, 41, 54, 0.10);
+      --menu-danger: #b84545;
+      --menu-danger-hover-bg: #f8eaea;
+      --menu-danger-hover-text: #9e3535;
+
+      --modal-bg: #fafbfc;
+      --modal-border: #cfd6e2;
+      --modal-title: #232936;
+      --modal-label: #5c677a;
+      --modal-input-bg: #f3f5f8;
+      --modal-input-border: #cfd6e2;
+      --modal-input-text: #232936;
+      --modal-btn-cancel-text: #5c677a;
+      --modal-btn-cancel-hover-bg: #eaeff5;
+      --modal-btn-save-bg: #3d6bc5;
+      --modal-btn-save-text: #fafbfc;
+    }
+    [data-theme="light"] .brand-title,
+    body.light-theme .brand-title {
+      background: linear-gradient(135deg, #2f5ab0, #5c49b5);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    [data-theme="light"] .time-text,
+    body.light-theme .time-text { text-shadow: none; }
+    [data-theme="light"] .tile-icon,
+    body.light-theme .tile-icon { background: #eceff4; color: #232936; }
+    [data-theme="light"] .engine-pill.active,
+    body.light-theme .engine-pill.active {
+      color: #2f5ab0;
+      background: rgba(61, 107, 197, 0.10);
+      border-color: #3d6bc5;
+    }
+
+    /* Dedicated Private Browsing Mode (Matching Firefox Private Browsing UI - Gambar 3) */
+    body.private-mode {
+      background: radial-gradient(circle at 50% 30%, #22143b 0%, #170d28 55%, #10081d 100%) !important;
+      color: #f3f4f6 !important;
+      justify-content: center !important;
+      align-items: center !important;
+      padding: 2.5rem 1.5rem !important;
+      min-height: 100vh !important;
+    }
+    body.private-mode::before {
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.16) 0%, rgba(124, 58, 237, 0.08) 50%, transparent 70%) !important;
+    }
+    body.private-mode .top-bar,
+    body.private-mode .center-section,
+    body.private-mode .footer {
+      display: none !important;
+    }
+
+    .private-container {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+      text-align: center;
+      z-index: 10;
+      animation: privateFadeIn 0.3s ease-out;
+    }
+    @keyframes privateFadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    body.private-mode .private-container {
+      display: flex !important;
+    }
+    .private-mask-wrapper {
+      margin-bottom: 1.25rem;
+    }
+    .private-mask-circle {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #8b5cf6 0%, #6d28d9 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 36px rgba(139, 92, 246, 0.45), 0 0 70px rgba(124, 58, 237, 0.25);
+      margin: 0 auto;
+    }
+    .private-title {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.6rem;
+      letter-spacing: -0.01em;
+    }
+    .private-desc {
+      font-size: 0.95rem;
+      color: #c4b5fd;
+      line-height: 1.55;
+      max-width: 580px;
+      margin-bottom: 1.8rem;
+    }
+    .private-search-wrap {
+      width: 100%;
+      max-width: 560px;
+      margin-bottom: 1.8rem;
+    }
+    .private-search-pill {
+      display: flex;
+      align-items: center;
+      background: #231838;
+      border: 1.5px solid #4c2d74;
+      border-radius: 9999px;
+      padding: 0.45rem 1.2rem;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+      transition: all 0.25s ease;
+    }
+    .private-search-pill:focus-within {
+      border-color: #a855f7;
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.35), 0 10px 35px rgba(0,0,0,0.5);
+      background: #2b1d46;
+    }
+    .private-search-icon {
+      margin-right: 0.8rem;
+      flex-shrink: 0;
+    }
+    .private-search-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-size: 0.98rem;
+      padding: 0.55rem 0;
+    }
+    .private-search-input::placeholder {
+      color: #9d8db9;
+    }
+    .private-card-banner {
+      display: flex;
+      align-items: center;
+      background: #281a40;
+      border: 1px solid #4a2e6f;
+      border-radius: 16px;
+      padding: 1.1rem 1.4rem;
+      text-align: left;
+      max-width: 590px;
+      width: 100%;
+      position: relative;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      margin-bottom: 2rem;
+    }
+    .private-banner-graphic {
+      margin-right: 1.2rem;
+      flex-shrink: 0;
+    }
+    .private-banner-body {
+      flex: 1;
+    }
+    .private-banner-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.35rem;
+    }
+    .private-banner-desc {
+      font-size: 0.82rem;
+      color: #c4b5fd;
+      line-height: 1.4;
+      margin-bottom: 0.75rem;
+    }
+    .private-banner-btn {
+      background: #8b5cf6;
+      color: #ffffff;
+      border: none;
+      padding: 0.45rem 1.1rem;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .private-banner-btn:hover {
+      background: #7c3aed;
+    }
+    .private-banner-dismiss {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      background: transparent;
+      border: none;
+      color: #9d8db9;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .private-banner-dismiss:hover {
+      color: #ffffff;
+    }
+    .private-footer-row {
+      margin-top: 0.5rem;
+    }
+    .private-footer-link {
+      color: #c4b5fd;
+      font-size: 0.85rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      opacity: 0.85;
+      transition: opacity 0.2s, color 0.2s;
+    }
+    .private-footer-link:hover {
+      opacity: 1;
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    /* Color Palettes & UI Style Overrides */
+    :root[data-palette="midnight"]:not([data-theme="light"]) {
+      --bg-dark: #111317;
+      --body-bg: radial-gradient(circle at 50% 12%, #191d25 0%, #111317 78%);
+      --card-bg: rgba(27, 30, 36, 0.88);
+      --card-hover: #252932;
+      --card-border: #2b303b;
+      --search-bg: rgba(20, 23, 28, 0.94);
+      --adenix-cyan: #7aa2f7;
+      --adenix-blue: #2563eb;
+    }
+    :root[data-palette="ocean"]:not([data-theme="light"]) {
+      --body-bg: radial-gradient(circle at 50% 12%, #162238 0%, #0e1523 80%);
+      --card-bg: rgba(24, 34, 54, 0.88);
+      --card-hover: #212e48;
+      --card-border: #2a3854;
+      --search-bg: rgba(17, 25, 41, 0.94);
+      --adenix-cyan: #38bdf8;
+      --adenix-blue: #0284c7;
+    }
+    :root[data-palette="emerald"]:not([data-theme="light"]) {
+      --body-bg: radial-gradient(circle at 50% 12%, #172721 0%, #0f1814 80%);
+      --card-bg: rgba(23, 37, 31, 0.88);
+      --card-hover: #1f322a;
+      --card-border: #283c33;
+      --search-bg: rgba(18, 29, 24, 0.94);
+      --adenix-cyan: #34d399;
+      --adenix-blue: #059669;
+    }
+    :root[data-palette="rose"]:not([data-theme="light"]) {
+      --body-bg: radial-gradient(circle at 50% 12%, #291c25 0%, #191217 80%);
+      --card-bg: rgba(37, 27, 34, 0.88);
+      --card-hover: #31242d;
+      --card-border: #3d2d38;
+      --search-bg: rgba(29, 21, 27, 0.94);
+      --adenix-cyan: #f472b6;
+      --adenix-blue: #db2777;
+    }
+    :root[data-palette="amber"]:not([data-theme="light"]) {
+      --body-bg: radial-gradient(circle at 50% 12%, #28211a 0%, #181411 80%);
+      --card-bg: rgba(36, 30, 25, 0.88);
+      --card-hover: #302821;
+      --card-border: #3a3129;
+      --search-bg: rgba(28, 23, 19, 0.94);
+      --adenix-cyan: #f59e0b;
+      --adenix-blue: #d97706;
+    }
+    :root[data-uistyle="helium"] .brand-logo-img {
+      width: 56px;
+      height: 56px;
+      filter: none;
+    }
+    :root[data-uistyle="helium"] .brand-title {
+      font-size: 0.95rem;
+      letter-spacing: 0.28em;
+      opacity: 0.85;
+    }
+    :root[data-uistyle="helium"] .time-text {
+      font-size: 3.9rem;
+      font-weight: 600;
+      text-shadow: none;
+    }
+    :root[data-uistyle="helium"] .search-box {
+      border-radius: 14px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14);
+    }
+    :root[data-uistyle="helium"] .tile {
+      border-radius: 12px;
+      box-shadow: none;
+    }
+    :root[data-uistyle="aqua"] .search-box {
+      border-radius: 999px;
+      max-width: 560px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.14);
+    }
+    :root[data-uistyle="aqua"] .tile {
+      border-radius: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Stats Bar -->
+  <div class="top-bar">
+    <div class="stats-widget">
+      <div class="stat-item">
+        <div class="stat-value cyan" id="adsBlocked">0</div>
+        <div class="stat-label" id="statTrackers">Trackers Blocked</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value purple" id="bandwidthSaved">Active</div>
+        <div class="stat-label" id="statBandwidth">Shields Status</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value green" id="timeSaved">Google</div>
+        <div class="stat-label" id="statTime">Search Engine</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value blue" id="ramUsage">—</div>
+        <div class="stat-label" id="statRam">RAM Usage</div>
+      </div>
+    </div>
+
+    <div class="shields-widget">
+      <div class="shields-dot"></div>
+      <span id="statShields">🛡️ Adenix Shields: Active</span>
+    </div>
+  </div>
+
+  <!-- Center Hero Section -->
+  <div class="center-section">
+    <div class="brand-hero">
+      <picture class="brand-logo-picture">
+        <source srcset="../icons/adenix_logo_light.png" media="(prefers-color-scheme: light)">
+        <img src="../icons/adenix_logo_dark.png" alt="Adenix Browser Logo" class="brand-logo-img" />
+      </picture>
+      <span class="brand-title">Adenix Browser</span>
+    </div>
+
+    <div class="clock-widget">
+      <div class="time-text" id="clock">14:20</div>
+      <div class="date-text" id="date">Wednesday, October 28</div>
+    </div>
+
+    <div class="search-container">
+      <div class="search-box">
+        <div class="search-icon">🔍</div>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search the web or type a URL" autofocus autocomplete="off" />
+        <button class="search-btn" id="searchSubmit">Search</button>
+      </div>
+    </div>
+
+    <div class="engine-pills">
+      <button class="engine-pill active" onclick="setEngine('google', this)">Google</button>
+      <button class="engine-pill" onclick="setEngine('duckduckgo', this)">DuckDuckGo</button>
+      <button class="engine-pill" onclick="setEngine('bing', this)">Bing</button>
+    </div>
+
+    <!-- Speed Dials Container -->
+    <div class="speed-dials" id="speedDialsContainer"></div>
+  </div>
+
+  <!-- Dedicated Private Browsing View (Matching Firefox Private Browsing UI - Gambar 3) -->
+  <div class="private-container" id="privateHeroSection">
+    <div class="private-mask-wrapper">
+      <div class="private-mask-circle">
+        <svg class="private-mask-svg" width="60" height="60" viewBox="0 0 100 100" fill="none">
+          <circle cx="50" cy="50" r="48" fill="#7C3AED" />
+          <path d="M22 45C22 36 34 34 40 40C44 44 48 44 50 42C52 44 56 44 60 40C66 34 78 36 78 45C78 57 66 66 50 66C34 66 22 57 22 45Z" fill="white"/>
+          <ellipse cx="36" cy="48" rx="7" ry="5" fill="#7C3AED" transform="rotate(-15 36 48)"/>
+          <ellipse cx="64" cy="48" rx="7" ry="5" fill="#7C3AED" transform="rotate(15 64 48)"/>
+        </svg>
+      </div>
+    </div>
+
+    <h1 class="private-title" id="privateTitle">Anda tidak direkam</h1>
+    <p class="private-desc" id="privateDesc">
+      Kami akan menghapus setiap pencarian dan proses masuk saat Anda menutup semua Jendela Pribadi Anda. Perlindungan bawaan Adenix Shields juga ada di sini, seperti memblokir pelacak.
+    </p>
+
+    <!-- Pill Search Input with Google icon -->
+    <div class="private-search-wrap">
+      <div class="private-search-pill">
+        <svg class="private-search-icon" width="20" height="20" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+        </svg>
+        <input type="text" id="privateSearchInput" class="private-search-input" placeholder="Cari lewat Google atau masukkan alamat" autocomplete="off" />
+      </div>
+    </div>
+
+    <!-- Banner Feature Card (Gambar 3) -->
+    <div class="private-card-banner" id="privateCardBanner">
+      <div class="private-banner-graphic">
+        <svg width="48" height="48" viewBox="0 0 56 44" fill="none">
+          <rect width="56" height="40" rx="10" fill="url(#maskGrad)" y="2"/>
+          <path d="M14 18C14 13 22 12 25 15C27 17 29 17 31 15C34 12 42 13 42 18C42 25 34 30 28 30C22 30 14 25 14 18Z" fill="white"/>
+          <defs>
+            <linearGradient id="maskGrad" x1="0" y1="0" x2="56" y2="44" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#A855F7"/>
+              <stop offset="1" stop-color="#4F46E5"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="private-banner-body">
+        <div class="private-banner-title" id="privateBannerTitle">Perlindungan Privasi & Anti-Sidik Jari Aktif</div>
+        <div class="private-banner-desc" id="privateBannerDesc">Sesi privat menggunakan isolasi proses terpisah. Kuki, histori penelusuran, dan penyimpanan lokal situs dibersihkan saat jendela ditutup.</div>
+        <button class="private-banner-btn" id="privateBannerBtn" onclick="togglePrivateBasicsInfo()">Lihat detail isolasi</button>
+      </div>
+      <button class="private-banner-dismiss" onclick="document.getElementById('privateCardBanner').style.display='none'">✕</button>
+    </div>
+
+    <div class="private-footer-row">
+      <a href="#" onclick="togglePrivateBasicsInfo(); return false;" class="private-footer-link">
+        <span style="font-size:14px;margin-right:6px;">ⓘ</span> <span id="privateBasicsText">Dasar-dasar Jendela Pribadi</span>
+      </a>
+      <div id="privateBasicsInfo" style="display:none;margin-top:10px;padding:12px 16px;border-radius:10px;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.3);color:#e9d5ff;font-size:0.84rem;line-height:1.55;max-width:600px;text-align:left;">
+        <strong>Jendela Pribadi Adenix:</strong><br>
+        • Tidak menyimpan riwayat penjelajahan, kuki, atau data formulir setelah jendela ditutup.<br>
+        • Pemblokir pelacak Adenix Shields tetap aktif sepanjang sesi.<br>
+        • Data sesi menggunakan direktori sementara terisolasi per proses.
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Dialog Tambah / Edit Pintasan -->
+  <div class="modal-overlay" id="shortcutModal" onclick="closeShortcutModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-title" id="modalTitle">Tambah Pintasan</div>
+      <div class="modal-group">
+        <label class="modal-label" for="shortcutNameInput" id="modalNameLabel">Nama</label>
+        <input type="text" class="modal-input" id="shortcutNameInput" placeholder="Misal: Instagram, Detikcom" autocomplete="off" />
+      </div>
+      <div class="modal-group">
+        <label class="modal-label" for="shortcutUrlInput" id="modalUrlLabel">URL Web</label>
+        <input type="text" class="modal-input" id="shortcutUrlInput" placeholder="https://instagram.com" autocomplete="off" />
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-cancel" id="modalCancelBtn" onclick="closeShortcutModal()">Batal</button>
+        <button class="modal-btn modal-btn-save" id="modalSaveBtn" onclick="saveShortcut()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tile Context Menu (Opsi: Edit / Hapus) -->
+  <div class="tile-context-menu" id="tileContextMenu">
+    <div class="tile-menu-item" onclick="onMenuEditShortcut()">
+      <span>✏️</span> <span id="menuEditLabel">Edit</span>
+    </div>
+    <div class="tile-menu-item danger" onclick="onMenuDeleteShortcut()">
+      <span>🗑️</span> <span id="menuDeleteLabel">Hapus</span>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+  </div>
+
+  <script>
+    let currentEngine = 'google';
+    let currentLang = 'id-ID';
+
+    const i18nNewTab = {
+      'id-ID': {
+        statTrackers: 'Pelacak Diblokir',
+        statBandwidth: 'Status Shields',
+        statTime: 'Mesin Pencari',
+        statRam: 'Penggunaan RAM',
+        statShields: '🛡️ Adenix Shields: Aktif',
+        searchBtn: 'Cari',
+        googlePlaceholder: 'Cari dengan Google atau ketik alamat URL',
+        duckPlaceholder: 'Cari dengan DuckDuckGo atau ketik alamat URL',
+        bingPlaceholder: 'Cari dengan Bing atau ketik alamat URL',
+        defaultPlaceholder: 'Cari di web atau ketik alamat URL',
+        addShortcut: 'Tambah pintasan',
+        modalAddTitle: 'Tambah Pintasan',
+        modalEditTitle: 'Edit Pintasan',
+        nameLabel: 'Nama',
+        urlLabel: 'URL Web',
+        cancelBtn: 'Batal',
+        saveBtn: 'Simpan',
+        menuEdit: 'Edit',
+        menuDelete: 'Hapus',
+        privateTitle: 'Anda tidak direkam',
+        privateDesc: 'Kami akan menghapus setiap pencarian dan proses masuk saat Anda menutup semua Jendela Pribadi Anda. Perlindungan bawaan Adenix Shields juga ada di sini, seperti memblokir pelacak.',
+        privateSearchPlaceholder: 'Cari lewat Google atau masukkan alamat',
+        privateBannerTitle: 'Perlindungan Privasi & Anti-Sidik Jari Aktif',
+        privateBannerDesc: 'Sesi privat menggunakan isolasi proses terpisah. Kuki, histori penelusuran, dan penyimpanan lokal situs dibersihkan saat jendela ditutup.',
+        privateBannerBtn: 'Lihat detail isolasi',
+        privateBasics: 'Dasar-dasar Jendela Pribadi'
+      },
+      'en-US': {
+        statTrackers: 'Trackers Blocked',
+        statBandwidth: 'Shields Status',
+        statTime: 'Search Engine',
+        statRam: 'RAM Usage',
+        statShields: '🛡️ Adenix Shields: Active',
+        searchBtn: 'Search',
+        googlePlaceholder: 'Search with Google or type a URL',
+        duckPlaceholder: 'Search with DuckDuckGo or type a URL',
+        bingPlaceholder: 'Search with Bing or type a URL',
+        defaultPlaceholder: 'Search the web or type a URL',
+        addShortcut: 'Add shortcut',
+        modalAddTitle: 'Add Shortcut',
+        modalEditTitle: 'Edit Shortcut',
+        nameLabel: 'Name',
+        urlLabel: 'Web URL',
+        cancelBtn: 'Cancel',
+        saveBtn: 'Save',
+        menuEdit: 'Edit',
+        menuDelete: 'Delete',
+        privateTitle: "You're not being tracked",
+        privateDesc: 'Adenix clears your search and browsing history when you quit all private windows. Built-in Adenix Shields protections remain active, blocking trackers and ads.',
+        privateSearchPlaceholder: 'Search with Google or enter address',
+        privateBannerTitle: 'Private Process Isolation & Shields Active',
+        privateBannerDesc: 'Private windows isolate site storage and clear session cookies, cache, and history automatically when closed.',
+        privateBannerBtn: 'View isolation details',
+        privateBasics: 'Private Window basics'
+      }
+    };
+
+    const DEFAULT_SPEED_DIALS = [
+      { id: 'google', name: 'Google', url: 'https://www.google.com', iconKey: 'google' },
+      { id: 'youtube', name: 'YouTube', url: 'https://www.youtube.com', iconKey: 'youtube' },
+      { id: 'github', name: 'GitHub', url: 'https://github.com', iconKey: 'github' },
+      { id: 'chatgpt', name: 'ChatGPT', url: 'https://chatgpt.com', iconKey: 'chatgpt' },
+      { id: 'reddit', name: 'Reddit', url: 'https://www.reddit.com', iconKey: 'reddit' },
+      { id: 'wikipedia', name: 'Wikipedia', url: 'https://en.wikipedia.org', iconKey: 'wikipedia' },
+      { id: 'x', name: 'Twitter / X', url: 'https://x.com', iconKey: 'x' }
+    ];
+
+    let isTorEnabled = false;
+    let speedDials = [];
+    let activeMenuTileId = null;
+    let editingShortcutId = null;
+
+    function getShortcutVisual(name, url, customIconKey) {
+      const normUrl = (url || '').toLowerCase();
+      const normName = (name || '').toLowerCase();
+
+      if (customIconKey === 'google' || normUrl.includes('google.') || normName.includes('google')) {
+        return {
+          type: 'svg',
+          bg: 'rgba(66, 133, 244, 0.12)',
+          content: `<svg viewBox="0 0 24 24" width="24" height="24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>`
+        };
+      }
+      if (customIconKey === 'youtube' || normUrl.includes('youtube.') || normUrl.includes('youtu.be') || normName.includes('youtube')) {
+        return {
+          type: 'svg',
+          bg: 'rgba(255, 0, 0, 0.14)',
+          content: `<svg viewBox="0 0 24 24" width="24" height="24"><path fill="#FF0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"/><path fill="#FFFFFF" d="M9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`
+        };
+      }
+      if (customIconKey === 'github' || normUrl.includes('github.') || normName.includes('github')) {
+        return {
+          type: 'svg',
+          bg: 'rgba(255, 255, 255, 0.1)',
+          isMono: true,
+          content: `<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>`
+        };
+      }
+      if (customIconKey === 'chatgpt' || normUrl.includes('chatgpt.') || normUrl.includes('openai.') || normName.includes('chatgpt')) {
+        return {
+          type: 'svg',
+          bg: 'rgba(16, 163, 127, 0.16)',
+          content: `<svg viewBox="0 0 24 24" width="24" height="24" fill="#10A37F"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>`
+        };
+      }
+      if (customIconKey === 'reddit' || normUrl.includes('reddit.') || normName.includes('reddit')) {
+        return {
+          type: 'svg',
+          bg: 'rgba(255, 69, 0, 0.16)',
+          content: `<svg viewBox="0 0 512 512" width="26" height="26"><circle cx="256" cy="256" r="256" fill="#FF4500"/><path d="M304.6 119a39.8 39.8 0 10-.3-17.3 64.2 64.2 0 00-57.2 63.8v.2a191 191 0 00-92.3 27.1A55.7 55.7 0 1097 287.4c1.8 64.7 72.3 116.7 159 116.7s157.3-52 159-116.8a55.7 55.7 0 10-57.8-94.5A191.4 191.4 0 00264 165.7v-.2a47 47 0 0140.5-46.5zm-152 153.3c.9-20.2 14.3-35.7 30-35.7 15.5 0 27.4 16.4 26.5 36.6-1 20.2-12.6 27.5-28.2 27.5s-29.3-8.2-28.4-28.4zm177.2-35.7c15.6 0 29 15.5 30 35.7.9 20.2-12.8 28.4-28.4 28.4-15.6 0-27.3-7.3-28.2-27.5-1-20.2 11-36.6 26.6-36.6zM311.2 319c3 .3 4.8 3.3 3.7 6a63.6 63.6 0 01-117.5 0 4.4 4.4 0 013.7-6 550.7 550.7 0 01110.1 0z" fill="#FFF"/></svg>`
+        };
+      }
+      if (customIconKey === 'wikipedia' || normUrl.includes('wikipedia.') || normName.includes('wikipedia')) {
+        return {
+          type: 'svg',
+          bg: 'rgba(255, 255, 255, 0.1)',
+          isMono: true,
+          content: `<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12.09 13.119c-.936 1.932-2.217 4.548-2.853 5.728-.616 1.074-1.127.931-1.532.029-1.406-3.321-4.293-9.144-5.651-12.409-.251-.601-.441-.987-.619-1.139-.181-.15-.554-.24-1.122-.271C.103 5.033 0 4.982 0 4.898v-.455l.052-.045c.924-.005 5.401 0 5.401 0l.051.045v.434c0 .119-.075.176-.225.176l-.564.031c-.485.029-.727.164-.727.436 0 .135.053.33.166.601 1.082 2.646 4.818 10.521 4.818 10.521l.136.046 2.411-4.81-.482-1.067-1.658-3.264s-.318-.654-.428-.872c-.728-1.443-.712-1.518-1.447-1.617-.207-.023-.313-.05-.313-.149v-.468l.06-.045h4.292l.113.037v.451c0 .105-.076.15-.227.15l-.308.047c-.792.061-.661.381-.136 1.422l1.582 3.252 1.758-3.504c.293-.64.233-.801.111-.947-.07-.084-.305-.22-.812-.24l-.201-.021c-.052 0-.098-.015-.145-.051-.045-.031-.067-.076-.067-.129v-.427l.061-.045c1.247-.008 4.043 0 4.043 0l.059.045v.436c0 .121-.059.178-.193.178-.646.03-.782.095-1.023.439-.12.186-.375.589-.646 1.039l-2.301 4.273-.065.135 2.792 5.712.17.048 4.396-10.438c.154-.422.129-.722-.064-.895-.197-.172-.346-.273-.857-.295l-.42-.016c-.061 0-.105-.014-.152-.045-.043-.029-.072-.075-.072-.119v-.436l.059-.045h4.961l.041.045v.437c0 .119-.074.18-.209.18-.648.03-1.127.18-1.443.421-.314.255-.557.616-.736 1.067 0 0-4.043 9.258-5.426 12.339-.525 1.007-1.053.917-1.503-.031-.571-1.171-1.773-3.786-2.646-5.71l.053-.036z"/></svg>`
+        };
+      }
+      if (customIconKey === 'x' || normUrl.includes('x.com') || normUrl.includes('twitter.') || normName.includes('twitter') || normName === 'x') {
+        return {
+          type: 'svg',
+          bg: 'rgba(255, 255, 255, 0.1)',
+          isMono: true,
+          content: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>`
+        };
+      }
+      if (customIconKey === 'tor' || normUrl.includes('torproject.') || normName.includes('tor')) {
+        return {
+          type: 'svg',
+          bg: 'rgba(124, 58, 237, 0.16)',
+          content: `<svg viewBox="0 0 24 24" width="24" height="24" fill="#a78bfa"><path d="M12 21.82v-1.46A8.36 8.36 0 0020.36 12 8.36 8.36 0 0012 3.64V2.18A9.83 9.83 0 0121.82 12 9.83 9.83 0 0112 21.82zm0-5.09A4.74 4.74 0 0016.73 12 4.74 4.74 0 0012 7.27V5.82A6.17 6.17 0 0118.18 12 6.17 6.17 0 0112 18.18zm0-7.27A2.54 2.54 0 0114.55 12 2.54 2.54 0 0112 14.54zM0 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0 12 12 0 000 12z"/></svg>`
+        };
+      }
+      if (normUrl.includes('whatsapp.') || normName.includes('whatsapp')) {
+        return {
+          type: 'svg',
+          bg: 'rgba(37, 211, 102, 0.16)',
+          content: `<svg viewBox="0 0 24 24" width="24" height="24" fill="#25D366"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 012.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 01-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24z"/></svg>`
+        };
+      }
+      if (normUrl.includes('telegram.') || normUrl.includes('t.me') || normName.includes('telegram')) {
+        return {
+          type: 'svg',
+          bg: 'rgba(34, 158, 217, 0.16)',
+          content: `<svg viewBox="0 0 24 24" width="24" height="24" fill="#229ED9"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>`
+        };
+      }
+      if (normUrl.includes('facebook.') || normName.includes('facebook')) {
+        return {
+          type: 'svg',
+          bg: 'rgba(24, 119, 242, 0.16)',
+          content: `<svg viewBox="0 0 24 24" width="24" height="24" fill="#1877F2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>`
+        };
+      }
+      if (normUrl.includes('instagram.') || normName.includes('instagram')) {
+        return {
+          type: 'svg',
+          bg: 'rgba(225, 48, 108, 0.16)',
+          content: `<svg viewBox="0 0 24 24" width="24" height="24" fill="#E1306C"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>`
+        };
+      }
+
+      // Dynamic website favicon lookup
+      let domain = '';
+      try {
+        let pUrl = url;
+        if (!/^https?:\/\//i.test(pUrl)) pUrl = 'https://' + pUrl;
+        domain = new URL(pUrl).hostname;
+      } catch(e) {
+        domain = (url || '').replace(/^https?:\/\//i, '').split('/')[0];
+      }
+
+      const initial = (name || domain || 'W').charAt(0).toUpperCase();
+      const favUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+      const fallbackFav = `https://icons.duckduckgo.com/ip3/${encodeURIComponent(domain)}.ico`;
+
+      return {
+        type: 'img',
+        domain: domain,
+        initial: initial,
+        favUrl: favUrl,
+        fallbackFav: fallbackFav
+      };
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function safeShortcutUrl(u) {
+      const s = String(u || '').trim();
+      if (/^https?:\/\//i.test(s)) return s;
+      return 'https://www.google.com';
+    }
+
+    function renderSpeedDials() {
+      const container = document.getElementById('speedDialsContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const t = getNewTabText();
+      speedDials.forEach((item) => {
+        if (!isTorEnabled && (item.id === 'tor' || (item.url && item.url.includes('.onion')))) {
+          return; // Hide Tor shortcuts unless enabled in Settings
+        }
+        const wrapper = document.createElement('div');
+        wrapper.className = 'tile-wrapper';
+
+        const visual = getShortcutVisual(item.name, item.url, item.iconKey);
+        const safeUrl = safeShortcutUrl(item.url);
+
+        const link = document.createElement('a');
+        link.className = 'tile';
+        link.href = safeUrl;
+        if (item.id === 'tor' || safeUrl.includes('.onion')) {
+          link.addEventListener('click', (e) => {
+            if (window.chrome && window.chrome.webview) {
+              e.preventDefault();
+              const torDest = (safeUrl === 'https://www.torproject.org') ? 'https://check.torproject.org' : safeUrl;
+              window.chrome.webview.postMessage(JSON.stringify({ action: 'openTorTab', url: torDest }));
+            }
+          });
+        }
+
+        const iconDiv = document.createElement('div');
+        iconDiv.className = 'tile-icon' + (visual.isMono ? ' tile-icon-mono' : '');
+        if (visual.type === 'svg') {
+          iconDiv.style.background = visual.bg;
+          iconDiv.innerHTML = visual.content;
+        } else {
+          iconDiv.style.background = 'rgba(255, 255, 255, 0.08)';
+          const img = document.createElement('img');
+          img.className = 'tile-icon-img';
+          img.src = visual.favUrl;
+          img.alt = item.name || '';
+          img.addEventListener('error', () => {
+            if (!img.dataset.tried) {
+              img.dataset.tried = '1';
+              img.src = visual.fallbackFav;
+            } else {
+              const letter = document.createElement('div');
+              letter.className = 'tile-icon-letter';
+              letter.textContent = visual.initial;
+              img.replaceWith(letter);
+            }
+          });
+          iconDiv.appendChild(img);
+        }
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'tile-name';
+        nameSpan.title = item.name || '';
+        nameSpan.textContent = item.name || '';
+
+        link.appendChild(iconDiv);
+        link.appendChild(nameSpan);
+
+        const menuBtn = document.createElement('button');
+        menuBtn.className = 'tile-menu-btn';
+        menuBtn.title = 'Opsi';
+        menuBtn.textContent = '⋮';
+        menuBtn.addEventListener('click', (ev) => openTileMenu(ev, item.id));
+
+        wrapper.appendChild(link);
+        wrapper.appendChild(menuBtn);
+        container.appendChild(wrapper);
+      });
+
+      // Add Shortcut Tile (+)
+      const addWrapper = document.createElement('div');
+      addWrapper.className = 'tile-wrapper';
+      addWrapper.innerHTML = `
+        <div class="tile tile-add" onclick="openAddModal()">
+          <div class="tile-icon tile-icon-add">+</div>
+          <span class="tile-name">${escapeHtml(t.addShortcut)}</span>
+        </div>
+      `;
+      container.appendChild(addWrapper);
+    }
+
+    function loadSpeedDials() {
+      try {
+        const raw = localStorage.getItem('adenix_speed_dials');
+        if (raw) {
+          speedDials = JSON.parse(raw);
+        }
+      } catch(e) {
+        speedDials = [];
+      }
+      if (!Array.isArray(speedDials) || speedDials.length === 0) {
+        speedDials = JSON.parse(JSON.stringify(DEFAULT_SPEED_DIALS));
+      }
+      renderSpeedDials();
+    }
+
+    function saveSpeedDialsToStorage() {
+      localStorage.setItem('adenix_speed_dials', JSON.stringify(speedDials));
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'saveSpeedDials',
+          data: JSON.stringify(speedDials)
+        }));
+      }
+    }
+
+    function openTileMenu(event, id) {
+      event.preventDefault();
+      event.stopPropagation();
+      activeMenuTileId = id;
+
+      const menu = document.getElementById('tileContextMenu');
+      if (!menu) return;
+      menu.classList.add('active');
+
+      const rect = event.target.getBoundingClientRect();
+      let top = rect.bottom + 6;
+      let left = rect.left - 100;
+      if (left < 10) left = 10;
+      if (top + 90 > window.innerHeight) top = rect.top - 80;
+      menu.style.top = top + 'px';
+      menu.style.left = left + 'px';
+    }
+
+    document.addEventListener('click', () => {
+      const menu = document.getElementById('tileContextMenu');
+      if (menu) menu.classList.remove('active');
+    });
+
+    function openAddModal() {
+      editingShortcutId = null;
+      const t = getNewTabText();
+      document.getElementById('modalTitle').textContent = t.modalAddTitle;
+      document.getElementById('shortcutNameInput').value = '';
+      document.getElementById('shortcutUrlInput').value = '';
+      document.getElementById('shortcutModal').classList.add('active');
+      setTimeout(() => document.getElementById('shortcutNameInput').focus(), 50);
+    }
+
+    function onMenuEditShortcut() {
+      const menu = document.getElementById('tileContextMenu');
+      if (menu) menu.classList.remove('active');
+      if (!activeMenuTileId) return;
+
+      const item = speedDials.find(s => s.id === activeMenuTileId);
+      if (!item) return;
+
+      editingShortcutId = item.id;
+      const t = getNewTabText();
+      document.getElementById('modalTitle').textContent = t.modalEditTitle;
+      document.getElementById('shortcutNameInput').value = item.name;
+      document.getElementById('shortcutUrlInput').value = item.url;
+      document.getElementById('shortcutModal').classList.add('active');
+      setTimeout(() => document.getElementById('shortcutNameInput').focus(), 50);
+    }
+
+    function onMenuDeleteShortcut() {
+      const menu = document.getElementById('tileContextMenu');
+      if (menu) menu.classList.remove('active');
+      if (!activeMenuTileId) return;
+
+      speedDials = speedDials.filter(s => s.id !== activeMenuTileId);
+      saveSpeedDialsToStorage();
+      renderSpeedDials();
+    }
+
+    function closeShortcutModal(e) {
+      if (e && e.target && e.target !== document.getElementById('shortcutModal') && !e.target.classList.contains('modal-btn-cancel')) {
+        return;
+      }
+      document.getElementById('shortcutModal').classList.remove('active');
+      editingShortcutId = null;
+    }
+
+    function saveShortcut() {
+      let name = document.getElementById('shortcutNameInput').value.trim();
+      let url = document.getElementById('shortcutUrlInput').value.trim();
+      if (!url) {
+        document.getElementById('shortcutUrlInput').focus();
+        return;
+      }
+
+      if (!/^https?:\/\//i.test(url)) {
+        url = 'https://' + url;
+      }
+
+      if (!name) {
+        try {
+          name = new URL(url).hostname.replace(/^www\./i, '');
+        } catch(e) {
+          name = url;
+        }
+      }
+
+      if (editingShortcutId) {
+        const idx = speedDials.findIndex(s => s.id === editingShortcutId);
+        if (idx !== -1) {
+          speedDials[idx].name = name;
+          speedDials[idx].url = url;
+        }
+      } else {
+        const newId = 'dial_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4);
+        speedDials.push({
+          id: newId,
+          name: name,
+          url: url
+        });
+      }
+
+      saveSpeedDialsToStorage();
+      renderSpeedDials();
+      document.getElementById('shortcutModal').classList.remove('active');
+      editingShortcutId = null;
+    }
+
+    document.getElementById('shortcutUrlInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') saveShortcut();
+    });
+    document.getElementById('shortcutNameInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') saveShortcut();
+    });
+
+    window.onSpeedDialsLoaded = function(loadedDials) {
+      if (Array.isArray(loadedDials) && loadedDials.length > 0) {
+        speedDials = loadedDials;
+        localStorage.setItem('adenix_speed_dials', JSON.stringify(speedDials));
+        renderSpeedDials();
+      }
+    };
+
+    function getNewTabText() {
+      const ext = window.__ADENIX_PAGE_LOCALE__;
+      if (ext && ext.lang === currentLang && ext.newtab) return ext.newtab;
+      return i18nNewTab[currentLang] || i18nNewTab['en-US'];
+    }
+
+    function updateLanguage(lang) {
+      currentLang = lang || 'id-ID';
+      if (!i18nNewTab[currentLang] && ['ms-MY', 'es-ES', 'pt-BR', 'zh-CN', 'ja-JP'].includes(currentLang)) {
+        const ext = window.__ADENIX_PAGE_LOCALE__;
+        if (!ext || ext.lang !== currentLang) {
+          const prev = document.getElementById('adenixNewTabLocaleScript');
+          if (prev) prev.remove();
+          const s = document.createElement('script');
+          s.id = 'adenixNewTabLocaleScript';
+          s.src = '../locales/pages/' + currentLang + '.js';
+          s.onload = () => updateLanguage(currentLang);
+          document.head.appendChild(s);
+        }
+      }
+      const t = getNewTabText();
+      document.getElementById('statTrackers').textContent = t.statTrackers;
+      document.getElementById('statBandwidth').textContent = t.statBandwidth;
+      document.getElementById('statTime').textContent = t.statTime;
+      document.getElementById('statRam').textContent = t.statRam;
+      document.getElementById('statShields').textContent = t.statShields;
+      document.getElementById('searchSubmit').textContent = t.searchBtn;
+
+      document.getElementById('modalNameLabel').textContent = t.nameLabel;
+      document.getElementById('modalUrlLabel').textContent = t.urlLabel;
+      document.getElementById('modalCancelBtn').textContent = t.cancelBtn;
+      document.getElementById('modalSaveBtn').textContent = t.saveBtn;
+      document.getElementById('menuEditLabel').textContent = t.menuEdit;
+      document.getElementById('menuDeleteLabel').textContent = t.menuDelete;
+
+      const input = document.getElementById('searchInput');
+      if (currentEngine === 'google') input.placeholder = t.googlePlaceholder;
+      else if (currentEngine === 'duckduckgo') input.placeholder = t.duckPlaceholder;
+      else if (currentEngine === 'bing') input.placeholder = t.bingPlaceholder;
+      else input.placeholder = t.defaultPlaceholder;
+
+      if (t.privateTitle) {
+        const pt = document.getElementById('privateTitle');
+        if (pt) pt.textContent = t.privateTitle;
+        const pd = document.getElementById('privateDesc');
+        if (pd) pd.textContent = t.privateDesc;
+        const psi = document.getElementById('privateSearchInput');
+        if (psi) psi.placeholder = t.privateSearchPlaceholder;
+        const pbt = document.getElementById('privateBannerTitle');
+        if (pbt) pbt.textContent = t.privateBannerTitle;
+        const pbd = document.getElementById('privateBannerDesc');
+        if (pbd) pbd.textContent = t.privateBannerDesc;
+        const pbb = document.getElementById('privateBannerBtn');
+        if (pbb) pbb.textContent = t.privateBannerBtn;
+        const pbx = document.getElementById('privateBasicsText');
+        if (pbx) pbx.textContent = t.privateBasics;
+      }
+
+      renderSpeedDials();
+      updateClock(true);
+    }
+
+    function setEngine(engine, btn) {
+      currentEngine = engine;
+      document.querySelectorAll('.engine-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const input = document.getElementById('searchInput');
+      const t = getNewTabText();
+      if (engine === 'google') input.placeholder = t.googlePlaceholder;
+      else if (engine === 'duckduckgo') input.placeholder = t.duckPlaceholder;
+      else input.placeholder = t.bingPlaceholder;
+      input.focus();
+    }
+
+    function doSearch() {
+      const input = document.getElementById('searchInput');
+      const query = input.value.trim();
+      if (!query) return;
+
+      if (/^(https?:\/\/|[a-z0-9-]+\.[a-z]{2,})/i.test(query)) {
+        let url = query;
+        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+        window.location.href = url;
+      } else {
+        if (currentEngine === 'google') {
+          window.location.href = 'https://www.google.com/search?q=' + encodeURIComponent(query);
+        } else if (currentEngine === 'bing') {
+          window.location.href = 'https://www.bing.com/search?q=' + encodeURIComponent(query);
+        } else {
+          window.location.href = 'https://duckduckgo.com/?q=' + encodeURIComponent(query);
+        }
+      }
+    }
+
+    document.getElementById('searchInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') doSearch();
+    });
+    document.getElementById('searchSubmit').addEventListener('click', doSearch);
+
+    // Live Clock (low-wakeup: skip DOM churn when minute is unchanged or tab hidden)
+    let lastClockStr = '';
+    let lastDateStr = '';
+    function updateClock(force) {
+      if (!force && document.hidden) return;
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const timeStr = `${hours}:${minutes}`;
+      if (force || timeStr !== lastClockStr) {
+        lastClockStr = timeStr;
+        document.getElementById('clock').textContent = timeStr;
+      }
+
+      const options = { weekday: 'long', month: 'long', day: 'numeric' };
+      const dateStr = now.toLocaleDateString(currentLang || 'en-US', options);
+      if (force || dateStr !== lastDateStr) {
+        lastDateStr = dateStr;
+        document.getElementById('date').textContent = dateStr;
+      }
+    }
+    setInterval(() => updateClock(false), 15000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) updateClock(true); });
+    updateClock(true);
+
+    window.addEventListener('adenix_language_changed', (e) => {
+      if (e && e.detail && e.detail.language) {
+        updateLanguage(e.detail.language);
+      }
+    });
+
+    window.__adenix_set_language = function(lang) {
+      updateLanguage(lang);
+    };
+
+    // Dedicated Private Mode Controller (Gambar 3)
+    let isPrivateMode = false;
+    function setPrivateMode(enabled) {
+      isPrivateMode = !!enabled;
+      if (isPrivateMode) {
+        document.body.classList.add('private-mode');
+        const pInput = document.getElementById('privateSearchInput');
+        if (pInput) setTimeout(() => pInput.focus(), 80);
+      } else {
+        document.body.classList.remove('private-mode');
+      }
+    }
+    window.setPrivateMode = setPrivateMode;
+
+    if (window.location.search.includes('private') || window.__adenixIsPrivate) {
+      setPrivateMode(true);
+    }
+
+    const pInput = document.getElementById('privateSearchInput');
+    if (pInput) {
+      pInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const query = pInput.value.trim();
+          if (!query) return;
+          if (/^(https?:\/\/|[a-z0-9-]+\.[a-z]{2,})/i.test(query)) {
+            let url = query;
+            if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+            window.location.href = url;
+          } else {
+            window.location.href = 'https://www.google.com/search?q=' + encodeURIComponent(query);
+          }
+        }
+      });
+    }
+
+    function togglePrivateBasicsInfo() {
+      const box = document.getElementById('privateBasicsInfo');
+      if (box) box.style.display = (box.style.display === 'none') ? 'block' : 'none';
+    }
+
+    function applyNewTabStats(data) {
+      if (!data) return;
+      const count = Number(data.trackersBlocked || 0);
+      const adsEl = document.getElementById('adsBlocked');
+      const bwEl = document.getElementById('bandwidthSaved');
+      const timeEl = document.getElementById('timeSaved');
+      const ramEl = document.getElementById('ramUsage');
+      if (adsEl) adsEl.textContent = String(count);
+      if (bwEl) {
+        bwEl.textContent = (data.isDark !== undefined) ? (isTorEnabled ? 'Tor Mode' : 'Protected') : 'Protected';
+      }
+      if (timeEl) {
+        const eng = String(data.searchEngine || 'google');
+        timeEl.textContent = eng.charAt(0).toUpperCase() + eng.slice(1);
+      }
+      if (ramEl && data.ramUsage) ramEl.textContent = data.ramUsage;
+      if (data.uiStyle) {
+        document.documentElement.setAttribute('data-uistyle', data.uiStyle);
+      }
+      if (data.colorPreset) {
+        document.documentElement.setAttribute('data-palette', data.colorPreset);
+      }
+      if (data.wallpaperUrl !== undefined) {
+        const rawWp = String(data.wallpaperUrl || '').trim();
+        if (/^(https:\/\/[^\s"'()]+|data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+)$/i.test(rawWp)) {
+          document.body.style.backgroundImage = `linear-gradient(rgba(10, 12, 18, 0.48), rgba(10, 12, 18, 0.48)), url("${rawWp.replace(/"/g, '\\"')}")`;
+          document.body.style.backgroundSize = 'cover';
+          document.body.style.backgroundPosition = 'center';
+          document.body.style.backgroundAttachment = 'fixed';
+        } else {
+          document.body.style.backgroundImage = '';
+        }
+      }
+      if (data.searchEngine) {
+        const eng = String(data.searchEngine).toLowerCase();
+        const pills = document.querySelectorAll('.engine-pill');
+        pills.forEach(p => {
+          const text = (p.textContent || '').toLowerCase();
+          if (text.includes(eng)) setEngine(eng, p);
+        });
+      }
+    }
+
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.addEventListener('message', (event) => {
+        let data = event.data;
+        if (typeof data === 'string') {
+          try { data = JSON.parse(data); } catch(e) {}
+        }
+        if (data && data.type === 'languageStateResult') {
+          if (data.language) updateLanguage(data.language);
+          if (data.theme === 'light' || data.theme === 'dark') {
+            document.documentElement.setAttribute('data-theme', data.theme);
+            if (document.body) {
+              document.body.classList.toggle('light-theme', data.theme === 'light');
+            }
+          }
+        }
+        if (data && data.type === 'privateStateResult') {
+          setPrivateMode(!!data.isPrivate);
+        }
+        if (data && data.type === 'torEnabledStateResult') {
+          isTorEnabled = !!data.enabled;
+          renderSpeedDials();
+        }
+        if (data && data.type === 'newTabStatsResult') {
+          applyNewTabStats(data);
+        }
+      });
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'getLanguage' }));
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'getPrivateState' }));
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'getSpeedDials' }));
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'getTorEnabledState' }));
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'getNewTabStats' }));
+    }
+
+    // Initialize speed dials
+    loadSpeedDials();
+  </script>
+</body>
+</html>

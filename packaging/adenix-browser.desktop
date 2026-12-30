@@ -1,0 +1,30 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Adenix Browser
+GenericName=Web Browser
+Comment=High-performance, low-RAM native C++20 desktop browser with Adenix Shields, Tor, and Secure DNS
+Exec=/usr/bin/adenix-browser %U
+Icon=adenix-browser
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=text/html;text/xml;application/xhtml+xml;application/pdf;x-scheme-handler/http;x-scheme-handler/https;x-scheme-handler/adenix;
+StartupNotify=true
+StartupWMClass=adenix-browser
+Actions=new-window;new-private-window;new-clean-incognito;new-tor-window;
+
+[Desktop Action new-window]
+Name=New Window
+Exec=/usr/bin/adenix-browser --new-window
+
+[Desktop Action new-private-window]
+Name=New Private Window
+Exec=/usr/bin/adenix-browser --private
+
+[Desktop Action new-clean-incognito]
+Name=New Clean Incognito Window
+Exec=/usr/bin/adenix-browser --clean-incognito
+
+[Desktop Action new-tor-window]
+Name=New Tor Onion Window
+Exec=/usr/bin/adenix-browser --tor

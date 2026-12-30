@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adenix AI Assistant - Leo Companion</title>
+  <link rel="icon" type="image/x-icon" href="../icons/adenix.ico">
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card-bg: #161822;
+      --card-border: #282d40;
+      --text-main: #ffffff;
+      --text-sub: #9ca3af;
+      --accent: #00f2fe;
+      --accent-blue: #2563eb;
+      --accent-purple: #7c3aed;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: #141721; border-bottom: 1px solid var(--card-border); padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; }
+    .header-left { display: flex; align-items: center; gap: 0.8rem; }
+    .logo-img { width: 32px; height: 32px; }
+    h1 { font-size: 1.2rem; font-weight: 700; color: #fff; }
+    main { flex: 1; max-width: 800px; margin: 0 auto; width: 100%; padding: 2rem; display: flex; flex-direction: column; }
+    .chat-box { flex: 1; display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; margin-bottom: 1.5rem; }
+    .msg { display: flex; gap: 0.8rem; padding: 1rem; border-radius: 14px; max-width: 85%; line-height: 1.5; font-size: 0.95rem; }
+    .msg-ai { background: #161824; border: 1px solid var(--card-border); align-self: flex-start; }
+    .msg-user { background: linear-gradient(135deg, #1d4ed8, #2563eb); align-self: flex-end; color: #fff; }
+    .input-bar { display: flex; gap: 0.8rem; background: #161822; border: 1px solid var(--card-border); border-radius: 9999px; padding: 0.4rem 0.6rem 0.4rem 1.2rem; }
+    .input-bar input { flex: 1; background: transparent; border: none; color: #fff; font-size: 0.92rem; outline: none; }
+    .btn-send { background: linear-gradient(135deg, var(--accent), var(--accent-blue)); border: none; width: 38px; height: 38px; border-radius: 50%; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+  </style>
+</head>
+<body data-doc-i18n="ai.docTitle">
+  <header>
+    <div class="header-left">
+      <picture style="display:inline-block; line-height:0;">
+        <source srcset="../icons/adenix_logo_light.png" media="(prefers-color-scheme: light)">
+        <img src="../icons/adenix_logo_dark.png" alt="Adenix" class="logo-img" />
+      </picture>
+      <h1 data-i18n="ai.title">Adenix AI Assistant</h1>
+    </div>
+    <span data-i18n="ai.offlineBadge" style="font-size: 0.8rem; color: #f59e0b; background: rgba(245,158,11,0.15); padding: 0.2rem 0.6rem; border-radius: 9999px; font-weight: 600;">Offline (Not Configured)</span>
+  </header>
+  <main>
+    <div class="chat-box" id="chat">
+      <div class="msg msg-ai">
+        <div>🤖</div>
+        <div>
+          <strong data-i18n="ai.localTitle">Adenix Local Assistant Mode</strong><br/>
+          <span data-i18n-html="ai.localDescHtml">Cloud AI assistant features are not configured on this local build. To summarize or listen to articles offline, use <strong>Reader Mode</strong> (<code>Ctrl+Alt+R</code>) or <strong>Read Aloud</strong> from the main menu.</span>
+        </div>
+      </div>
+    </div>
+    <div class="input-bar">
+      <input type="text" data-i18n-ph="ai.inputPh" placeholder="Type a message (cloud AI assistant not connected)..." id="aiInput" onkeydown="if(event.key==='Enter') sendMsg()" />
+      <button class="btn-send" onclick="sendMsg()">➤</button>
+    </div>
+  </main>
+  <script>
+    function tAi(key, fb) {
+      return (window.AdenixI18n && window.AdenixI18n.t) ? window.AdenixI18n.t('ai.' + key, fb) : fb;
+    }
+
+    function sendMsg() {
+      const inp = document.getElementById('aiInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      const chat = document.getElementById('chat');
+      const uMsg = document.createElement('div');
+      uMsg.className = 'msg msg-user';
+      uMsg.textContent = val;
+      chat.appendChild(uMsg);
+      inp.value = '';
+
+      const aMsg = document.createElement('div');
+      aMsg.className = 'msg msg-ai';
+      const iconDiv = document.createElement('div');
+      iconDiv.textContent = 'ℹ️';
+      const bodyDiv = document.createElement('div');
+      bodyDiv.textContent = tAi('replyTpl', 'Unable to process "{msg}": AI assistant requires an external model endpoint not configured in this local desktop build.').replace('{msg}', val);
+      aMsg.appendChild(iconDiv);
+      aMsg.appendChild(bodyDiv);
+      chat.appendChild(aMsg);
+      chat.scrollTop = chat.scrollHeight;
+    }
+  </script>
+  <script src="adenix-i18n.js"></script>
+</body>
+</html>
+

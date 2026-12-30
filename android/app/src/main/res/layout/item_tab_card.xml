@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tabCardRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_tab_card"
+    android:layout_margin="6dp"
+    android:elevation="4dp">
+
+    <!-- Card Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingEnd="6dp">
+
+        <ImageView
+            android:id="@+id/ivTabFavicon"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:src="@drawable/adenix_logo"
+            android:contentDescription="Favicon" />
+
+        <TextView
+            android:id="@+id/tvTabTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Tab baru"
+            android:textColor="@color/text_primary_dark"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/btnTabClose"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:padding="5dp"
+            android:src="@drawable/ic_close"
+            android:tint="@color/text_secondary_dark"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Tutup Tab" />
+    </LinearLayout>
+
+    <!-- Card Preview Body -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="136dp"
+        android:background="@color/card_dark">
+
+        <!-- Default Graphic if thumbnail is null -->
+        <LinearLayout
+            android:id="@+id/layoutPlaceholder"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <ImageView
+                android:id="@+id/ivPlaceholderLogo"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:src="@drawable/adenix_logo" />
+
+            <TextView
+                android:id="@+id/tvPlaceholderUrl"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/text_secondary_dark"
+                android:textSize="11sp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="adenix://newtab" />
+        </LinearLayout>
+
+        <!-- Live Snapshot Thumbnail -->
+        <ImageView
+            android:id="@+id/ivTabThumbnail"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:visibility="gone"
+            android:contentDescription="Tab Preview" />
+    </FrameLayout>
+
+</LinearLayout>
+

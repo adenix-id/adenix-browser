@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unduhan</title>
+  <script>
+    (function(){
+      try {
+        var sp = new URLSearchParams(location.search || '');
+        if (sp.get('dark') === '1') document.documentElement.classList.add('dark');
+      } catch(_) {}
+    })();
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-sub: #64748b;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --success: #059669;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --warning: #d97706;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+    }
+    html.dark {
+      --bg: #1c1f26;
+      --surface: #252933;
+      --surface-hover: #2d323e;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-sub: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --warning: #fbbf24;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+    }
+    body {
+      font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px 10px 14px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .header-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+    .active-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: none;
+    }
+    .active-pill.visible { display: inline-flex; align-items: center; gap: 4px; }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .hdr-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .hdr-btn:hover { background: var(--surface-hover); color: var(--text); }
+
+    .list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .dl-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .dl-card:hover { background: var(--surface-hover); border-color: var(--accent); }
+    .dl-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .dl-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .dl-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .dl-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .dl-name:hover { color: var(--accent); }
+    .dl-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .status-chip {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .status-chip.in_progress { background: var(--accent-soft); color: var(--accent); }
+    .status-chip.paused { background: var(--warning-soft); color: var(--warning); }
+    .status-chip.completed { background: var(--success-soft); color: var(--success); }
+    .status-chip.failed, .status-chip.cancelled { background: var(--danger-soft); color: var(--danger); }
+
+    .dl-btns {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .act-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-sub);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .act-btn:hover { background: var(--bg); color: var(--text); border-color: var(--border); }
+    .act-btn.danger:hover { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+
+    .prog-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      position: relative;
+    }
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+    .prog-fill.paused { background: var(--warning); }
+    .prog-fill.indeterminate {
+      width: 38% !important;
+      position: absolute;
+      animation: indet 1.2s infinite ease-in-out;
+    }
+    @keyframes indet {
+      0% { left: -40%; }
+      100% { left: 105%; }
+    }
+
+    .warn-note {
+      font-size: 10.5px;
+      color: var(--warning);
+      background: var(--warning-soft);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .quick-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-left: 44px;
+      font-size: 11.5px;
+    }
+    .q-link {
+      color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .q-link:hover { text-decoration: underline; }
+    .q-muted { color: var(--text-sub); font-style: italic; }
+
+    .empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-sub);
+      gap: 8px;
+    }
+    .empty-ico { font-size: 30px; opacity: 0.7; }
+    .empty-title { font-size: 13px; font-weight: 600; color: var(--text); }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      background: var(--bg);
+    }
+    .footer-link {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .footer-link:hover { background: var(--surface-hover); border-color: var(--accent); color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-left">
+      <span style="font-size:15px;">📥</span>
+      <span class="header-title" id="hdrTitle" data-i18n="downloadsPopup.title">Downloads</span>
+      <span class="active-pill" id="activePill"></span>
+    </div>
+    <div class="header-actions">
+      <button class="hdr-btn" id="btnFolder" onclick="openDownloadFolder('')" data-i18n-title="downloadsPopup.openFolderTitle" title="Open downloads folder">📁</button>
+      <button class="hdr-btn" id="btnAllTop" onclick="openAllDownloads()" data-i18n-title="downloadsPopup.allTopTitle" title="Full download history (Ctrl+J)">☰</button>
+      <button class="hdr-btn" id="btnClose" onclick="closePopup()" data-i18n-title="downloadsPopup.closeTitle" title="Close">✕</button>
+    </div>
+  </div>
+
+  <div class="list" id="dlList"></div>
+
+  <div class="footer">
+    <button class="footer-link" id="btnAllFooter" onclick="openAllDownloads()">
+      <span>📋</span><span id="txtAllFooter" data-i18n="downloadsPopup.allFooter">All Downloads (Ctrl+J)</span>
+    </button>
+  </div>
+
+  <script>
+    let isIndo = true;
+    try {
+      const spInit = new URLSearchParams(location.search || '');
+      if (spInit.get('lang') === 'en') isIndo = false;
+      if (spInit.get('dark') === '1') document.documentElement.classList.add('dark');
+    } catch(_) {}
+    let currentItems = [];
+    let hasRenderedOnce = false;
+    window.__hasRenderedOnce = false;
+    let lastRenderKey = '';
+    let lastPopupPayload = null;
+
+    function tDp(key, fb) {
+      return (window.AdenixI18n && window.AdenixI18n.t) ? window.AdenixI18n.t('downloadsPopup.' + key, fb) : fb;
+    }
+
+    function activePopupLang() {
+      return (window.AdenixI18n && window.AdenixI18n.getLang) ? window.AdenixI18n.getLang() : (isIndo ? 'id-ID' : 'en-US');
+    }
+
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', !!isDark);
+    }
+
+    function applyLang(indo) {
+      isIndo = !!indo;
+    }
+    (function showLoadingPlaceholder(){
+      const list = document.getElementById('dlList');
+      if (list && list.children.length === 0) {
+        list.innerHTML = `<div class="empty"><div class="empty-ico">📥</div><div class="empty-title" data-i18n="downloadsPopup.loading">${escapeHtml(tDp('loading', 'Loading downloads...'))}</div></div>`;
+      }
+    })();
+
+    function formatBytes(b) {
+      if (!b || b <= 0) return '0 B';
+      const u = ['B', 'KB', 'MB', 'GB', 'TB'];
+      const i = Math.min(u.length - 1, Math.floor(Math.log(b) / Math.log(1024)));
+      return parseFloat((b / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1)) + ' ' + u[i];
+    }
+
+    function formatSpeed(bps) {
+      if (!bps || bps <= 0) return '';
+      return formatBytes(bps) + tDp('speedUnit', '/s');
+    }
+
+    function formatEta(sec) {
+      if (sec === undefined || sec === null || sec < 0) return '';
+      if (sec < 60) return tDp('secLeftTpl', '{s}s left').replace('{s}', sec);
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      if (m < 60) return tDp('minLeftTpl', '{m}m {s}s left').replace('{m}', m).replace('{s}', s);
+      const h = Math.floor(m / 60);
+      return tDp('hrLeftTpl', '{h}h {m}m left').replace('{h}', h).replace('{m}', m % 60);
+    }
+
+    function getFileIcon(name) {
+      if (!name) return '📄';
+      const ext = name.split('.').pop().toLowerCase();
+      if (['mp4', 'mkv', 'webm', 'avi', 'mov', 'flv', 'wmv'].includes(ext)) return '🎬';
+      if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'].includes(ext)) return '🖼️';
+      if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) return '📦';
+      if (['mp3', 'wav', 'flac', 'aac', 'ogg', 'opus', 'm4a'].includes(ext)) return '🎵';
+      if (['exe', 'msi', 'bat', 'cmd', 'ps1'].includes(ext)) return '⚙️';
+      if (['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt'].includes(ext)) return '📄';
+      return '📁';
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function postMsg(obj) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify(obj));
+      }
+    }
+
+    function itemStructKey(item) {
+      return `${item.id}|${item.state}|${!!item.canResume}|${!!item.fileExists}|${!!item.isDangerous}|${item.path || ''}|${item.filename || ''}|${item.url || ''}|${activePopupLang()}`;
+    }
+
+    function buildCardState(item) {
+      const fname = item.filename || 'download';
+      const icon = getFileIcon(fname);
+      const isInProg = (item.state === 0);
+      const isPaused = (item.state === 4);
+      const isDone = (item.state === 1);
+      const isCancelled = (item.state === 2);
+
+      const knownTotal = item.totalBytes > 0;
+      const totalStr = knownTotal ? formatBytes(item.totalBytes) : '';
+      const recStr = formatBytes(item.receivedBytes || 0);
+      const pct = knownTotal ? Math.min(100, Math.round(((item.receivedBytes || 0) / item.totalBytes) * 100)) : 0;
+
+      let subInfo = '';
+      let actionBtns = '';
+      let progressHtml = '';
+      let linksHtml = '';
+      let warnHtml = '';
+      let fillClass = 'prog-fill';
+
+      if (isInProg) {
+        const speedStr = formatSpeed(item.speedBytesPerSec);
+        const etaStr = formatEta(item.estimatedSecondsRemaining);
+        const sizePart = knownTotal ? `${recStr} / ${totalStr} (${pct}%)` : recStr;
+        const segTag = (item.segments && item.segments > 1) ? ` ⚡${item.segments}x` : '';
+        subInfo = `<span class="status-chip in_progress">${escapeHtml(tDp('downloading', 'Downloading'))}${segTag}</span><span>${sizePart}</span>` +
+                  (speedStr ? `<span>• ${speedStr}</span>` : '') +
+                  (etaStr ? `<span>• ${etaStr}</span>` : '');
+        fillClass = `prog-fill ${knownTotal ? '' : 'indeterminate'}`.trim();
+        progressHtml = `<div class="prog-track"><div class="${fillClass}" style="width:${pct}%"></div></div>`;
+        actionBtns = `
+          <button class="act-btn" data-act="pause" data-val="${item.id}" title="${escapeHtml(tDp('pause', 'Pause'))}">⏸</button>
+          <button class="act-btn danger" data-act="cancel" data-val="${item.id}" title="${escapeHtml(tDp('cancel', 'Cancel'))}">✕</button>`;
+      } else if (isPaused) {
+        const sizePart = knownTotal ? `${recStr} / ${totalStr} (${pct}%)` : recStr;
+        subInfo = `<span class="status-chip paused">${escapeHtml(tDp('paused', 'Paused'))}</span><span>${sizePart}</span>`;
+        fillClass = 'prog-fill paused';
+        progressHtml = `<div class="prog-track"><div class="${fillClass}" style="width:${pct}%"></div></div>`;
+        actionBtns = `
+          ${item.canResume ? `<button class="act-btn" data-act="resume" data-val="${item.id}" title="${escapeHtml(tDp('resume', 'Resume'))}">▶</button>` : ''}
+          <button class="act-btn danger" data-act="cancel" data-val="${item.id}" title="${escapeHtml(tDp('cancel', 'Cancel'))}">✕</button>`;
+      } else if (isDone) {
+        const doneSize = formatBytes(item.totalBytes > 0 ? item.totalBytes : item.receivedBytes);
+        subInfo = `<span class="status-chip completed">✓ ${escapeHtml(tDp('done', 'Done'))}</span><span>${doneSize}</span>`;
+        if (item.path) {
+          actionBtns = `
+            ${item.fileExists ? `<button class="act-btn" data-act="openFile" data-val="${escapeHtml(item.path)}" title="${escapeHtml(tDp('openFile', 'Open file'))}">📄</button>` : ''}
+            <button class="act-btn" data-act="openFolder" data-val="${escapeHtml(item.path)}" title="${escapeHtml(tDp('showInFolder', 'Show in folder'))}">📁</button>`;
+          linksHtml = item.fileExists
+            ? `<div class="quick-links"><a class="q-link" data-act="openFile" data-val="${escapeHtml(item.path)}">${escapeHtml(tDp('openFile', 'Open file'))}</a><a class="q-link" data-act="openFolder" data-val="${escapeHtml(item.path)}">${escapeHtml(tDp('showInFolder', 'Show in folder'))}</a></div>`
+            : `<div class="quick-links"><span class="q-muted">${escapeHtml(tDp('movedDeleted', '(Moved or deleted)'))}</span></div>`;
+        }
+        if (item.isDangerous && item.fileExists) {
+          warnHtml = `<div class="warn-note">⚠️ ${escapeHtml(tDp('exeWarn', 'Executable file — verify source before opening'))}</div>`;
+        }
+      } else {
+        const sizePart = (!isCancelled && item.canResume && item.receivedBytes > 0)
+          ? (knownTotal ? `${recStr} / ${totalStr} (${pct}%)` : recStr)
+          : '';
+        subInfo = `<span class="status-chip ${isCancelled ? 'cancelled' : 'failed'}">${escapeHtml(isCancelled ? tDp('canceled', 'Cancelled') : tDp('failed', 'Failed'))}</span>` +
+                  (sizePart ? `<span>${sizePart}</span>` : '');
+        if (!isCancelled && item.canResume && item.receivedBytes > 0) {
+          progressHtml = `<div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:#ef4444;"></div></div>`;
+        }
+        const canRetry = item.url && (item.url.startsWith('http://') || item.url.startsWith('https://'));
+        actionBtns = `
+          ${!isCancelled && item.canResume ? `<button class="act-btn" data-act="resume" data-val="${item.id}" title="${escapeHtml(tDp('resume', 'Resume'))}">▶</button>` : ''}
+          ${canRetry ? `<button class="act-btn" data-act="retry" data-val="${escapeHtml(item.url)}" title="${escapeHtml(tDp('retry', 'Retry'))}">↻</button>` : ''}
+          <button class="act-btn danger" data-act="delete" data-val="${item.id}" title="${escapeHtml(tDp('remove', 'Remove'))}">✕</button>`;
+      }
+
+      const openAttrs = (isDone && item.fileExists && item.path) ? `data-act="openFile" data-val="${escapeHtml(item.path)}" style="cursor:pointer;"` : '';
+      return { fname, icon, pct, subInfo, fillClass, progressHtml, actionBtns, warnHtml, linksHtml, openAttrs };
+    }
+
+    function render(data) {
+      if (typeof data === 'string') {
+        try { data = JSON.parse(data); } catch(_) { return; }
+      }
+      if (!data) return;
+      try {
+        lastPopupPayload = data;
+        hasRenderedOnce = true;
+        window.__hasRenderedOnce = true;
+        const key = JSON.stringify({ data, lang: activePopupLang() });
+        if (key === lastRenderKey) return;
+        lastRenderKey = key;
+
+        if (data.isDark !== undefined) applyTheme(data.isDark);
+        if (data.lang && window.AdenixI18n) window.AdenixI18n.load(data.lang);
+        if (data.isIndo !== undefined) applyLang(data.isIndo);
+        const raw = Array.isArray(data.items) ? data.items : [];
+        // Sort: active/paused first, then newest timestamp
+        const items = raw.slice().sort((a, b) => {
+          const aAct = (a.state === 0 || a.state === 4) ? 1 : 0;
+          const bAct = (b.state === 0 || b.state === 4) ? 1 : 0;
+          if (aAct !== bAct) return bAct - aAct;
+          return (b.time || 0) - (a.time || 0);
+        }).slice(0, 12);
+        currentItems = items;
+
+        const activeCount = items.filter(x => x.state === 0).length;
+        const pill = document.getElementById('activePill');
+        if (activeCount > 0) {
+          pill.textContent = tDp('activePillTpl', '{n} active').replace('{n}', activeCount);
+          pill.classList.add('visible');
+        } else {
+          pill.classList.remove('visible');
+        }
+
+        const list = document.getElementById('dlList');
+        if (items.length === 0) {
+          const emptyHtml = `
+            <div class="empty" data-rendered-empty="1">
+              <div class="empty-ico">📥</div>
+              <div class="empty-title">${escapeHtml(tDp('emptyTitle', 'No recent downloads'))}</div>
+              <div style="font-size:11.5px;">${escapeHtml(tDp('emptyDesc', 'Downloaded files will appear here automatically with live progress.'))}</div>
+            </div>`;
+          if (!list.querySelector('.empty[data-rendered-empty="1"]') || list.dataset.emptyLang !== activePopupLang()) {
+            list.dataset.emptyLang = activePopupLang();
+            list.innerHTML = emptyHtml;
+          }
+          return;
+        }
+
+        const emptyNode = list.querySelector('.empty');
+        if (emptyNode) emptyNode.remove();
+
+        const existingMap = new Map();
+        Array.from(list.children).forEach(el => {
+          if (el.dataset && el.dataset.dlId) {
+            existingMap.set(el.dataset.dlId, el);
+          } else {
+            el.remove();
+          }
+        });
+
+        const desiredIds = new Set(items.map(it => String(it.id)));
+        existingMap.forEach((el, id) => {
+          if (!desiredIds.has(id)) {
+            el.remove();
+            existingMap.delete(id);
+          }
+        });
+
+        // Reconcile cards in-place so pause/cancel buttons stay live across progress ticks
+        items.forEach((item, idx) => {
+          const dlId = String(item.id);
+          const structKey = itemStructKey(item);
+          const st = buildCardState(item);
+          let card = existingMap.get(dlId);
+
+          if (!card || card.dataset.structKey !== structKey) {
+            if (!card) {
+              card = document.createElement('div');
+              card.className = 'dl-card';
+              card.dataset.dlId = dlId;
+            }
+            card.dataset.structKey = structKey;
+            card.innerHTML = `
+              <div class="dl-top">
+                <div class="dl-icon">${st.icon}</div>
+                <div class="dl-info">
+                  <div class="dl-name" ${st.openAttrs} title="${escapeHtml(st.fname)}">${escapeHtml(st.fname)}</div>
+                  <div class="dl-sub">${st.subInfo}</div>
+                </div>
+                <div class="dl-btns">${st.actionBtns}</div>
+              </div>
+              ${st.progressHtml}
+              ${st.warnHtml}
+              ${st.linksHtml}`;
+          } else {
+            const subEl = card.querySelector('.dl-sub');
+            if (subEl && subEl.innerHTML !== st.subInfo) {
+              subEl.innerHTML = st.subInfo;
+            }
+            const fillEl = card.querySelector('.prog-fill');
+            if (fillEl) {
+              if (fillEl.className !== st.fillClass) fillEl.className = st.fillClass;
+              const targetW = `${st.pct}%`;
+              if (fillEl.style.width !== targetW) fillEl.style.width = targetW;
+            }
+          }
+
+          const currentAtIdx = list.children[idx];
+          if (currentAtIdx !== card) {
+            list.insertBefore(card, currentAtIdx || null);
+          }
+        });
+      } catch(e) {
+        console.error('downloadsPopup render error:', e);
+      }
+    }
+
+    const dlListEl = document.getElementById('dlList');
+    dlListEl.addEventListener('pointerdown', () => {
+      postMsg({ action: 'downloadsPopupInteract' });
+    });
+    document.documentElement.addEventListener('mouseenter', () => {
+      postMsg({ action: 'downloadsPopupHover', hovered: true });
+    });
+    document.documentElement.addEventListener('mouseleave', () => {
+      postMsg({ action: 'downloadsPopupHover', hovered: false });
+    });
+    dlListEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const act = btn.dataset.act;
+      const val = btn.dataset.val || '';
+      if (act === 'pause') pauseDl(val);
+      else if (act === 'resume') resumeDl(val);
+      else if (act === 'cancel') cancelDl(val);
+      else if (act === 'delete') deleteDl(val);
+      else if (act === 'retry') retryDl(val);
+      else if (act === 'openFile') openFile(val);
+      else if (act === 'openFolder') openDownloadFolder(val);
+    });
+
+    function pauseDl(id) { postMsg({ action: 'pauseDownload', id: String(id) }); }
+    function resumeDl(id) { postMsg({ action: 'resumeDownload', id: String(id) }); }
+    function cancelDl(id) { postMsg({ action: 'cancelDownload', id: String(id) }); }
+    function deleteDl(id) { postMsg({ action: 'deleteDownload', id: String(id) }); }
+    function retryDl(url) { postMsg({ action: 'retryDownload', url: url }); }
+    function openFile(path) { postMsg({ action: 'openDownloadFile', path: path }); }
+    function openDownloadFolder(path) { postMsg({ action: 'openDownloadFolder', path: path || '' }); }
+    function openAllDownloads() { postMsg({ action: 'openDownloads' }); }
+    function closePopup() { postMsg({ action: 'closeDownloadsPopup' }); }
+
+    window.setDownloadsPopupData = render;
+
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.addEventListener('message', (event) => {
+        let data = event.data;
+        if (typeof data === 'string') { try { data = JSON.parse(data); } catch(_) {} }
+        if (data && data.type === 'downloadsList') {
+          render(data);
+        }
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closePopup();
+    });
+
+    function requestDownloadsPopupData() {
+      postMsg({ action: 'downloadsPopupReady' });
+      postMsg({ action: 'getDownloads' });
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', requestDownloadsPopupData);
+    }
+    requestDownloadsPopupData();
+    setTimeout(() => { if (!hasRenderedOnce) requestDownloadsPopupData(); }, 120);
+    setTimeout(() => { if (!hasRenderedOnce) requestDownloadsPopupData(); }, 400);
+    setInterval(() => {
+      if (!hasRenderedOnce || currentItems.some(x => x.state === 0)) {
+        requestDownloadsPopupData();
+      }
+    }, 300);
+    window.addEventListener('adenix_locale_loaded', () => {
+      if (lastPopupPayload) {
+        lastRenderKey = '';
+        render(lastPopupPayload);
+      }
+    });
+  </script>
+  <script src="adenix-i18n.js"></script>
+</body>
+</html>
+

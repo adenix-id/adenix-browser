@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Extensions - Adenix Browser</title>
+  <link rel="icon" type="image/x-icon" href="../icons/adenix.ico">
+  <link rel="stylesheet" href="adenix-shell.css">
+  <style>
+    :root {
+      --bg: #1e222d;
+      --header-bg: rgba(27, 31, 41, 0.96);
+      --card-bg: #252a37;
+      --card-border: #323848;
+      --text-main: #e2e6ee;
+      --text-sub: #949eb2;
+      --text-muted: #768196;
+      --input-bg: #1b1f29;
+      --input-border: #353c4e;
+      --btn-bg: #2a303f;
+      --btn-hover: #343b4d;
+      --accent: #7ca5f0;
+      --accent-blue: #3d6bc5;
+      --accent-purple: #8b78e0;
+      --success: #72c299;
+      --danger: #df7676;
+      --warning: #ddb468;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-y: scroll;
+    }
+
+    header {
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 0.9rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo-img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .search-box {
+      flex: 1;
+      max-width: 440px;
+      margin: 0 2rem;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 9999px;
+      padding: 0.55rem 1.2rem 0.55rem 2.4rem;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      background: #1d253b;
+      box-shadow: 0 0 12px rgba(0, 242, 254, 0.2);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 0.5rem 1.1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 9999px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid var(--card-border);
+      background: var(--btn-bg);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn:hover {
+      background: var(--btn-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #f5f7fb;
+      box-shadow: 0 2px 8px rgba(35, 41, 54, 0.18);
+    }
+
+    .btn-primary:hover {
+      background: #3159a8;
+      border-color: #3159a8;
+      box-shadow: 0 4px 12px rgba(35, 41, 54, 0.22);
+    }
+
+    .btn-secondary {
+      background: var(--btn-bg);
+      border-color: var(--card-border);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: var(--btn-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-danger {
+      background: rgba(223, 118, 118, 0.12);
+      border: 1px solid rgba(223, 118, 118, 0.3);
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #ef4444;
+      color: #fff;
+    }
+
+    .btn-installed {
+      background: rgba(16, 185, 129, 0.15) !important;
+      border-color: rgba(16, 185, 129, 0.3) !important;
+      color: #34d399 !important;
+      cursor: default !important;
+      transform: none !important;
+    }
+
+    main {
+      padding: 2.2rem 2.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      flex: 1;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      letter-spacing: -0.01em;
+    }
+
+    .section-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: normal;
+      margin-left: 0.4rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+      gap: 1.4rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card:hover {
+      border-color: #3e4a6b;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-featured {
+      border-color: rgba(0, 242, 254, 0.35);
+      background: linear-gradient(180deg, #171d2c, #131724);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.1rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .ext-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: #1e2538;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .ext-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ext-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .ext-title span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.18rem 0.55rem;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+
+    .badge-permanent {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-active {
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .badge-disabled {
+      background: rgba(148, 163, 184, 0.12);
+      color: #94a3b8;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .badge-category {
+      background: rgba(129, 140, 248, 0.15);
+      color: #a5b4fc;
+      border: 1px solid rgba(129, 140, 248, 0.3);
+    }
+
+    .ext-version {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+
+    .ext-desc {
+      font-size: 0.88rem;
+      color: #94a3b8;
+      line-height: 1.5;
+      margin-bottom: 1.1rem;
+      flex: 1;
+    }
+
+    .ext-meta {
+      font-size: 0.76rem;
+      font-family: Consolas, monospace;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      word-break: break-all;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #1f273d;
+      padding-top: 0.95rem;
+      gap: 0.8rem;
+    }
+
+    .switch-container {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: #334155;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .toggle.active {
+      background: #0284c7;
+    }
+
+    .toggle.disabled-toggle {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .toggle.active::after {
+      transform: translateX(20px);
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .toast {
+      background: #182033;
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 0.85rem 1.3rem;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      animation: slideIn 0.3s ease forwards;
+      min-width: 280px;
+      max-width: 440px;
+    }
+
+    .toast.success {
+      border-color: rgba(16, 185, 129, 0.4);
+      border-left: 4px solid var(--success);
+    }
+
+    .toast.error {
+      border-color: rgba(239, 68, 68, 0.4);
+      border-left: 4px solid var(--danger);
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .empty-state {
+      background: var(--card-bg);
+      border: 1px dashed var(--card-border);
+      border-radius: 16px;
+      padding: 2.5rem;
+      text-align: center;
+      grid-column: 1 / -1;
+      color: var(--text-sub);
+    }
+
+    .empty-state-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.8rem;
+    }
+
+    /* Light Theme Adaptation */
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg: #f3f5f8;
+        --header-bg: rgba(243, 245, 248, 0.96);
+        --card-bg: #fafbfc;
+        --card-border: #dce2ea;
+        --text-main: #232936;
+        --text-sub: #5c677a;
+        --text-muted: #6f7a8d;
+        --input-bg: #fafbfc;
+        --input-border: #cfd6e2;
+        --btn-bg: #eceff4;
+        --btn-hover: #e1e6ef;
+        --accent: #3d6bc5;
+        --accent-blue: #3d6bc5;
+      }
+
+      :root:not([data-theme="dark"]) .search-box input:focus {
+        border-color: #3d6bc5 !important;
+        box-shadow: 0 0 0 3px rgba(61, 107, 197, 0.14) !important;
+      }
+
+      :root:not([data-theme="dark"]) .card {
+        box-shadow: 0 2px 8px rgba(35, 41, 54, 0.04);
+      }
+
+      :root:not([data-theme="dark"]) .card-featured {
+        background: linear-gradient(135deg, rgba(61, 107, 197, 0.04), rgba(118, 92, 214, 0.04)), #fafbfc;
+        border-color: rgba(61, 107, 197, 0.24);
+      }
+
+      :root:not([data-theme="dark"]) .ext-title span:first-child { color: #232936; }
+      :root:not([data-theme="dark"]) .ext-desc { color: #5c677a; }
+      :root:not([data-theme="dark"]) .ext-meta { color: #6f7a8d; }
+      :root:not([data-theme="dark"]) .btn {
+        background: #eceff4; border-color: #cfd6e2; color: #232936;
+      }
+      :root:not([data-theme="dark"]) .btn:hover { background: #e1e6ef; }
+      :root:not([data-theme="dark"]) .empty-state {
+        background: #fafbfc; border-color: #cfd6e2; color: #5c677a;
+      }
+      :root:not([data-theme="dark"]) .empty-state h3 { color: #232936 !important; }
+    }
+
+    [data-theme="light"] {
+      --bg: #f3f5f8;
+      --header-bg: rgba(243, 245, 248, 0.96);
+      --card-bg: #fafbfc;
+      --card-border: #dce2ea;
+      --text-main: #232936;
+      --text-sub: #5c677a;
+      --text-muted: #6f7a8d;
+      --input-bg: #fafbfc;
+      --input-border: #cfd6e2;
+      --btn-bg: #eceff4;
+      --btn-hover: #e1e6ef;
+      --accent: #3d6bc5;
+      --accent-blue: #3d6bc5;
+    }
+
+    [data-theme="light"] .search-box input:focus {
+      border-color: #3d6bc5 !important;
+      box-shadow: 0 0 0 3px rgba(61, 107, 197, 0.14) !important;
+    }
+
+    [data-theme="light"] .card {
+      box-shadow: 0 2px 8px rgba(35, 41, 54, 0.04);
+    }
+
+    [data-theme="light"] .card-featured {
+      background: linear-gradient(135deg, rgba(61, 107, 197, 0.04), rgba(118, 92, 214, 0.04)), #fafbfc;
+      border-color: rgba(61, 107, 197, 0.24);
+    }
+
+    [data-theme="light"] .ext-title span:first-child { color: #232936; }
+    [data-theme="light"] .ext-desc { color: #5c677a; }
+    [data-theme="light"] .ext-meta { color: #6f7a8d; }
+    [data-theme="light"] .btn { background: #eceff4; border-color: #cfd6e2; color: #232936; }
+    [data-theme="light"] .btn:hover { background: #e1e6ef; }
+    [data-theme="light"] .empty-state { background: #fafbfc; border-color: #cfd6e2; color: #5c677a; }
+    [data-theme="light"] .empty-state h3 { color: #232936 !important; }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="header-left">
+      <picture style="display:inline-block; line-height:0;">
+        <source srcset="../icons/adenix_logo_light.png" media="(prefers-color-scheme: light)">
+        <img src="../icons/adenix_logo_dark.png" alt="Adenix" class="logo-img" />
+      </picture>
+      <h1 data-i18n="extensions.title">Adenix Extensions Center</h1>
+    </div>
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search extensions..." data-i18n-ph="extensions.search" id="searchInput" oninput="filterCards()" />
+    </div>
+    <div class="header-actions">
+      <button class="btn" onclick="openWebStore()" data-i18n="extensions.webStore" data-i18n-title="extensions.webStoreTitle" title="Open Chrome Web Store in a new tab">🌐 Chrome Web
+        Store</button>
+      <button class="btn btn-secondary" onclick="installPackage()"
+        data-i18n="extensions.installPkg" data-i18n-title="extensions.installPkgTitle"
+        title="Install from downloaded .crx or .zip file">📦 Install .CRX / .ZIP</button>
+      <button class="btn btn-primary" onclick="loadUnpacked()"
+        data-i18n="extensions.loadUnpacked" data-i18n-title="extensions.loadUnpackedTitle"
+        title="Load extension from local folder (Developer Mode)">📂 Load Unpacked</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Section 1: Installed Extensions -->
+    <div class="section-title">
+      <span data-i18n="extensions.installedTitle">🧩 Installed Extensions</span>
+      <span class="section-subtitle" id="installedCountLabel" data-i18n="extensions.loading">(Loading...)</span>
+    </div>
+
+    <div class="grid" id="installedGrid">
+      <!-- Permanent Built-in: NexaFetch Download Manager -->
+      <div class="card card-featured ext-card">
+        <div class="card-header">
+          <div class="ext-icon" style="background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff;">⚡</div>
+          <div class="ext-info">
+            <div class="ext-title">
+              <span>NexaFetch Download Manager</span>
+              <span class="badge badge-active" id="nexadownBadge">ACTIVE</span>
+            </div>
+            <div class="ext-version" data-i18n="extensions.nexaVer">Version 1.0.4 • Built specifically for Adenix Browser</div>
+          </div>
+        </div>
+        <p class="ext-desc" data-i18n="extensions.nexaDesc">
+          High-speed native multi-connection parallel download accelerator integration, streaming video/audio sniffer, and desktop handoff automation.
+        </p>
+        <div class="ext-meta">
+          ID: com.nexadown.downloader • Port Loopback HTTP: 41789 • Manifest V3
+        </div>
+        <div class="card-footer">
+          <button class="btn" onclick="launchNexaFetchApp()" data-i18n="extensions.nexaLaunch">🚀 Open NexaFetch Desktop</button>
+          <div class="switch-container">
+            <span id="nexadownStatusText">Active</span>
+            <div class="toggle active" id="nexadownToggle" onclick="toggleNexaDown()"
+              title="Enable or disable automatic download handoff to NexaFetch (when off, files download directly in browser)">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Permanent Built-in: WA Privacy Blur (Per-Profile) -->
+      <div class="card card-featured ext-card">
+        <div class="card-header">
+          <div class="ext-icon" style="background: linear-gradient(135deg, #10b981, #047857); color: #fff;">🙈</div>
+          <div class="ext-info">
+            <div class="ext-title">
+              <span>WA Privacy Blur</span>
+              <span class="badge badge-disabled" id="waBlurBadge">DISABLED</span>
+            </div>
+            <div class="ext-version"><span data-i18n="extensions.waVerPrefix">Version 1.0.0 • Built-in Adenix Extension • </span><span id="waBlurProfileLabel" data-i18n="extensions.waPerProfile">Per Profile</span></div>
+          </div>
+        </div>
+        <p class="ext-desc" data-i18n="extensions.waDesc">
+          Automatically blur message content, chat previews, contact names, avatars, and media on WhatsApp Web. Hover to peek or press Alt+X. State is saved separately per profile.
+        </p>
+        <div class="ext-meta">
+          ID: com.adenix.wablur • Scope: web.whatsapp.com • Manifest V3
+        </div>
+        <div class="card-footer">
+          <button class="btn" onclick="openWaBlurPopup()" data-i18n="extensions.waOpts">⚙️ Configure Blur Options</button>
+          <div class="switch-container">
+            <span id="waBlurStatusText">Disabled</span>
+            <div class="toggle" id="waBlurToggle" onclick="toggleWaBlur()"
+              title="Enable or disable WA Privacy Blur for this profile">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Container for dynamically installed user extensions -->
+      <div id="dynamicExtContainer" style="display: contents;"></div>
+    </div>
+
+    <!-- Section 2: Popular Extensions Catalog -->
+    <div class="section-title" style="margin-top: 1rem;">
+      <span data-i18n="extensions.catalogTitle">⭐ Popular Extensions Catalog</span>
+      <span class="section-subtitle" data-i18n="extensions.catalogSub">(Automatic 1-Click Install)</span>
+    </div>
+
+    <div class="grid" id="popularGrid">
+      <!-- Browsec VPN -->
+      <div class="card ext-card" data-id="omghfjlpggmjjaagoclmmobgdodcjboh">
+        <div class="card-header">
+          <div class="ext-icon" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff;">🌐</div>
+          <div class="ext-info">
+            <div class="ext-title">
+              <span>Browsec VPN - Free VPN for Chrome</span>
+              <span class="badge badge-category" data-i18n="extensions.catVpn">VPN & Privacy</span>
+            </div>
+            <div class="ext-version">Fast IP Protection &amp; Proxy • Browsec LLC</div>
+          </div>
+        </div>
+        <p class="ext-desc" data-i18n="extensions.descBrowsec">
+          Encrypt browsing traffic, unblock websites, and hide your real location and IP address safely in 1 click.
+        </p>
+        <div class="ext-meta">ID: omghfjlpggmjjaagoclmmobgdodcjboh</div>
+        <div class="card-footer">
+          <button class="btn btn-primary ext-install-btn"
+            onclick="installCurated('omghfjlpggmjjaagoclmmobgdodcjboh', 'Browsec VPN - Free VPN for Chrome', this)"
+            data-i18n="extensions.installOneClick">⚡ Install 1-Click</button>
+          <a class="btn"
+            href="https://chromewebstore.google.com/detail/browsec-vpn-free-vpn-for-chrome/omghfjlpggmjjaagoclmmobgdodcjboh"
+            target="_blank" data-i18n="extensions.storeDetail">Store Details</a>
+        </div>
+      </div>
+
+      <!-- uBlock Origin -->
+      <div class="card ext-card" data-id="cjpalhdlnbpafiamejdnhcphjbkeiagm">
+        <div class="card-header">
+          <div class="ext-icon" style="background: #800000; color: #fff;">🛡️</div>
+          <div class="ext-info">
+            <div class="ext-title">
+              <span>uBlock Origin</span>
+              <span class="badge badge-category" data-i18n="extensions.catAdblock">Adblock &amp; Privacy</span>
+            </div>
+            <div class="ext-version">Wide Filter Lists • Raymond Hill</div>
+          </div>
+        </div>
+        <p class="ext-desc" data-i18n="extensions.descUblock">
+          The world's most efficient blocker for ads, trackers, malware, and pop-ups. Saves bandwidth and RAM.
+        </p>
+        <div class="ext-meta">ID: cjpalhdlnbpafiamejdnhcphjbkeiagm</div>
+        <div class="card-footer">
+          <button class="btn btn-primary ext-install-btn"
+            onclick="installCurated('cjpalhdlnbpafiamejdnhcphjbkeiagm', 'uBlock Origin', this)"
+            data-i18n="extensions.installOneClick">⚡ Install 1-Click</button>
+          <a class="btn" href="https://chromewebstore.google.com/detail/ublock-origin/cjpalhdlnbpafiamejdnhcphjbkeiagm"
+            target="_blank" data-i18n="extensions.storeDetail">Store Details</a>
+        </div>
+      </div>
+
+      <!-- Dark Reader -->
+      <div class="card ext-card" data-id="eimadpbcbfnmbkopoojfekhnkhdbieeh">
+        <div class="card-header">
+          <div class="ext-icon" style="background: #1f2937; color: #fbbf24;">🌙</div>
+          <div class="ext-info">
+            <div class="ext-title">
+              <span>Dark Reader</span>
+              <span class="badge badge-category" data-i18n="extensions.catTheme">Appearance</span>
+            </div>
+            <div class="ext-version">Smart Inversion Engine • Alexander Shutau</div>
+          </div>
+        </div>
+        <p class="ext-desc" data-i18n="extensions.descDarkReader">
+          Turns every website into a comfortable and sleek dark mode. Reduces eye strain at night.
+        </p>
+        <div class="ext-meta">ID: eimadpbcbfnmbkopoojfekhnkhdbieeh</div>
+        <div class="card-footer">
+          <button class="btn btn-primary ext-install-btn"
+            onclick="installCurated('eimadpbcbfnmbkopoojfekhnkhdbieeh', 'Dark Reader', this)"
+            data-i18n="extensions.installOneClick">⚡ Install 1-Click</button>
+          <a class="btn" href="https://chromewebstore.google.com/detail/dark-reader/eimadpbcbfnmbkopoojfekhnkhdbieeh"
+            target="_blank" data-i18n="extensions.storeDetail">Store Details</a>
+        </div>
+      </div>
+
+      <!-- Bitwarden -->
+      <div class="card ext-card" data-id="nngceckbapebfimnlniiiahkandclblb">
+        <div class="card-header">
+          <div class="ext-icon" style="background: #175ddc; color: #fff;">🔐</div>
+          <div class="ext-info">
+            <div class="ext-title">
+              <span>Bitwarden Password Manager</span>
+              <span class="badge badge-category" data-i18n="extensions.catSec">Security</span>
+            </div>
+            <div class="ext-version">Zero-Knowledge Encryption • Bitwarden Inc.</div>
+          </div>
+        </div>
+        <p class="ext-desc" data-i18n="extensions.descBitwarden">
+          Trusted open-source password manager. Store passwords, passkeys, and cards with end-to-end encryption.
+        </p>
+        <div class="ext-meta">ID: nngceckbapebfimnlniiiahkandclblb</div>
+        <div class="card-footer">
+          <button class="btn btn-primary ext-install-btn"
+            onclick="installCurated('nngceckbapebfimnlniiiahkandclblb', 'Bitwarden', this)"
+            data-i18n="extensions.installOneClick">⚡ Install 1-Click</button>
+          <a class="btn"
+            href="https://chromewebstore.google.com/detail/bitwarden-free-password-m/nngceckbapebfimnlniiiahkandclblb"
+            target="_blank" data-i18n="extensions.storeDetail">Store Details</a>
+        </div>
+      </div>
+
+      <!-- SponsorBlock -->
+      <div class="card ext-card" data-id="mnjggcdmjocbbbhaepdhchncahnbgone">
+        <div class="card-header">
+          <div class="ext-icon" style="background: #065f46; color: #34d399;">⏩</div>
+          <div class="ext-info">
+            <div class="ext-title">
+              <span>SponsorBlock for YouTube</span>
+              <span class="badge badge-category" data-i18n="extensions.catVideo">Video &amp; Streaming</span>
+            </div>
+            <div class="ext-version">Crowdsourced Database • Ajay Ramachandran</div>
+          </div>
+        </div>
+        <p class="ext-desc" data-i18n="extensions.descSponsorBlock">
+          Automatically skip sponsor segments, intros, outros, and subscription reminders on YouTube videos.
+        </p>
+        <div class="ext-meta">ID: mnjggcdmjocbbbhaepdhchncahnbgone</div>
+        <div class="card-footer">
+          <button class="btn btn-primary ext-install-btn"
+            onclick="installCurated('mnjggcdmjocbbbhaepdhchncahnbgone', 'SponsorBlock', this)"
+            data-i18n="extensions.installOneClick">⚡ Install 1-Click</button>
+          <a class="btn"
+            href="https://chromewebstore.google.com/detail/sponsorblock-for-youtube/mnjggcdmjocbbbhaepdhchncahnbgone"
+            target="_blank" data-i18n="extensions.storeDetail">Store Details</a>
+        </div>
+      </div>
+
+      <!-- Violentmonkey -->
+      <div class="card ext-card" data-id="jinjaccalgkegednnccohejagnlnfdag">
+        <div class="card-header">
+          <div class="ext-icon" style="background: #c2410c; color: #fff;">🐵</div>
+          <div class="ext-info">
+            <div class="ext-title">
+              <span>Violentmonkey (Userscript Manager)</span>
+              <span class="badge badge-category" data-i18n="extensions.catProd">Productivity</span>
+            </div>
+            <div class="ext-version">Lightweight &amp; Open Source • Gerald</div>
+          </div>
+        </div>
+        <p class="ext-desc" data-i18n="extensions.descViolentmonkey">
+          Extension to run custom GreaseMonkey / Tampermonkey userscripts for web customization.
+        </p>
+        <div class="ext-meta">ID: jinjaccalgkegednnccohejagnlnfdag</div>
+        <div class="card-footer">
+          <button class="btn btn-primary ext-install-btn"
+            onclick="installCurated('jinjaccalgkegednnccohejagnlnfdag', 'Violentmonkey', this)"
+            data-i18n="extensions.installOneClick">⚡ Install 1-Click</button>
+          <a class="btn" href="https://chromewebstore.google.com/detail/violentmonkey/jinjaccalgkegednnccohejagnlnfdag"
+            target="_blank" data-i18n="extensions.storeDetail">Store Details</a>
+        </div>
+      </div>
+
+      <!-- Tampermonkey -->
+      <div class="card ext-card" data-id="dhdgffkkebhmkfjojejmpbldmpobfkfo">
+        <div class="card-header">
+          <div class="ext-icon" style="background: #1e293b; color: #38bdf8;">⚙️</div>
+          <div class="ext-info">
+            <div class="ext-title">
+              <span>Tampermonkey</span>
+              <span class="badge badge-category" data-i18n="extensions.catDev">Developer &amp; Automation</span>
+            </div>
+            <div class="ext-version">Most Popular Script Manager • Jan Biniok</div>
+          </div>
+        </div>
+        <p class="ext-desc" data-i18n="extensions.descTampermonkey">
+          The most popular userscript manager with global community support and millions of ready-to-use scripts.
+        </p>
+        <div class="ext-meta">ID: dhdgffkkebhmkfjojejmpbldmpobfkfo</div>
+        <div class="card-footer">
+          <button class="btn btn-primary ext-install-btn"
+            onclick="installCurated('dhdgffkkebhmkfjojejmpbldmpobfkfo', 'Tampermonkey', this)"
+            data-i18n="extensions.installOneClick">⚡ Install 1-Click</button>
+          <a class="btn" href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo"
+            target="_blank" data-i18n="extensions.storeDetail">Store Details</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    let installedExtensions = [];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      fetchInstalledExtensions();
+    });
+
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.addEventListener('message', (event) => {
+        let data = event.data;
+        if (typeof data === 'string') {
+          try { data = JSON.parse(data); } catch (e) { }
+        }
+        handleHostMessage(data);
+      });
+    }
+
+    let currentNexaDownEnabled = true;
+    let currentWaBlurEnabled = false;
+    let currentProfileLabel = 'Default';
+
+    function tExt(key, fallback) {
+      return (window.AdenixShell && window.AdenixShell.t)
+        ? window.AdenixShell.t('extensions.' + key, fallback)
+        : fallback;
+    }
+
+    function applyExtensionsDynamicLocale() {
+      setNexaDownUi(currentNexaDownEnabled);
+      setWaBlurUi(currentWaBlurEnabled, currentProfileLabel);
+      renderInstalledExtensions(lastRawExtensionsList || installedExtensions);
+    }
+
+    let lastRawExtensionsList = [];
+
+    window.addEventListener('adenix_locale_loaded', () => {
+      applyExtensionsDynamicLocale();
+    });
+
+    function handleHostMessage(msg) {
+      if (!msg || !msg.type) return;
+
+      if (msg.type === 'installedExtensionsResult' || msg.type === 'installedExtensionsList') {
+        if (msg.nexadownEnabled !== undefined) {
+          currentNexaDownEnabled = !!msg.nexadownEnabled;
+          setNexaDownUi(currentNexaDownEnabled);
+        }
+        if (msg.activeProfileName) {
+          currentProfileLabel = msg.activeProfileName;
+        }
+        if (msg.waBlurEnabled !== undefined) {
+          currentWaBlurEnabled = !!msg.waBlurEnabled;
+          setWaBlurUi(currentWaBlurEnabled, currentProfileLabel);
+        }
+        const list = msg.extensions || msg.items || [];
+        lastRawExtensionsList = list;
+        renderInstalledExtensions(list);
+      } else if (msg.type === 'waBlurStateResult') {
+        if (msg.profileName) currentProfileLabel = msg.profileName;
+        setWaBlurUi(!!msg.enabled, currentProfileLabel);
+      } else if (msg.type === 'extensionOperationResult') {
+        if (!msg.success) {
+          document.querySelectorAll('.ext-install-btn.installing').forEach((btn) => {
+            btn.classList.remove('installing');
+            btn.disabled = false;
+            btn.textContent = tExt('installOneClick', '⚡ Install 1-Click');
+          });
+        }
+        showToast(msg.message, msg.success ? 'success' : 'error');
+        fetchInstalledExtensions();
+      }
+    }
+
+    function fetchInstalledExtensions() {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'getInstalledExtensions' }));
+      }
+    }
+
+    function updateInstalledCountLabel() {
+      const countLabel = document.getElementById('installedCountLabel');
+      if (!countLabel) return;
+      const nexaCount = currentNexaDownEnabled ? 1 : 0;
+      const waCount = currentWaBlurEnabled ? 1 : 0;
+      const activeUserExts = (installedExtensions || []).filter(e => e.isEnabled).length;
+      countLabel.textContent = `(${nexaCount + waCount + activeUserExts} ${tExt('activeWord', 'active')})`;
+    }
+
+    function renderEmptyCustomHtml() {
+      return `
+        <div class="empty-state">
+          <div class="empty-state-icon">📦</div>
+          <h3 style="font-size: 1.05rem; margin-bottom: 0.4rem; color: var(--text-main);">${escapeHtml(tExt('emptyCustomTitle', 'No Custom Extensions Installed Yet'))}</h3>
+          <p style="font-size: 0.88rem; max-width: 480px; margin: 0 auto;">
+            ${tExt('emptyCustomDescHtml', 'Use <strong>Load Unpacked</strong> to load an extension folder, <strong>Install .CRX / .ZIP</strong>, or install a recommended extension below in 1 click.')}
+          </p>
+        </div>
+      `;
+    }
+
+    function renderInstalledExtensions(exts) {
+      // Filter out built-in extensions so they never appear duplicated
+      const userExts = (exts || []).filter(e => {
+        if (!e || !e.id) return false;
+        const idLower = e.id.toLowerCase();
+        const nameLower = (e.name || '').toLowerCase();
+        return idLower !== 'nexafetch' &&
+               idLower !== 'mhbcffnejcohcjacedddnmlbfiiboihe' &&
+               !nameLower.includes('nexafetch') &&
+               idLower !== 'whatsapp-blur' &&
+               nameLower !== 'wa privacy blur';
+      });
+
+      installedExtensions = userExts;
+      window.installedExtensions = userExts;
+      const container = document.getElementById('dynamicExtContainer');
+      updateInstalledCountLabel();
+
+      if (userExts.length === 0) {
+        container.innerHTML = renderEmptyCustomHtml();
+      } else {
+        container.innerHTML = userExts.map(ext => {
+          const safeIcon = sanitizeUrl(ext.iconUrl);
+          return `
+          <div class="card ext-card" data-id="${escapeHtml(ext.id)}">
+            <div class="card-header">
+              <div class="ext-icon" style="background: ${safeIcon ? 'rgba(30, 37, 56, 0.5)' : '#252d42'}; color: #38bdf8; overflow: hidden; padding: 4px;">
+                ${safeIcon ? `<img src="${escapeHtml(safeIcon)}" alt="${escapeHtml(ext.name)}" style="width: 100%; height: 100%; object-fit: contain; border-radius: 10px;" onerror="this.style.display='none';this.parentElement.textContent='🧩';">` : '🧩'}
+              </div>
+              <div class="ext-info">
+                <div class="ext-title">
+                  <span title="${escapeHtml(ext.name)}">${escapeHtml(ext.name || tExt('unnamedExt', 'Unnamed Extension'))}</span>
+                  <span class="badge ${ext.isEnabled ? 'badge-active' : 'badge-disabled'}">
+                    ${escapeHtml(ext.isEnabled ? tExt('activeBadge', 'ACTIVE') : tExt('disabledBadge', 'DISABLED'))}
+                  </span>
+                </div>
+                <div class="ext-version">${escapeHtml(tExt('userExtSub', 'Installed User Extension'))}</div>
+              </div>
+            </div>
+            <p class="ext-desc">
+              ${escapeHtml(tExt('userExtDesc', 'Active Chromium extension in this Adenix Browser user profile.'))}
+            </p>
+            <div class="ext-meta">
+              ID: ${escapeHtml(ext.id)}
+            </div>
+            <div class="card-footer">
+              <div style="display:flex;align-items:center;gap:8px;">
+                ${ext.popupUrl ? `
+                  <button class="btn btn-primary" data-ext-action="popup" data-id="${escapeHtml(ext.id)}" data-popup="${escapeHtml(ext.popupUrl)}" style="padding:0.42rem 0.95rem;font-size:0.83rem;font-weight:600;display:flex;align-items:center;gap:5px;">${escapeHtml(tExt('openExtBtn', '🚀 Open Extension'))}</button>
+                ` : `
+                  <span style="font-size:0.8rem;color:#38bdf8;padding:0.38rem 0.65rem;background:rgba(56,189,248,0.1);border-radius:8px;border:1px solid rgba(56,189,248,0.25);font-weight:600;">${escapeHtml(tExt('bgActive', '⚡ Running in Background'))}</span>
+                `}
+                <button class="btn btn-danger" data-ext-action="remove" data-id="${escapeHtml(ext.id)}" data-name="${escapeHtml(ext.name || ext.id)}">${escapeHtml(tExt('removeBtn', '🗑️ Remove'))}</button>
+              </div>
+              <div class="switch-container">
+                <span>${escapeHtml(ext.isEnabled ? tExt('statusActive', 'Enabled') : tExt('statusDisabled', 'Disabled'))}</span>
+                <div class="toggle ${ext.isEnabled ? 'active' : ''}" data-ext-action="toggle" data-id="${escapeHtml(ext.id)}" data-enabled="${ext.isEnabled ? 'true' : 'false'}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+        }).join('');
+      }
+
+      // Update catalog buttons if already installed
+      updateCatalogInstalledStatus(exts);
+    }
+
+    function updateCatalogInstalledStatus(exts) {
+      const installedIds = new Set((exts || []).map(e => (e.id || '').toLowerCase()));
+      const installedNames = new Set((exts || []).map(e => (e.name || '').toLowerCase()));
+      const aliases = {
+        'cjpalhdlnbpafiamejdnhcphjbkeiagm': [
+          'cjpalhdlnbpafiamejdnhcphjbkeiagm',
+          'odfafepnkmbhccpbejgmiehpchacaeak',
+          'ddkjiahejlhfcafbddmgiahcphecmpfh'
+        ]
+      };
+      const popularCards = document.querySelectorAll('#popularGrid .card');
+      popularCards.forEach(card => {
+        const id = (card.getAttribute('data-id') || '').toLowerCase();
+        const btn = card.querySelector('.ext-install-btn');
+        const candidates = aliases[id] || [id];
+        const isInstalled = candidates.some(c => installedIds.has(c)) ||
+          (id === 'cjpalhdlnbpafiamejdnhcphjbkeiagm' && (installedNames.has('ublock origin') || installedNames.has('ublock origin lite')));
+        if (btn && isInstalled) {
+          btn.textContent = tExt('installedBtn', '✅ Installed');
+          btn.classList.add('btn-installed');
+          btn.disabled = true;
+        } else if (btn && !btn.classList.contains('installing')) {
+          btn.textContent = tExt('installOneClick', '⚡ Install 1-Click');
+          btn.classList.remove('btn-installed');
+          btn.disabled = false;
+        }
+      });
+    }
+
+    function loadUnpacked() {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'loadUnpackedExtension' }));
+      }
+    }
+
+    function installPackage() {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'installExtensionPackage' }));
+      }
+    }
+
+    function installCurated(id, name, btn) {
+      if (!window.chrome || !window.chrome.webview) return;
+      if (btn) {
+        btn.classList.add('installing');
+        btn.disabled = true;
+        btn.textContent = tExt('downloadingBtn', '⏳ Downloading & Installing...');
+      }
+      showToast(tExt('downloadingToastTpl', 'Downloading {name} from Web Store...').replace('{name}', name), 'success');
+      window.chrome.webview.postMessage(JSON.stringify({
+        action: 'installCuratedExtension',
+        id: id,
+        name: name
+      }));
+    }
+
+    function findExtCard(id) {
+      const cards = document.querySelectorAll('#dynamicExtContainer .card');
+      for (const c of cards) {
+        if (c.dataset.id === id) return c;
+      }
+      return null;
+    }
+
+    function sanitizeUrl(u) {
+      if (!u) return '';
+      const s = String(u).trim();
+      if (/^(chrome-extension|https?|data:image\/(png|jpeg|jpg|webp|gif|svg\+xml))/i.test(s)) return s;
+      return '';
+    }
+
+    document.getElementById('dynamicExtContainer').addEventListener('click', (e) => {
+      const target = e.target.closest('[data-ext-action]');
+      if (!target) return;
+      const act = target.dataset.extAction;
+      const id = target.dataset.id || '';
+      if (!id) return;
+      if (act === 'popup') {
+        openExtensionPopup(id, target.dataset.popup || '');
+      } else if (act === 'remove') {
+        removeExtension(id, target.dataset.name || id);
+      } else if (act === 'toggle') {
+        const currentlyEnabled = (target.dataset.enabled === 'true');
+        toggleExtension(id, !currentlyEnabled);
+      }
+    });
+
+    function toggleExtension(id, newState) {
+      // Optimistically update the UI immediately
+      const card = findExtCard(id);
+      if (card) {
+        const toggle = card.querySelector('.switch-container .toggle');
+        const badge = card.querySelector('.ext-title .badge');
+        const statusSpan = card.querySelector('.switch-container span');
+        if (toggle) {
+          if (newState) toggle.classList.add('active');
+          else toggle.classList.remove('active');
+          toggle.dataset.enabled = newState ? 'true' : 'false';
+        }
+        if (badge) {
+          badge.className = 'badge ' + (newState ? 'badge-active' : 'badge-disabled');
+          badge.textContent = newState ? tExt('activeBadge', 'ACTIVE') : tExt('disabledBadge', 'DISABLED');
+        }
+        if (statusSpan) {
+          statusSpan.textContent = newState ? tExt('statusActive', 'Enabled') : tExt('statusDisabled', 'Disabled');
+        }
+      }
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'toggleExtension',
+          id: id,
+          enable: newState ? 'true' : 'false'
+        }));
+      }
+    }
+
+    function openExtensionPopup(id, popupUrl) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'openExtensionPopup',
+          id: id,
+          url: popupUrl
+        }));
+      }
+    }
+
+    function removeExtension(id, name) {
+      const displayName = name || id;
+      if (!confirm(tExt('confirmRemoveTpl', 'Are you sure you want to remove extension "{name}"?').replace('{name}', displayName))) return;
+      // Optimistically animate and remove the card from UI immediately
+      const card = findExtCard(id);
+      if (card) {
+        card.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+        card.style.opacity = '0';
+        card.style.transform = 'scale(0.95)';
+        setTimeout(() => {
+          card.remove();
+          const countLabel = document.getElementById('installedCountLabel');
+          const remainingUserCards = document.querySelectorAll('#dynamicExtContainer .card').length;
+          const nexaCount = currentNexaDownEnabled ? 1 : 0;
+          const waCount = currentWaBlurEnabled ? 1 : 0;
+          if (countLabel) countLabel.textContent = `(${nexaCount + waCount + remainingUserCards} ${tExt('activeWord', 'active')})`;
+          if (remainingUserCards === 0) {
+            const container = document.getElementById('dynamicExtContainer');
+            if (container) {
+              container.innerHTML = renderEmptyCustomHtml();
+            }
+          }
+        }, 250);
+      }
+      showToast(tExt('removingToastTpl', 'Removing extension {name}...').replace('{name}', displayName), 'success');
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'removeExtension',
+          id: id
+        }));
+      }
+    }
+
+    function openWebStore() {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'openNewActiveTab',
+          url: 'https://chromewebstore.google.com',
+          title: 'Chrome Web Store'
+        }));
+      } else {
+        window.open('https://chromewebstore.google.com', '_blank', 'noopener');
+      }
+    }
+
+    function launchNexaFetchApp() {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'launchNexaFetch' }));
+      }
+    }
+
+    function toggleNexaDown() {
+      const toggle = document.getElementById('nexadownToggle');
+      const isCurrentlyActive = toggle ? toggle.classList.contains('active') : true;
+      const newState = !isCurrentlyActive;
+      currentNexaDownEnabled = newState;
+      setNexaDownUi(newState);
+
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'toggleNexaDown',
+          enable: newState
+        }));
+      }
+
+      showToast(newState
+        ? tExt('nexaOnToast', 'NexaFetch enabled: supported downloads will automatically hand off to NexaFetch')
+        : tExt('nexaOffToast', 'NexaFetch disabled: downloads will be handled directly by Adenix Browser'));
+    }
+
+    function setNexaDownUi(enabled) {
+      currentNexaDownEnabled = !!enabled;
+      const toggle = document.getElementById('nexadownToggle');
+      const badge = document.getElementById('nexadownBadge');
+      const statusText = document.getElementById('nexadownStatusText');
+      if (toggle) {
+        if (enabled) {
+          toggle.classList.add('active');
+        } else {
+          toggle.classList.remove('active');
+        }
+      }
+      if (badge) {
+        badge.className = 'badge ' + (enabled ? 'badge-active' : 'badge-disabled');
+        badge.textContent = enabled ? tExt('activeBadge', 'ACTIVE') : tExt('disabledBadge', 'DISABLED');
+      }
+      if (statusText) {
+        statusText.textContent = enabled ? tExt('statusActive', 'Active') : tExt('statusDisabled', 'Disabled');
+      }
+      updateInstalledCountLabel();
+    }
+
+    function openWaBlurPopup() {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'openExtensionPopup',
+          id: 'whatsapp-blur',
+          url: ''
+        }));
+      }
+    }
+
+    function toggleWaBlur() {
+      const toggle = document.getElementById('waBlurToggle');
+      const isCurrentlyActive = toggle ? toggle.classList.contains('active') : false;
+      const newState = !isCurrentlyActive;
+      currentWaBlurEnabled = newState;
+      setWaBlurUi(newState, currentProfileLabel);
+
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'toggleWaBlur',
+          enable: newState
+        }));
+      }
+
+      showToast((newState
+        ? tExt('waOnToastTpl', 'WA Privacy Blur enabled for profile "{profile}"')
+        : tExt('waOffToastTpl', 'WA Privacy Blur disabled for profile "{profile}"')).replace('{profile}', currentProfileLabel));
+    }
+
+    function setWaBlurUi(enabled, profileName) {
+      currentWaBlurEnabled = !!enabled;
+      const toggle = document.getElementById('waBlurToggle');
+      const badge = document.getElementById('waBlurBadge');
+      const statusText = document.getElementById('waBlurStatusText');
+      const profLabel = document.getElementById('waBlurProfileLabel');
+      if (toggle) {
+        toggle.classList.toggle('active', !!enabled);
+      }
+      if (badge) {
+        badge.className = 'badge ' + (enabled ? 'badge-active' : 'badge-disabled');
+        badge.textContent = enabled ? tExt('activeBadge', 'ACTIVE') : tExt('disabledBadge', 'DISABLED');
+      }
+      if (statusText) {
+        statusText.textContent = enabled ? tExt('statusActive', 'Active') : tExt('statusDisabled', 'Disabled');
+      }
+      if (profLabel && profileName) {
+        profLabel.textContent = profileName;
+      }
+      updateInstalledCountLabel();
+    }
+
+    function filterCards() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const cards = document.querySelectorAll('.ext-card');
+      cards.forEach(card => {
+        const text = card.textContent.toLowerCase();
+        card.style.display = text.includes(q) ? 'flex' : 'none';
+      });
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `<span>${type === 'success' ? '✅' : '❌'}</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+  <script src="adenix-shell.js"></script>
+</body>
+
+</html>

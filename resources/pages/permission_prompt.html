@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adenix Permission Prompt</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.35;
+      background: #ffffff;
+      color: #1e293b;
+      overflow-y: auto;
+      overflow-x: hidden;
+      width: 100vw;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      border-radius: 14px;
+      padding: 12px 16px 10px 16px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* Custom scrollbar if ever needed */
+    body::-webkit-scrollbar {
+      width: 4px;
+    }
+    body::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.4);
+      border-radius: 2px;
+    }
+
+    body.dark {
+      background: #181d29;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .header-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 300px;
+    }
+
+    body.dark .header-text {
+      color: #f8fafc;
+    }
+
+    .origin-highlight {
+      color: #2563eb;
+    }
+
+    body.dark .origin-highlight {
+      color: #60a5fa;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 14px;
+      color: #64748b;
+      cursor: pointer;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .close-btn:hover {
+      background: rgba(0, 0, 0, 0.06);
+      color: #0f172a;
+    }
+
+    body.dark .close-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+    }
+
+    /* Subtitle / Permission line */
+    .perm-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #475569;
+    }
+
+    body.dark .perm-row {
+      color: #94a3b8;
+    }
+
+    .perm-icon {
+      font-size: 15px;
+    }
+
+    /* Video Preview Container */
+    .preview-container {
+      position: relative;
+      width: 100%;
+      height: 154px;
+      background: #090d16;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    #videoPreview {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1); /* Mirror view like selfie/Brave */
+      display: none;
+    }
+
+    .preview-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(6, 78, 59, 0.85);
+      border: 1px solid #10b981;
+      color: #34d399;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      backdrop-filter: blur(4px);
+      z-index: 2;
+    }
+
+    .preview-loading {
+      color: #94a3b8;
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Audio visualizer box */
+    .audio-box {
+      width: 100%;
+      height: 60px;
+      background: #0f172a;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 0 16px;
+      margin-bottom: 8px;
+    }
+
+    .audio-waves {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+    }
+
+    .audio-waves span {
+      width: 4px;
+      background: #38bdf8;
+      border-radius: 2px;
+      height: 6px;
+      transition: height 0.08s ease;
+    }
+
+    /* Device dropdown */
+    .device-row {
+      margin-bottom: 8px;
+    }
+
+    select {
+      width: 100%;
+      height: 32px;
+      padding: 0 8px;
+      font-size: 11.5px;
+      font-family: inherit;
+      background: #f8fafc;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      outline: none;
+      cursor: pointer;
+      transition: border 0.15s;
+    }
+
+    body.dark select {
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+    }
+
+    select:focus {
+      border-color: #2563eb;
+    }
+
+    body.dark select:focus {
+      border-color: #38bdf8;
+    }
+
+    /* Remember decision row */
+    .remember-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+
+    body.dark .remember-row {
+      color: #94a3b8;
+    }
+
+    .remember-row select {
+      width: auto;
+      max-width: 190px;
+      height: 28px;
+      padding: 0 6px;
+      font-size: 11px;
+    }
+
+    /* Action buttons */
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 2px;
+      margin-bottom: 6px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 20px;
+      border-radius: 18px;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-allow {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-allow:hover {
+      background: #1d4ed8;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-block {
+      background: transparent;
+      color: #2563eb;
+      border: 1px solid #cbd5e1;
+    }
+
+    body.dark .btn-block {
+      color: #93c5fd;
+      border: 1px solid #475569;
+    }
+
+    .btn-block:hover {
+      background: rgba(0, 0, 0, 0.04);
+      border-color: #94a3b8;
+    }
+
+    body.dark .btn-block:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: #64748b;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 4px;
+      font-size: 10px;
+      color: #94a3b8;
+      line-height: 1.25;
+    }
+
+    body.dark .footer {
+      color: #64748b;
+    }
+
+    .footer a {
+      color: #2563eb;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    body.dark .footer a {
+      color: #60a5fa;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div class="header-text" id="headerText">
+      <span class="origin-highlight" id="siteOrigin">id.webcamtests.com</span> is asking you to
+    </div>
+    <button class="close-btn" id="btnClose" title="Tutup">✕</button>
+  </div>
+
+  <!-- Permission Description Row -->
+  <div class="perm-row">
+    <span class="perm-icon" id="permIcon">📷</span>
+    <span class="perm-title" id="permTitle">Use available cameras (1)</span>
+  </div>
+
+  <!-- Camera Section (Live Video Viewfinder) -->
+  <div id="cameraSection">
+    <div class="preview-container">
+      <video id="videoPreview" autoplay playsinline muted></video>
+      <div class="preview-badge" id="previewBadge">● Preview</div>
+      <div class="preview-loading" id="previewLoading">
+        <div class="spinner"></div>
+        <span data-i18n="permission.startingPreview">Starting camera preview...</span>
+      </div>
+    </div>
+    <div class="device-row">
+      <select id="cameraSelect" aria-label="Pilih Kamera"></select>
+    </div>
+  </div>
+
+  <!-- Microphone Section (Audio Visualizer) -->
+  <div id="micSection" style="display: none;">
+    <div class="audio-box">
+      <div style="font-size: 22px;">🎙️</div>
+      <div class="audio-waves" id="audioWaves">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+    <div class="device-row">
+      <select id="micSelect" aria-label="Pilih Mikrofon"></select>
+    </div>
+  </div>
+
+  <!-- Other Permission Section -->
+  <div id="otherSection" style="display: none; padding: 14px 0; text-align: center; color: #64748b;">
+    <div style="font-size: 28px; margin-bottom: 6px;" id="otherIcon">📍</div>
+    <div id="otherDesc" style="font-size: 12px;">Situs web ini meminta izin lokasi perangkat Anda.</div>
+  </div>
+
+  <!-- Remember my decision row -->
+  <div class="remember-row">
+    <span id="labelRemember" data-i18n="permission.remember">Remember my decision</span>
+    <select id="rememberSelect">
+      <option value="session" selected data-i18n="permission.remSession">until I close this site</option>
+      <option value="forever" data-i18n="permission.remForever">Forever</option>
+      <option value="once" data-i18n="permission.remOnce">Just this time</option>
+    </select>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="actions">
+    <button class="btn btn-allow" id="btnAllow" data-i18n="permission.allow">Allow</button>
+    <button class="btn btn-block" id="btnBlock" data-i18n="permission.block">Block</button>
+  </div>
+
+  <!-- Footer text -->
+  <div class="footer" id="footerText" data-i18n-html="permission.footerHtml">
+    You can change your <a href="#" id="linkSitePerm">site permission</a> at any time. <a href="#" id="linkLearnMore">Learn more</a>
+  </div>
+  <div id="learnMoreBox" data-i18n="permission.learnMore" style="display:none; margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.25); font-size:11.5px; line-height:1.45; color:var(--text-sub, #475569);">
+    Adenix stores site permissions per origin in your active profile (or session-only memory when in Private/Tor mode). You can revoke permissions anytime via the address bar lock icon.
+  </div>
+
+  <script>
+    let activeStream = null;
+    let audioContext = null;
+    let audioAnimId = null;
+    let currentKind = 2; // Default Camera
+
+    function postToHost(msg) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify(msg));
+      }
+    }
+
+    function stopActiveMedia() {
+      if (activeStream) {
+        activeStream.getTracks().forEach(t => {
+          try { t.stop(); } catch(e){}
+        });
+        activeStream = null;
+      }
+      if (audioAnimId) {
+        cancelAnimationFrame(audioAnimId);
+        audioAnimId = null;
+      }
+      if (audioContext) {
+        try { audioContext.close(); } catch(e){}
+        audioContext = null;
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    let lastPromptData = null;
+
+    function tPerm(key, fb) {
+      return (window.AdenixI18n && window.AdenixI18n.t) ? window.AdenixI18n.t('permission.' + key, fb) : fb;
+    }
+
+    function applyPromptLocalizedText(data) {
+      if (!data) return;
+      const host = data.origin || 'localhost';
+      const permissionKind = data.permissionKind;
+      document.getElementById('siteOrigin').textContent = host;
+      document.getElementById('headerText').innerHTML = `<span class="origin-highlight">${escapeHtml(host)}</span> ${escapeHtml(tPerm('wantsSuffix', 'wants permission to:'))}`;
+      document.getElementById('previewBadge').textContent = tPerm('previewBadge', '● Preview');
+      if (permissionKind === 2) {
+        const select = document.getElementById('cameraSelect');
+        const camCount = select ? Math.max(1, select.options.length) : 1;
+        document.getElementById('permTitle').textContent = tPerm('cameraPlural', 'Use available cameras ({n})').replace('{n}', camCount);
+      } else if (permissionKind === 1) {
+        document.getElementById('permTitle').textContent = tPerm('micTitle', 'Use your microphone');
+      } else if (permissionKind === 3) {
+        document.getElementById('permTitle').textContent = tPerm('locTitle', 'Know your device location');
+        document.getElementById('otherDesc').textContent = tPerm('locDesc', 'This website is asking for access to your device location.');
+      } else if (permissionKind === 6) {
+        document.getElementById('permTitle').textContent = tPerm('clipTitle', 'See text and images copied to the clipboard');
+        document.getElementById('otherDesc').textContent = tPerm('clipDesc', 'This website wants permission to read text and images from your clipboard.');
+      } else if (permissionKind === 5) {
+        document.getElementById('permTitle').textContent = tPerm('sensorTitle', 'Access device sensors');
+        document.getElementById('otherDesc').textContent = tPerm('sensorDesc', 'This website is asking for permission to access device sensors.');
+      } else {
+        document.getElementById('permTitle').textContent = tPerm('notifTitle', 'Show desktop notifications');
+        document.getElementById('otherDesc').textContent = tPerm('notifDesc', 'This website wants to send you desktop notifications.');
+      }
+    }
+
+    window.addEventListener('adenix_locale_loaded', () => {
+      if (lastPromptData) applyPromptLocalizedText(lastPromptData);
+    });
+
+    // Called from C++ MainWindow::SendPermissionPromptData
+    window.initPrompt = async function(data) {
+      if (!data) return;
+      lastPromptData = data;
+      const { origin, permissionKind, isDark, isIndo, lang } = data;
+      currentKind = permissionKind;
+
+      if (isDark) {
+        document.body.classList.add('dark');
+      } else {
+        document.body.classList.remove('dark');
+      }
+
+      if (window.AdenixI18n) {
+        window.AdenixI18n.load(lang || (isIndo === false ? 'en-US' : 'id-ID'), () => {
+          applyPromptLocalizedText(data);
+        });
+      }
+
+      // Hide all sections first
+      document.getElementById('cameraSection').style.display = 'none';
+      document.getElementById('micSection').style.display = 'none';
+      document.getElementById('otherSection').style.display = 'none';
+
+      if (permissionKind === 2) {
+        document.getElementById('cameraSection').style.display = 'block';
+        document.getElementById('permIcon').textContent = '📷';
+        applyPromptLocalizedText(data);
+        await initCameraPreview();
+      } else if (permissionKind === 1) {
+        document.getElementById('micSection').style.display = 'block';
+        document.getElementById('permIcon').textContent = '🎙️';
+        applyPromptLocalizedText(data);
+        await initMicPreview();
+      } else {
+        document.getElementById('otherSection').style.display = 'block';
+        if (permissionKind === 3) {
+          document.getElementById('permIcon').textContent = '📍';
+          document.getElementById('otherIcon').textContent = '📍';
+        } else if (permissionKind === 6) {
+          document.getElementById('permIcon').textContent = '📋';
+          document.getElementById('otherIcon').textContent = '📋';
+        } else if (permissionKind === 5) {
+          document.getElementById('permIcon').textContent = '🧭';
+          document.getElementById('otherIcon').textContent = '🧭';
+        } else {
+          document.getElementById('permIcon').textContent = '🔔';
+          document.getElementById('otherIcon').textContent = '🔔';
+        }
+        applyPromptLocalizedText(data);
+      }
+    };
+
+    async function initCameraPreview() {
+      const select = document.getElementById('cameraSelect');
+      const video = document.getElementById('videoPreview');
+      const loading = document.getElementById('previewLoading');
+
+      try {
+        let devices = [];
+        try {
+          devices = await navigator.mediaDevices.enumerateDevices();
+        } catch (e) {
+          console.warn('enumerateDevices error:', e);
+        }
+
+        const videoDevices = devices.filter(d => d.kind === 'videoinput');
+        select.innerHTML = '';
+
+        if (videoDevices.length === 0) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.text = tPerm('defaultCam', 'Default Camera (USB HD WebCam)');
+          select.appendChild(opt);
+          document.getElementById('permTitle').textContent = tPerm('cameraPlural', 'Use available cameras ({n})').replace('{n}', 1);
+        } else {
+          document.getElementById('permTitle').textContent = tPerm('cameraPlural', 'Use available cameras ({n})').replace('{n}', videoDevices.length);
+
+          videoDevices.forEach((dev, idx) => {
+            const opt = document.createElement('option');
+            opt.value = dev.deviceId;
+            opt.text = dev.label || `USB2.0 HD UVC WebCam (${idx + 1})`;
+            select.appendChild(opt);
+          });
+        }
+
+        async function startCamera(devId) {
+          stopActiveMedia();
+          loading.style.display = 'flex';
+          video.style.display = 'none';
+
+          try {
+            const constraints = {
+              video: devId ? { deviceId: { exact: devId } } : true,
+              audio: false
+            };
+            activeStream = await navigator.mediaDevices.getUserMedia(constraints);
+            video.srcObject = activeStream;
+            video.onloadedmetadata = () => {
+              loading.style.display = 'none';
+              video.style.display = 'block';
+            };
+          } catch (err) {
+            console.warn('getUserMedia camera failed:', err);
+            loading.innerHTML = `<span style="font-size: 24px;">📷</span><span>${escapeHtml(tPerm('previewReady', 'Camera active / ready'))}</span>`;
+          }
+        }
+
+        select.onchange = () => {
+          startCamera(select.value);
+        };
+
+        await startCamera(videoDevices[0]?.deviceId);
+      } catch (err) {
+        console.error('Camera preview exception:', err);
+        loading.innerHTML = `<span>${escapeHtml(tPerm('previewReady', 'Camera ready'))}</span>`;
+      }
+    }
+
+    async function initMicPreview() {
+      const select = document.getElementById('micSelect');
+      const waves = document.getElementById('audioWaves').children;
+
+      try {
+        let devices = [];
+        try {
+          devices = await navigator.mediaDevices.enumerateDevices();
+        } catch (e){}
+
+        const audioDevices = devices.filter(d => d.kind === 'audioinput');
+        select.innerHTML = '';
+        if (audioDevices.length === 0) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.text = tPerm('defaultMic', 'Default Microphone');
+          select.appendChild(opt);
+        } else {
+          audioDevices.forEach((dev, idx) => {
+            const opt = document.createElement('option');
+            opt.value = dev.deviceId;
+            opt.text = dev.label || `Microphone ${idx + 1}`;
+            select.appendChild(opt);
+          });
+        }
+
+        async function startMic(devId) {
+          stopActiveMedia();
+          try {
+            const constraints = {
+              audio: devId ? { deviceId: { exact: devId } } : true,
+              video: false
+            };
+            activeStream = await navigator.mediaDevices.getUserMedia(constraints);
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const source = audioContext.createMediaStreamSource(activeStream);
+            const analyser = audioContext.createAnalyser();
+            analyser.fftSize = 32;
+            source.connect(analyser);
+
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+
+            function updateMeter() {
+              analyser.getByteFrequencyData(dataArray);
+              let sum = 0;
+              for (let i = 0; i < bufferLength; i++) sum += dataArray[i];
+              const avg = sum / bufferLength;
+
+              for (let j = 0; j < waves.length; j++) {
+                const height = Math.max(6, Math.min(28, (avg / 255) * 32 * (1 + (j % 3) * 0.3)));
+                waves[j].style.height = height + 'px';
+              }
+              audioAnimId = requestAnimationFrame(updateMeter);
+            }
+            updateMeter();
+          } catch (err) {
+            console.warn('getUserMedia mic failed:', err);
+          }
+        }
+
+        select.onchange = () => {
+          startMic(select.value);
+        };
+        await startMic(audioDevices[0]?.deviceId);
+      } catch (err) {
+        console.error('Mic preview exception:', err);
+      }
+    }
+
+    // Button event listeners
+    document.getElementById('btnAllow').addEventListener('click', () => {
+      stopActiveMedia();
+      const remember = document.getElementById('rememberSelect').value;
+      postToHost({
+        action: 'permissionResponse',
+        allow: true,
+        remember: remember
+      });
+    });
+
+    document.getElementById('btnBlock').addEventListener('click', () => {
+      stopActiveMedia();
+      const remember = document.getElementById('rememberSelect').value;
+      postToHost({
+        action: 'permissionResponse',
+        allow: false,
+        remember: remember
+      });
+    });
+
+    document.getElementById('btnClose').addEventListener('click', () => {
+      stopActiveMedia();
+      postToHost({ action: 'close' });
+    });
+
+    document.getElementById('footerText').addEventListener('click', (e) => {
+      if (e.target.closest('#linkLearnMore')) {
+        e.preventDefault();
+        const box = document.getElementById('learnMoreBox');
+        if (box) box.style.display = (box.style.display === 'none') ? 'block' : 'none';
+        return;
+      }
+      if (!e.target.closest('#linkSitePerm')) return;
+      e.preventDefault();
+      stopActiveMedia();
+      postToHost({ action: 'openSiteSettings' });
+    });
+
+    window.addEventListener('beforeunload', () => {
+      stopActiveMedia();
+    });
+
+    // Notify C++ host that HTML and JS are ready to receive data
+    window.addEventListener('DOMContentLoaded', () => {
+      postToHost({ action: 'permissionPromptReady' });
+    });
+  </script>
+  <script src="adenix-i18n.js"></script>
+</body>
+</html>

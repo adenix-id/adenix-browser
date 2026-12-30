@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Dark Translucent Shield Core Gradient -->
+    <linearGradient id="shield-core" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#16192b" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#0d0f18" stop-opacity="0.98"/>
+    </linearGradient>
+
+    <!-- Primary Neon Gradient (Cyan -> Electric Blue -> Deep Violet) -->
+    <linearGradient id="adenix-primary" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00F2FE"/>
+      <stop offset="50%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+
+    <!-- Secondary Accent Gradient (Sky Blue -> Indigo -> Purple) -->
+    <linearGradient id="adenix-secondary" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#A855F7"/>
+    </linearGradient>
+
+    <!-- Gloss Highlight -->
+    <linearGradient id="gloss" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Outer Glow Filter for Diamond Core -->
+    <filter id="glow-effect" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+
+    <!-- Subtle Drop Shadow for entire Shield badge -->
+    <filter id="shield-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#00F2FE" flood-opacity="0.35"/>
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <!-- Scaled and Centered Shield (100% Transparent Outside Canvas) -->
+  <g transform="translate(0, -10)">
+    <!-- Outer Shield Crest with Dark Glass Fill & Glowing Border -->
+    <g filter="url(#shield-shadow)">
+      <path d="M 256 50 
+               L 426 128 
+               C 426 280 360 400 256 465 
+               C 152 400 86 280 86 128 
+               Z" 
+            fill="url(#shield-core)" 
+            stroke="url(#adenix-primary)" 
+            stroke-width="16" 
+            stroke-linejoin="round"/>
+
+      <!-- Inner Core: Stylized Futuristic 'A' -->
+      <!-- Left Leg of 'A' -->
+      <path d="M 256 105 
+               L 145 370 
+               L 196 370 
+               L 233 275 
+               L 279 275 
+               L 256 220 
+               Z" 
+            fill="url(#adenix-primary)"/>
+
+      <!-- Right Leg of 'A' with Sonic Fin -->
+      <path d="M 256 105 
+               L 279 220 
+               L 316 220 
+               L 279 275 
+               L 316 370 
+               L 367 370 
+               Z" 
+            fill="url(#adenix-secondary)"/>
+
+      <!-- Central Fusion Core (Cyber Diamond / Spark) -->
+      <polygon points="256,180 282,245 256,262 230,245" fill="#FFFFFF" filter="url(#glow-effect)"/>
+
+      <!-- Crossbar Tech Accents -->
+      <path d="M 180 305 L 332 305 L 320 328 L 192 328 Z" fill="url(#adenix-primary)" opacity="0.95"/>
+
+      <!-- Fast forward velocity arrows inside base -->
+      <path d="M 226 405 L 256 435 L 286 405" fill="none" stroke="#00F2FE" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 238 382 L 256 400 L 274 382" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+    </g>
+
+    <!-- Top Glass Curved Reflection -->
+    <path d="M 102 135 C 170 80 342 80 410 135 C 340 190 172 190 102 135 Z" fill="url(#gloss)"/>
+  </g>
+</svg>

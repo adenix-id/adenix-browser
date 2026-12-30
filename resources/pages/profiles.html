@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profiles - Adenix Browser</title>
+  <link rel="icon" type="image/x-icon" href="../icons/adenix.ico">
+  <link rel="stylesheet" href="adenix-shell.css">
+  <style>
+    :root {
+      --bg: #1e222d;
+      --card-bg: #252a37;
+      --card-border: #323848;
+      --text-main: #e2e6ee;
+      --text-sub: #949eb2;
+      --accent: #7ca5f0;
+      --accent-blue: #3d6bc5;
+      --input-bg: #1b1f29;
+      --input-border: #353c4e;
+      --btn-bg: #2a303f;
+      --btn-hover: #343b4d;
+      --danger: #df7676;
+      --success: #72c299;
+      --warn: #ddb468;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg: #f3f5f8;
+        --card-bg: #fafbfc;
+        --card-border: #dce2ea;
+        --text-main: #232936;
+        --text-sub: #5c677a;
+        --accent: #3d6bc5;
+        --input-bg: #fafbfc;
+        --input-border: #cfd6e2;
+        --btn-bg: #eceff4;
+        --btn-hover: #e1e6ef;
+      }
+      :root:not([data-theme="dark"]) .badge-active { background: #e6f2ec; color: #2b6b4f; }
+      :root:not([data-theme="dark"]) .badge-locked { background: #f6efe0; color: #9c6b22; }
+      :root:not([data-theme="dark"]) .btn-danger { color: #b84545; border-color: #e4b5b5; }
+    }
+    [data-theme="light"] {
+      --bg: #f3f5f8;
+      --card-bg: #fafbfc;
+      --card-border: #dce2ea;
+      --text-main: #232936;
+      --text-sub: #5c677a;
+      --accent: #3d6bc5;
+      --input-bg: #fafbfc;
+      --input-border: #cfd6e2;
+      --btn-bg: #eceff4;
+      --btn-hover: #e1e6ef;
+    }
+    [data-theme="light"] .badge-active { background: #e6f2ec; color: #2b6b4f; }
+    [data-theme="light"] .badge-locked { background: #f6efe0; color: #9c6b22; }
+    [data-theme="light"] .btn-danger { color: #b84545; border-color: #e4b5b5; }
+    [data-theme="dark"] {
+      --bg: #1e222d;
+      --card-bg: #252a37;
+      --card-border: #323848;
+      --text-main: #e2e6ee;
+      --text-sub: #949eb2;
+      --accent: #7ca5f0;
+      --input-bg: #1b1f29;
+      --input-border: #353c4e;
+      --btn-bg: #2a303f;
+      --btn-hover: #343b4d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text-main); min-height: 100vh; padding: 2.2rem 3rem; }
+    .container { max-width: 1080px; margin: 0 auto; }
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;
+    }
+    .title-wrap h1 { font-size: 1.65rem; font-weight: 700; display: flex; align-items: center; gap: 0.6rem; }
+    .title-wrap p { color: var(--text-sub); font-size: 0.9rem; margin-top: 0.35rem; max-width: 680px; line-height: 1.45; }
+    .header-actions { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+    .btn {
+      padding: 0.55rem 1.1rem; border-radius: 9999px; font-size: 0.86rem; font-weight: 600;
+      border: 1px solid var(--input-border); background: var(--btn-bg); color: var(--text-main);
+      cursor: pointer; transition: all 0.18s; display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn:hover { background: var(--btn-hover); transform: translateY(-1px); }
+    .btn-primary {
+      background: #3d6bc5; color: #f5f7fb; border-color: #3d6bc5;
+    }
+    .btn-primary:hover { background: #3159a8; }
+    .btn-danger { color: #f87171; border-color: rgba(239,68,68,0.35); }
+    .btn-danger:hover { background: rgba(239,68,68,0.14); }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 1.2rem;
+    }
+    .profile-card {
+      background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px;
+      padding: 1.35rem; display: flex; flex-direction: column; gap: 0.95rem;
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .profile-card.active {
+      border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 8px 22px rgba(37, 99, 235, 0.12);
+    }
+    .card-top { display: flex; align-items: center; gap: 0.9rem; }
+    .avatar {
+      width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 1.65rem; flex-shrink: 0; border: 2px solid var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .prof-info { flex: 1; min-width: 0; }
+    .prof-name { font-size: 1.08rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badges { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.3rem; }
+    .badge {
+      font-size: 0.72rem; font-weight: 600; padding: 0.18rem 0.55rem; border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.14); color: var(--text-sub);
+    }
+    .badge-active { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .badge-locked { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .path-text {
+      font-family: Consolas, monospace; font-size: 0.76rem; color: var(--text-sub);
+      background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 8px;
+      padding: 0.45rem 0.65rem; word-break: break-all;
+    }
+    .card-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: auto; }
+    .card-actions .btn { padding: 0.42rem 0.85rem; font-size: 0.8rem; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 999; padding: 1rem;
+    }
+    .modal {
+      background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px;
+      padding: 1.5rem; width: 100%; max-width: 440px; box-shadow: 0 24px 48px rgba(0,0,0,0.5);
+    }
+    .modal h3 { font-size: 1.15rem; margin-bottom: 1rem; }
+    .field { margin-bottom: 0.9rem; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--text-sub); margin-bottom: 0.35rem; }
+    .field input[type="text"], .field input[type="password"] {
+      width: 100%; padding: 0.55rem 0.8rem; border-radius: 8px; border: 1px solid var(--input-border);
+      background: var(--input-bg); color: var(--text-main); font-size: 0.9rem; outline: none;
+    }
+    .check-row {
+      display: flex; align-items: center; gap: 0.55rem; margin-top: 0.35rem;
+      padding: 0.55rem 0.75rem; border-radius: 10px;
+      background: var(--input-bg); border: 1px solid var(--input-border);
+      cursor: pointer; font-size: 0.84rem; color: var(--text-main);
+    }
+    .check-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+    .badge-shortcut { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
+    .initial-pill {
+      position: absolute; bottom: -2px; right: -2px;
+      min-width: 22px; height: 22px; padding: 0 5px; border-radius: 9999px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.68rem; font-weight: 800; color: #fff;
+      border: 2px solid var(--card-bg); box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .avatar-wrap { position: relative; flex-shrink: 0; }
+    .avatar-svg, .avatar-photo {
+      width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;
+    }
+    .modal { max-width: 530px; max-height: 92vh; overflow-y: auto; }
+    .preview-banner {
+      display: flex; align-items: center; gap: 0.95rem;
+      padding: 0.85rem 1rem; border-radius: 12px; margin-bottom: 1rem;
+      background: var(--input-bg); border: 1px solid var(--input-border);
+    }
+    .preview-circle {
+      width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      border: 3px solid var(--accent); overflow: hidden; font-weight: 800; font-size: 1.3rem;
+    }
+    .avatar-tabs { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+    .tab-pill {
+      padding: 0.36rem 0.78rem; border-radius: 9999px; font-size: 0.79rem; font-weight: 600;
+      border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text-sub);
+      cursor: pointer;
+    }
+    .tab-pill.selected { border-color: var(--accent); color: var(--text-main); background: rgba(108, 154, 239, 0.16); }
+    .preset-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.55rem; max-height: 220px; overflow-y: auto; padding: 4px 2px; }
+    .preset-opt {
+      width: 48px; height: 48px; border-radius: 50%; border: 2px solid transparent;
+      background: transparent; padding: 0; cursor: pointer; overflow: hidden; margin: 0 auto;
+      transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+    }
+    .preset-opt:hover { transform: scale(1.08); }
+    .preset-opt.selected { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+    .color-custom-wrap {
+      display: inline-flex; align-items: center; gap: 0.35rem; margin-left: 0.25rem;
+      font-size: 0.76rem; color: var(--text-sub);
+    }
+    .color-custom-wrap input[type="color"] {
+      width: 28px; height: 28px; border: none; padding: 0; border-radius: 50%;
+      background: transparent; cursor: pointer;
+    }
+    .picker-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .emoji-opt {
+      width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--input-border);
+      background: var(--input-bg); font-size: 1.15rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .emoji-opt.selected { border-color: var(--accent); background: rgba(108, 154, 239, 0.16); }
+    .color-opt {
+      width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 2px solid transparent;
+    }
+    .color-opt.selected { border-color: #fff; transform: scale(1.12); }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.15rem; }
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: var(--card-bg); color: var(--text-main);
+      border: 1px solid var(--accent); padding: 0.7rem 1.2rem; border-radius: 10px;
+      font-size: 0.88rem; display: none; z-index: 1000;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title-wrap">
+        <h1 id="hdrTitle" data-i18n="profiles.title">👥 Profile Manager &amp; Isolation</h1>
+        <p id="hdrDesc" data-i18n="profiles.desc">Each profile keeps its own completely isolated cookies, cache, history, bookmarks, downloads, passwords, and extensions.</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="btnSettings" onclick="goInternal('adenix://settings')" data-i18n="profiles.settingsBtn">⚙️ Settings</button>
+        <button class="btn btn-primary" id="btnNewProfile" onclick="openCreateModal()" data-i18n="profiles.newBtn">+ New Profile</button>
+      </div>
+    </div>
+
+    <div class="grid" id="profilesGrid"></div>
+  </div>
+
+  <!-- Create / Edit Profile Modal -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal">
+      <h3 id="modalTitle" data-i18n="profiles.modalTitle">Create New Profile</h3>
+      <div class="preview-banner" id="modalPreviewBanner">
+        <div class="preview-circle" id="modalPreviewCircle"></div>
+        <div>
+          <div style="font-weight:700; font-size:0.95rem;" id="modalPreviewName" data-i18n="profiles.previewDefault">New Profile</div>
+          <div style="font-size:0.78rem; color:var(--text-sub);" id="modalPreviewSub" data-i18n="profiles.previewSub">Window frame &amp; toolbar icon follow this theme</div>
+        </div>
+      </div>
+      <div class="field">
+        <label id="lblProfName" data-i18n="profiles.lblName">Profile Name</label>
+        <input type="text" id="inpProfName" data-i18n-ph="profiles.namePh" placeholder="e.g. Work, Personal, Gaming" maxlength="40" oninput="updateModalPreview()">
+      </div>
+      <div class="field">
+        <label id="lblProfAvatarType" data-i18n="profiles.lblAvatar">Profile Photo / Initials</label>
+        <div class="avatar-tabs" id="avatarModeTabs">
+          <button type="button" class="tab-pill" data-mode="auto" id="tabAvatarAuto" onclick="setAvatarMode('auto')" data-i18n="profiles.tabAuto">Name Initials</button>
+          <button type="button" class="tab-pill" data-mode="preset" id="tabAvatarPreset" onclick="setAvatarMode('preset')" data-i18n="profiles.tabPreset">Browser Art</button>
+          <button type="button" class="tab-pill" data-mode="custom" id="tabAvatarUpload" onclick="triggerAvatarUpload()" data-i18n="profiles.tabUpload">Upload Image...</button>
+        </div>
+        <input type="file" id="inpAvatarFile" accept="image/png,image/jpeg,image/webp,image/bmp" style="display:none;" onchange="handleAvatarFilePicked(event)">
+        <div class="preset-grid" id="presetPicker" style="display:none;"></div>
+      </div>
+      <div class="field">
+        <label id="lblProfColor" data-i18n="profiles.lblColor">Window Theme &amp; Accent Color</label>
+        <div class="picker-row" id="colorPicker"></div>
+      </div>
+      <div class="field" id="passFieldCreate">
+        <label id="lblProfPass" data-i18n="profiles.lblPass">Profile Lock Password (Optional)</label>
+        <input type="password" id="inpProfPass" data-i18n-ph="profiles.passPh" placeholder="Leave empty for no lock">
+      </div>
+      <div class="field" id="shortcutFieldCreate">
+        <label class="check-row" for="chkCreateShortcut">
+          <input type="checkbox" id="chkCreateShortcut" checked>
+          <span id="lblCreateShortcut" data-i18n="profiles.lblShortcut">Create Desktop shortcut with custom color &amp; initial badge icon</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('profileModal')" id="btnCancelProf" data-i18n="profiles.cancelBtn">Cancel</button>
+        <button class="btn btn-primary" onclick="submitProfileModal()" id="btnSaveProf" data-i18n="profiles.saveBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password Lock Modal -->
+  <div class="modal-backdrop" id="lockModal">
+    <div class="modal">
+      <h3 id="lockModalTitle" data-i18n="profiles.lockTitle">🔒 Profile Password Lock</h3>
+      <div class="field" id="curPassGroup" style="display:none;">
+        <label id="lblCurPass" data-i18n="profiles.lblCurPass">Current Password</label>
+        <input type="password" id="inpCurPass">
+      </div>
+      <div class="field">
+        <label id="lblNewPass" data-i18n="profiles.lblNewPass">New Password (leave empty to remove lock)</label>
+        <input type="password" id="inpNewPass">
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('lockModal')" id="btnCancelLock" data-i18n="profiles.cancelBtn">Cancel</button>
+        <button class="btn btn-primary" onclick="submitLockModal()" id="btnSaveLock" data-i18n="profiles.saveLockBtn">Save Lock</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    const EMOJIS = ['👤', '💼', '🛡️', '🎮', '🦊', '💻', '🚀', '📚'];
+    const COLORS = ['#00D2FF', '#6366F1', '#7C3AED', '#10B981', '#0D9488', '#F59E0B', '#F97316', '#EC4899', '#E11D48', '#475569'];
+    const PRESETS = [
+      'hills', 'space', 'sunset', 'forest', 'cyber', 'flower', 'panda', 'phoenix',
+      'aurora', 'ocean', 'sakura', 'fox', 'cat', 'owl', 'wolf', 'astronaut',
+      'robot', 'ninja', 'dragon', 'crown', 'gamepad', 'music', 'coffee', 'mountain'
+    ];
+    let isIndo = true;
+    let profilesState = [];
+    let editingProfileId = null;
+    let lockTargetId = null;
+    let lockTargetCurrentlyLocked = false;
+    let selectedEmoji = EMOJIS[0];
+    let selectedColor = COLORS[0];
+    let selectedAvatarMode = 'auto'; // 'auto' (person if default, initials otherwise), 'preset', 'custom'
+    let selectedPreset = 'hills';
+    let selectedCustomDataUrl = '';
+    let pendingUploadBase64 = '';
+    let svgGradSeq = 0;
+
+    function presetSvgHtml(key) {
+      const g = 'ag_' + (++svgGradSeq);
+      const svgs = {
+        hills: `<svg class="avatar-svg" viewBox="0 0 64 64"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#bae6fd"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#${g})"/><circle cx="44" cy="18" r="7" fill="#fde047"/><circle cx="22" cy="54" r="24" fill="#10b981"/><circle cx="46" cy="56" r="24" fill="#059669"/></svg>`,
+        space: `<svg class="avatar-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#1e1b4b"/><circle cx="16" cy="18" r="2" fill="#fff"/><circle cx="48" cy="15" r="2" fill="#fff"/><circle cx="19" cy="48" r="1.5" fill="#fff"/><circle cx="32" cy="32" r="12" fill="#38bdf8"/><ellipse cx="32" cy="34" rx="22" ry="6" fill="none" stroke="#fde047" stroke-width="3" transform="rotate(-15 32 34)"/></svg>`,
+        sunset: `<svg class="avatar-svg" viewBox="0 0 64 64"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#fb923c"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#${g})"/><circle cx="32" cy="30" r="13" fill="#fef08a"/><rect x="0" y="38" width="64" height="26" fill="#1e293b"/><rect x="20" y="44" width="24" height="3" rx="1.5" fill="#fdba74"/></svg>`,
+        forest: `<svg class="avatar-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#064e3b"/><circle cx="45" cy="17" r="6" fill="#ecfdf5"/><polygon points="24,18 9,58 39,58" fill="#042f2e"/><polygon points="42,26 28,60 56,60" fill="#065f46"/></svg>`,
+        cyber: `<svg class="avatar-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#312e81"/><polygon points="32,12 50,32 32,52 14,32" fill="#ec4899" stroke="#22d3ee" stroke-width="3"/></svg>`,
+        flower: `<svg class="avatar-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#fdf2f8"/><circle cx="32" cy="18" r="9" fill="#f472b6"/><circle cx="44" cy="25" r="9" fill="#f472b6"/><circle cx="44" cy="39" r="9" fill="#f472b6"/><circle cx="32" cy="46" r="9" fill="#f472b6"/><circle cx="20" cy="39" r="9" fill="#f472b6"/><circle cx="20" cy="25" r="9" fill="#f472b6"/><circle cx="32" cy="32" r="7" fill="#facc15"/></svg>`,
+        panda: `<svg class="avatar-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#d1fae5"/><circle cx="16" cy="18" r="8" fill="#1e293b"/><circle cx="48" cy="18" r="8" fill="#1e293b"/><ellipse cx="32" cy="35" rx="19" ry="17" fill="#fff"/><circle cx="24" cy="32" r="5" fill="#1e293b"/><circle cx="40" cy="32" r="5" fill="#1e293b"/><circle cx="25" cy="31" r="1.8" fill="#fff"/><circle cx="39" cy="31" r="1.8" fill="#fff"/><ellipse cx="32" cy="41" rx="4" ry="2.5" fill="#1e293b"/></svg>`,
+        phoenix: `<svg class="avatar-svg" viewBox="0 0 64 64"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e11d48"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#${g})"/><polygon points="32,12 48,38 32,50 16,38" fill="#fef08a"/></svg>`,
+        aurora: `<svg class="avatar-svg" viewBox="0 0 64 64"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#065f46"/><stop offset="100%" stop-color="#4338ca"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#${g})"/><path d="M6 26 Q24 10 38 22 T58 18" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" opacity="0.78"/><path d="M8 33 Q26 19 42 29 T58 26" fill="none" stroke="#818cf8" stroke-width="4" stroke-linecap="round" opacity="0.72"/><polygon points="2,64 22,36 42,64" fill="#090d16"/><polygon points="26,64 46,40 64,64" fill="#111827"/></svg>`,
+        ocean: `<svg class="avatar-svg" viewBox="0 0 64 64"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#${g})"/><circle cx="46" cy="18" r="6" fill="#fef08a"/><path d="M0 40 Q16 28 32 38 T64 36 L64 64 L0 64 Z" fill="#22d3ee"/><path d="M0 47 Q18 39 34 47 T64 45 L64 64 L0 64 Z" fill="#0284c7"/><path d="M18 35 Q28 24 38 32" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+        sakura: `<svg class="avatar-svg" viewBox="0 0 64 64"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b0764"/><stop offset="100%" stop-color="#831843"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#${g})"/><g fill="#fbcfe8"><ellipse cx="32" cy="17" rx="6" ry="10"/><ellipse cx="32" cy="17" rx="6" ry="10" transform="rotate(72 32 32)"/><ellipse cx="32" cy="17" rx="6" ry="10" transform="rotate(144 32 32)"/><ellipse cx="32" cy="17" rx="6" ry="10" transform="rotate(216 32 32)"/><ellipse cx="32" cy="17" rx="6" ry="10" transform="rotate(288 32 32)"/></g><circle cx="32" cy="32" r="6" fill="#fde047"/></svg>`,
+        fox: `<svg class="avatar-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#1e293b"/><polygon points="15,14 27,26 15,36" fill="#ea580c"/><polygon points="49,14 37,26 49,36" fill="#ea580c"/><polygon points="15,30 32,22 49,30 43,49 32,53 21,49" fill="#f97316"/><polygon points="15,34 32,53 21,49" fill="#ffedd5"/><polygon points="49,34 32,53 43,49" fill="#ffedd5"/><circle cx="25" cy="35" r="2.6" fill="#0f172a"/><circle cx="39" cy="35" r="2.6" fill="#0f172a"/><circle cx="32" cy="48" r="3" fill="#0f172a"/></svg>`,
+        cat: `<svg class="avatar-svg" viewBox="0 0 64 64"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#4c1d95"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#${g})"/><polygon points="17,15 27,26 16,32" fill="#0f172a"/><polygon points="47,15 37,26 48,32" fill="#0f172a"/><polygon points="19,18 25,25 19,28" fill="#f472b6"/><polygon points="45,18 39,25 45,28" fill="#f472b6"/><ellipse cx="32" cy="37" rx="17" ry="14" fill="#0f172a"/><circle cx="25" cy="35" r="3.2" fill="#fde047"/><circle cx="39" cy="35" r="3.2" fill="#fde047"/><circle cx="25" cy="35" r="1.3" fill="#0f172a"/><circle cx="39" cy="35" r="1.3" fill="#0f172a"/><polygon points="30,41 34,41 32,44" fill="#f472b6"/></svg>`,
+        owl: `<svg class="avatar-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#312e81"/><ellipse cx="32" cy="38" rx="18" ry="19" fill="#6366f1"/><circle cx="24" cy="30" r="8" fill="#fef9c3"/><circle cx="40" cy="30" r="8" fill="#fef9c3"/><circle cx="24" cy="30" r="4" fill="#0f172a"/><circle cx="40" cy="30" r="4" fill="#0f172a"/><circle cx="25" cy="29" r="1.3" fill="#fff"/><circle cx="41" cy="29" r="1.3" fill="#fff"/><polygon points="29,36 35,36 32,42" fill="#f59e0b"/></svg>`,
+        wolf: `<svg class="avatar-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#0f172a"/><circle cx="32" cy="27" r="19" fill="#e2e8f0" opacity="0.9"/><polygon points="18,22 25,31 19,38" fill="#334155"/><polygon points="46,22 39,31 45,38" fill="#334155"/><polygon points="20,30 32,24 44,30 39,50 32,54 25,50" fill="#475569"/><polygon points="25,40 32,54 39,40" fill="#cbd5e1"/><circle cx="26" cy="35" r="2.2" fill="#38bdf8"/><circle cx="38" cy="35" r="2.2" fill="#38bdf8"/></svg>`,
+        astronaut: `<svg class="avatar-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#090d16"/><circle cx="14" cy="18" r="1.5" fill="#fff"/><circle cx="50" cy="14" r="1.8" fill="#fff"/><circle cx="52" cy="44" r="1.4" fill="#fff"/><rect x="14" y="15" width="36" height="36" rx="18" fill="#f1f5f9"/><rect x="20" y="22" width="24" height="17" rx="8" fill="#1e293b"/><ellipse cx="28" cy="28" rx="6" ry="3" fill="#f59e0b" opacity="0.85"/><rect x="24" y="45" width="16" height="6" rx="3" fill="#3b82f6"/></svg>`,
+        robot: `<svg class="avatar-svg" viewBox="0 0 64 64"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f766e"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#${g})"/><line x1="32" y1="10" x2="32" y2="19" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="10" r="3.5" fill="#fde047"/><rect x="16" y="19" width="32" height="27" rx="8" fill="#e2e8f0"/><rect x="20" y="25" width="24" height="12" rx="4" fill="#0f172a"/><circle cx="26" cy="31" r="3" fill="#38bdf8"/><circle cx="38" cy="31" r="3" fill="#38bdf8"/><rect x="25" y="40" width="14" height="2.5" rx="1.2" fill="#64748b"/></svg>`,
+        ninja: `<svg class="avatar-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#1e1b4b"/><circle cx="32" cy="34" r="18" fill="#0f172a"/><rect x="14" y="24" width="36" height="8" rx="3" fill="#dc2626"/><rect x="20" y="30" width="24" height="9" rx="4" fill="#fed7aa"/><circle cx="26" cy="34.5" r="2.3" fill="#0f172a"/><circle cx="38" cy="34.5" r="2.3" fill="#0f172a"/></svg>`,
+        dragon: `<svg class="avatar-svg" viewBox="0 0 64 64"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7f1d1d"/><stop offset="100%" stop-color="#b91c1c"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#${g})"/><path d="M32 12 L48 22 L44 42 L32 52 L20 42 L16 22 Z" fill="#fbbf24" opacity="0.22"/><polygon points="20,16 28,26 19,28" fill="#fbbf24"/><polygon points="44,16 36,26 45,28" fill="#fbbf24"/><polygon points="22,26 32,20 42,26 37,46 32,50 27,46" fill="#f59e0b"/><circle cx="27" cy="32" r="2.6" fill="#7f1d1d"/><circle cx="37" cy="32" r="2.6" fill="#7f1d1d"/></svg>`,
+        crown: `<svg class="avatar-svg" viewBox="0 0 64 64"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#${g})"/><polygon points="15,43 18,22 27,31 32,18 37,31 46,22 49,43" fill="#fbbf24"/><rect x="15" y="43" width="34" height="5" rx="2" fill="#f59e0b"/><circle cx="32" cy="36" r="3" fill="#38bdf8"/></svg>`,
+        gamepad: `<svg class="avatar-svg" viewBox="0 0 64 64"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b0764"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#${g})"/><path d="M16 36 C16 26 22 23 32 23 C42 23 48 26 48 36 C48 43 44 46 40 42 L37 38 L27 38 L24 42 C20 46 16 43 16 36 Z" fill="#f8fafc"/><rect x="21" y="29" width="7" height="2.4" rx="1" fill="#1e293b"/><rect x="23.3" y="26.7" width="2.4" height="7" rx="1" fill="#1e293b"/><circle cx="40" cy="29" r="2" fill="#ec4899"/><circle cx="44" cy="32.5" r="2" fill="#22d3ee"/></svg>`,
+        music: `<svg class="avatar-svg" viewBox="0 0 64 64"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#581c87"/><stop offset="100%" stop-color="#0f766e"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#${g})"/><circle cx="32" cy="32" r="18" fill="#0f172a"/><circle cx="32" cy="32" r="12" fill="none" stroke="#475569" stroke-width="1.5"/><circle cx="32" cy="32" r="6" fill="#f43f5e"/><circle cx="32" cy="32" r="2" fill="#fff"/></svg>`,
+        coffee: `<svg class="avatar-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#451a03"/><path d="M25 18 Q23 14 26 11 M32 17 Q30 13 33 10 M39 18 Q37 14 40 11" fill="none" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"/><rect x="19" y="24" width="24" height="20" rx="5" fill="#fef3c7"/><path d="M43 28 Q49 28 49 33 Q49 38 43 38" fill="none" stroke="#fef3c7" stroke-width="3.2"/><rect x="15" y="45" width="32" height="4" rx="2" fill="#d97706"/></svg>`,
+        mountain: `<svg class="avatar-svg" viewBox="0 0 64 64"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#60a5fa"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#${g})"/><circle cx="48" cy="18" r="6" fill="#fde047"/><polygon points="4,64 26,24 48,64" fill="#334155"/><polygon points="24,64 43,30 62,64" fill="#1e293b"/><polygon points="26,24 19,36 24,34 28,37 33,36" fill="#f8fafc"/><polygon points="43,30 37,40 42,38 46,41 49,40" fill="#e2e8f0"/></svg>`
+      };
+      return svgs[key] || svgs.hills;
+    }
+
+    function personSilhouetteSvgHtml() {
+      return '<svg class="avatar-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#1e293b"/><circle cx="32" cy="24" r="10" fill="#e2e8f0"/><ellipse cx="32" cy="51" rx="18" ry="13" fill="#e2e8f0"/></svg>';
+    }
+
+    function isLightColorHex(hex) {
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '');
+      if (!m) return false;
+      const lum = 0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16);
+      return lum > 170;
+    }
+
+    function buildAvatarHtml(profileObj) {
+      const imgTag = profileObj.avatarImage || '';
+      if (imgTag.startsWith('custom:') && profileObj.avatarDataUrl) {
+        return `<img class="avatar-photo" src="${escapeHtml(profileObj.avatarDataUrl)}" alt="avatar">`;
+      }
+      if (imgTag.startsWith('preset:')) {
+        return presetSvgHtml(imgTag.slice(7));
+      }
+      if (profileObj.id === 'default') {
+        return personSilhouetteSvgHtml();
+      }
+      const initials = extractInitials(profileObj.name);
+      const col = profileObj.color || '#00D2FF';
+      const fg = isLightColorHex(col) ? '#0f172a' : '#ffffff';
+      return `<div style="width:100%;height:100%;border-radius:50%;background:${escapeHtml(col)};color:${fg};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.25rem;">${escapeHtml(initials)}</div>`;
+    }
+
+    function goInternal(url) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ action: 'navigate', url }));
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toastBox');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    function setAvatarMode(mode) {
+      selectedAvatarMode = mode;
+      renderPickers();
+    }
+
+    function triggerAvatarUpload() {
+      document.getElementById('inpAvatarFile').click();
+    }
+
+    function handleAvatarFilePicked(evt) {
+      const file = evt.target && evt.target.files && evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const sz = 192;
+          const canvas = document.createElement('canvas');
+          canvas.width = sz;
+          canvas.height = sz;
+          const ctx = canvas.getContext('2d');
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) / 2;
+          const sy = (img.height - side) / 2;
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, sz, sz);
+          const pngDataUrl = canvas.toDataURL('image/png');
+          selectedCustomDataUrl = pngDataUrl;
+          pendingUploadBase64 = pngDataUrl;
+          selectedAvatarMode = 'custom';
+          renderPickers();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      evt.target.value = '';
+    }
+
+    function tProf(key, fallback) {
+      return (window.AdenixShell && window.AdenixShell.t)
+        ? window.AdenixShell.t('profiles.' + key, fallback)
+        : fallback;
+    }
+
+    function updateModalPreview() {
+      const rawName = (document.getElementById('inpProfName').value || '').trim();
+      const dispName = rawName || tProf('previewDefault', 'New Profile');
+      document.getElementById('modalPreviewName').textContent = dispName;
+      const circle = document.getElementById('modalPreviewCircle');
+      circle.style.borderColor = selectedColor;
+      document.getElementById('modalPreviewBanner').style.borderColor = selectedColor + '66';
+      const mockProf = {
+        id: editingProfileId || 'new_prof',
+        name: dispName,
+        color: selectedColor,
+        avatarImage: selectedAvatarMode === 'preset'
+          ? ('preset:' + selectedPreset)
+          : (selectedAvatarMode === 'custom' && selectedCustomDataUrl ? 'custom:avatar_custom.png' : ''),
+        avatarDataUrl: selectedCustomDataUrl
+      };
+      circle.innerHTML = buildAvatarHtml(mockProf);
+    }
+
+    function renderPickers() {
+      const isDefaultEdit = (editingProfileId === 'default');
+      document.getElementById('tabAvatarAuto').textContent = isDefaultEdit
+        ? tProf('tabPerson', 'Person Icon (Default)')
+        : tProf('tabAuto', 'Name Initials');
+
+      document.querySelectorAll('#avatarModeTabs .tab-pill').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.mode === selectedAvatarMode);
+      });
+
+      const presetWrap = document.getElementById('presetPicker');
+      if (selectedAvatarMode === 'preset') {
+        presetWrap.style.display = 'grid';
+        presetWrap.innerHTML = '';
+        PRESETS.forEach(pk => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'preset-opt' + (selectedPreset === pk ? ' selected' : '');
+          b.title = pk;
+          b.innerHTML = presetSvgHtml(pk);
+          b.onclick = () => { selectedPreset = pk; renderPickers(); };
+          presetWrap.appendChild(b);
+        });
+      } else {
+        presetWrap.style.display = 'none';
+      }
+
+      const cWrap = document.getElementById('colorPicker');
+      cWrap.innerHTML = '';
+      COLORS.forEach(col => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'color-opt' + (selectedColor.toUpperCase() === col.toUpperCase() ? ' selected' : '');
+        b.style.background = col;
+        b.onclick = () => { selectedColor = col; renderPickers(); };
+        cWrap.appendChild(b);
+      });
+      const customWrap = document.createElement('label');
+      customWrap.className = 'color-custom-wrap';
+      customWrap.innerHTML = `<input type="color" value="${escapeHtml(selectedColor)}" title="Custom"><span>${escapeHtml(tProf('customCol', 'Custom'))}</span>`;
+      customWrap.querySelector('input').oninput = (ev) => {
+        selectedColor = ev.target.value;
+        updateModalPreview();
+      };
+      cWrap.appendChild(customWrap);
+
+      updateModalPreview();
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function extractInitials(name) {
+      const words = String(name || '').trim().match(/[\p{L}\p{N}]+/gu) || [];
+      if (words.length === 0) return 'A';
+      if (words.length === 1) return words[0][0].toUpperCase();
+      return (words[0][0] + words[1][0]).toUpperCase();
+    }
+
+    function renderProfiles() {
+      const grid = document.getElementById('profilesGrid');
+      grid.innerHTML = '';
+      profilesState.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'profile-card' + (p.isActive ? ' active' : '');
+        const badgeActive = p.isActive
+          ? `<span class="badge badge-active">${escapeHtml(tProf('activeBadge', 'Currently Active'))}</span>` : '';
+        const badgeLock = p.isLocked
+          ? `<span class="badge badge-locked">🔒 ${escapeHtml(tProf('lockedBadge', 'Password Locked'))}</span>`
+          : `<span class="badge">🔓 ${escapeHtml(tProf('unlockedBadge', 'Unlocked'))}</span>`;
+        const badgeShortcut = p.hasShortcut
+          ? `<span class="badge badge-shortcut">📌 ${escapeHtml(tProf('shortcutBadge', 'Desktop Shortcut'))}</span>` : '';
+        const initials = extractInitials(p.name);
+
+        const deleteBtn = (!p.isActive && p.id !== 'default')
+          ? `<button class="btn btn-danger" onclick="deleteProfile('${escapeHtml(p.id)}', ${p.isLocked ? 'true' : 'false'})">🗑️</button>`
+          : '';
+
+        card.style.borderTop = `4px solid ${p.color || '#00D2FF'}`;
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="avatar-wrap">
+              <div class="avatar" style="border-color:${escapeHtml(p.color)}; background:transparent; padding:2px; overflow:hidden;">${buildAvatarHtml(p)}</div>
+            </div>
+            <div class="prof-info">
+              <div class="prof-name">${escapeHtml(p.name)}</div>
+              <div class="badges">${badgeActive}${badgeLock}${badgeShortcut}</div>
+            </div>
+          </div>
+          <div class="path-text">📁 ${escapeHtml(p.path)}</div>
+          <div class="card-actions">
+            <button class="btn btn-primary" onclick="switchProfile('${escapeHtml(p.id)}')">
+              ${escapeHtml(p.isActive ? tProf('newWindow', '🪟 New Window') : tProf('openProfile', '🚀 Open Profile'))}
+            </button>
+            <button class="btn" onclick="createProfileShortcut('${escapeHtml(p.id)}')">
+              🖥️ ${escapeHtml(p.hasShortcut ? tProf('updateShortcut', 'Update Shortcut') : tProf('createShortcut', 'Desktop Shortcut'))}
+            </button>
+            <button class="btn" onclick="openEditModal('${escapeHtml(p.id)}')">✏️ ${escapeHtml(tProf('editBtn', 'Edit'))}</button>
+            <button class="btn" onclick="openLockModal('${escapeHtml(p.id)}', ${p.isLocked ? 'true' : 'false'})">🔑 ${escapeHtml(tProf('lockBtn', 'Lock'))}</button>
+            ${deleteBtn}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openCreateModal() {
+      editingProfileId = null;
+      selectedEmoji = EMOJIS[profilesState.length % EMOJIS.length];
+      selectedColor = COLORS[profilesState.length % COLORS.length];
+      selectedAvatarMode = 'auto';
+      selectedPreset = PRESETS[profilesState.length % PRESETS.length];
+      selectedCustomDataUrl = '';
+      pendingUploadBase64 = '';
+      document.getElementById('modalTitle').textContent = tProf('modalTitle', 'Create New Profile');
+      document.getElementById('inpProfName').value = '';
+      document.getElementById('inpProfPass').value = '';
+      document.getElementById('passFieldCreate').style.display = 'block';
+      document.getElementById('shortcutFieldCreate').style.display = 'block';
+      document.getElementById('chkCreateShortcut').checked = true;
+      renderPickers();
+      document.getElementById('profileModal').style.display = 'flex';
+    }
+
+    function openEditModal(id) {
+      const p = profilesState.find(x => x.id === id);
+      if (!p) return;
+      editingProfileId = id;
+      selectedEmoji = p.emoji || EMOJIS[0];
+      selectedColor = p.color || COLORS[0];
+      selectedCustomDataUrl = p.avatarDataUrl || '';
+      pendingUploadBase64 = '';
+      if (p.avatarImage && p.avatarImage.startsWith('preset:')) {
+        selectedAvatarMode = 'preset';
+        selectedPreset = p.avatarImage.slice(7);
+      } else if (p.avatarImage && p.avatarImage.startsWith('custom:') && p.avatarDataUrl) {
+        selectedAvatarMode = 'custom';
+      } else {
+        selectedAvatarMode = 'auto';
+      }
+      document.getElementById('modalTitle').textContent = tProf('modalEditTitle', 'Edit Profile');
+      document.getElementById('inpProfName').value = p.name;
+      document.getElementById('passFieldCreate').style.display = 'none';
+      document.getElementById('shortcutFieldCreate').style.display = 'none';
+      renderPickers();
+      document.getElementById('profileModal').style.display = 'flex';
+    }
+
+    function submitProfileModal() {
+      const name = document.getElementById('inpProfName').value.trim();
+      if (!name) {
+        showToast(tProf('errReq', 'Profile name is required'));
+        return;
+      }
+      let avatarImage = '';
+      let avatarBase64 = '';
+      if (selectedAvatarMode === 'preset') {
+        avatarImage = 'preset:' + selectedPreset;
+      } else if (selectedAvatarMode === 'custom') {
+        if (pendingUploadBase64) {
+          avatarBase64 = pendingUploadBase64;
+          avatarImage = 'custom:avatar_custom.png';
+        } else if (editingProfileId) {
+          const cur = profilesState.find(x => x.id === editingProfileId);
+          avatarImage = (cur && cur.avatarImage) ? cur.avatarImage : 'custom:avatar_custom.png';
+        }
+      }
+
+      if (editingProfileId) {
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'updateProfile',
+          id: editingProfileId,
+          name,
+          emoji: selectedEmoji,
+          color: selectedColor,
+          avatarImage,
+          avatarBase64
+        }));
+      } else {
+        const password = document.getElementById('inpProfPass').value;
+        const createShortcut = !!document.getElementById('chkCreateShortcut').checked;
+        window.chrome.webview.postMessage(JSON.stringify({
+          action: 'createProfile',
+          name,
+          emoji: selectedEmoji,
+          color: selectedColor,
+          password,
+          createShortcut,
+          avatarImage,
+          avatarBase64
+        }));
+      }
+      closeModal('profileModal');
+    }
+
+    function createProfileShortcut(id) {
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'createProfileShortcut', id }));
+    }
+
+    function openLockModal(id, isLocked) {
+      lockTargetId = id;
+      lockTargetCurrentlyLocked = !!isLocked;
+      document.getElementById('curPassGroup').style.display = lockTargetCurrentlyLocked ? 'block' : 'none';
+      document.getElementById('inpCurPass').value = '';
+      document.getElementById('inpNewPass').value = '';
+      document.getElementById('lockModal').style.display = 'flex';
+    }
+
+    function submitLockModal() {
+      const curPass = document.getElementById('inpCurPass').value;
+      const newPass = document.getElementById('inpNewPass').value;
+      window.chrome.webview.postMessage(JSON.stringify({
+        action: 'setProfilePassword',
+        id: lockTargetId,
+        currentPassword: curPass,
+        newPassword: newPass
+      }));
+      closeModal('lockModal');
+    }
+
+    function switchProfile(id) {
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'switchProfile', id }));
+    }
+
+    function deleteProfile(id, isLocked) {
+      let pass = '';
+      if (isLocked) {
+        pass = prompt(tProf('promptDel', 'Enter profile password to delete:')) || '';
+        if (!pass) return;
+      } else if (!confirm(tProf('confirmDel', 'Delete this profile and all its cookies, cache, and history?'))) {
+        return;
+      }
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'deleteProfile', id, password: pass }));
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    function applyLang() {
+      if (window.AdenixShell && window.AdenixShell.refresh) {
+        // Common data-i18n elements are refreshed by AdenixShell; re-render dynamic cards & pickers.
+      }
+      if (profilesState.length) renderProfiles();
+    }
+
+    window.addEventListener('adenix_locale_loaded', () => {
+      renderProfiles();
+      if (document.getElementById('profileModal').style.display === 'flex') {
+        renderPickers();
+      }
+    });
+
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.addEventListener('message', (e) => {
+        let data = e.data;
+        if (typeof data === 'string') { try { data = JSON.parse(data); } catch(_) {} }
+        if (!data) return;
+        if (data.type === 'profilesList') {
+          isIndo = (data.isIndo !== false);
+          profilesState = data.items || [];
+          renderProfiles();
+        } else if (data.type === 'profileOpResult') {
+          if (data.success) {
+            if (data.op === 'shortcut' && data.shortcutPath) {
+              const nameOnly = data.shortcutPath.split(/[\\/]/).pop();
+              showToast(tProf('toastShortcut', 'Desktop shortcut created: ') + nameOnly);
+            } else if (data.op === 'create' && data.shortcutPath) {
+              const nameOnly = data.shortcutPath.split(/[\\/]/).pop();
+              showToast(tProf('toastCreated', 'Profile & Desktop shortcut created: ') + nameOnly);
+            } else {
+              showToast(tProf('toastUpdated', 'Profile updated successfully.'));
+            }
+          } else {
+            showToast(tProf('toastFailed', 'Action failed: check password or profile input.'));
+          }
+        }
+      });
+      window.chrome.webview.postMessage(JSON.stringify({ action: 'getProfiles' }));
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  </script>
+  <script src="adenix-shell.js"></script>
+</body>
+</html>
